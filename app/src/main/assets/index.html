@@ -151,6 +151,7 @@ body.cls #ref{top:56px}
 .dock{left:4px!important;top:4px!important;bottom:4px!important;flex-wrap:nowrap!important;max-height:none!important;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;border-radius:24px}
 .dock button{width:40px!important;height:40px!important;font-size:17px!important;flex:none}.dock .grip{flex:none}.dock.min{bottom:auto!important;overflow:visible}
 .sheet{left:58px!important;top:4px!important;max-height:calc(100vh - 8px)!important;width:min(520px,calc(100vw - 64px))!important}}
+[data-cam].on{background:#e0a526!important;font-weight:600}
 </style></head><body>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div class="dock" id="dock">
@@ -383,6 +384,7 @@ body.cls #ref{top:56px}
 <div id="camctl">
 <div class="bar"><button id="bestrec" style="background:#e0a526;font-weight:600">⭐ Best setting for recording</button><button id="camreset">↺ Reset camera</button></div>
 <small id="bestnote"></small>
+<div class="bar" id="camsides"><button data-cam="front">🤳 Front camera</button> <button data-cam="back">📷 Back camera</button> <button data-cam="external">🔌 External camera</button></div>
 <div class="bar"><button id="float">🗗 Float over web pages</button> <button id="torch">🔦 Light</button> <button id="snap">Capture</button> <button id="flipcam">Switch</button> <button id="camx">Close</button></div>
 <details open><summary>📷 Camera and position</summary>
 <label>Camera <select id="camsel" style="max-width:170px"></select></label>
@@ -476,7 +478,7 @@ const P=()=>pages[pi];
 function ask(question,value=""){return new Promise(done=>{const box=document.getElementById("askbox"),v=document.getElementById("askv");
   document.getElementById("askq").textContent=question;v.value=value;box.hidden=false;setTimeout(()=>v.focus(),30);
   const end=r=>{box.hidden=true;done(r)};document.getElementById("askok").onclick=()=>end(v.value);document.getElementById("askno").onclick=()=>end(null)})}
-let cfg={cards:[],engine:"google",webmode:"window",links:[],refwin:false,winx:110,winy:90,winw:560,winh:460,tmmode:"down",tmh:0,tmm:5,tms:0,tmq:10,tmrest:5,tmuntil:"",tmat:"",tmtitle:"Time left",tmmsg:"Time up!",tmshape:"ring",tmsize:220,tmfg:"#ffffff",tmbg:"#10264a",tmop:92,tmac:"#e0a526",tmwc:"#e53935",tmx:1,tmy:0,tmrec:true,tmimgas:"bg",
+let cfg={camside:"",cards:[],engine:"google",webmode:"window",links:[],refwin:false,winx:110,winy:90,winw:560,winh:460,tmmode:"down",tmh:0,tmm:5,tms:0,tmq:10,tmrest:5,tmuntil:"",tmat:"",tmtitle:"Time left",tmmsg:"Time up!",tmshape:"ring",tmsize:220,tmfg:"#ffffff",tmbg:"#10264a",tmop:92,tmac:"#e0a526",tmwc:"#e53935",tmx:1,tmy:0,tmrec:true,tmimgas:"bg",
   tmwarn:60,tmws:"beep",tmes:"bell",tmrep:2,tmtick:true,tmvol:80,tmsay:true,tmlang:"ta-IN",tmsaywarn:"இன்னும் ஒரு நிமிடம் உள்ளது",tmsayend:"நேரம் முடிந்தது",tmfull:true,reffloat:false,reffx:90,reffy:90,facebri:100,facelight:0,facecon:100,facesize:100,aimodel:"fine",refine:true,outline:"none",micsel:"auto",vol:100,voice:"normal",pitch:0,smooth:true,pressure:false,stylus:false,grid:40,paper:"#ffffff",autosave:true,awake:false,flip:false,mic:true,quality:"2500000",res:"1280",fps:"24",right:false,pdfbright:100,pdfnight:false,pdfpx:"1400",camsize:280,bright:100,contrast:100,mirror:false,circle:false,bgmode:"off",bgkey:"auto",bgsense:50,bgcolor:"#1e63d6",keepview:true,mainonly:true,reccam:true,camq:"720",topic:"",sharp:0,refw:50,refright:false,sat:100,autolight:false,lowlight:0,noise:true,echo:true,gain:true,blurk:16,bgpreset:"",subon:false,sublike:"Like",subshare:"Share",subsub:"Subscribe",subbg:"#ffffff",subfg:"#10264a",subaccent:"#e53935",subsize:340,subop:100,subpulse:true,subevery:"0",subimg:"",subx:.5,suby:1,wmon:false,wmtype:"text",wmtext:"Right IAS Academy",wmfont:"sans-serif",wmbold:true,wmcolor:"#10264a",wmimg:"",wmgrey:false,wmsize:40,wmop:15,wmrot:0,wmtile:false,wmfront:false,wmsave:true,wmx:.5,wmy:.5,camres:"1280",tone:"#c99a7c",toneamt:0,lipc:"#c2185b",lipamt:0,beard:"none",beardc:"#1d140f",hiderec:true,camoff:true,acname:"Right IAS Academy",tagline:"Dream Big, Prepare Right",logo:"",mksmooth:0,mkglow:0,mkwarm:0,camid:"",campos:null};
 const BEST={camq:"480",mksmooth:0,mkglow:0,mkwarm:0,smooth:true,pressure:true,stylus:false,autosave:true,awake:true,mic:true,res:"1920",fps:"24",quality:"2500000",camq:"480",reccam:true,pdfpx:"1400",pdfbright:100,grid:40};
 if(!cfg.v11){Object.assign(cfg,{camq:"480",mksmooth:0,mkglow:0,mkwarm:0,v11:true})}
@@ -844,10 +846,26 @@ async function listCameras(){
   const all=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"),sel=$("camsel");
   sel.replaceChildren(...all.map((d,n)=>new Option(d.label||"Camera "+(n+1),d.deviceId)));
   const now=cam&&cam.getVideoTracks()[0].getSettings().deviceId;if(now)sel.value=now}
-$("camsel").onchange=e=>{cfg.camid=e.target.value;keep();openCam()};
+/* one tap for the front, back or a plugged-in camera, judged by the name the device gives it */
+const videoInputs=async()=>(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+async function useCamera(side){let cams=await videoInputs();
+  if(!cams.some(d=>d.label)){try{(await navigator.mediaDevices.getUserMedia({video:true})).getTracks().forEach(t=>t.stop());cams=await videoInputs()}catch(e){return alert("Camera is not available or permission was refused.")}}
+  const phone=matchMedia("(pointer:coarse)").matches,front=/front|facing user/i,back=/back|rear|environment/i,builtin=/integrated|built-?in|internal|facetime|front|back|rear/i;let pick;
+  if(side==="external"){const marked=cams.filter(d=>/external/i.test(d.label));pick=(marked.length?marked:cams.filter(d=>!builtin.test(d.label))).pop();
+    if(!pick)return toast("No external camera found. Plug it in and try again.")}
+  else{pick=cams.find(d=>(side==="front"?front:back).test(d.label));
+    if(!pick&&!phone){if(side==="back")return toast("This device has no back camera");pick=cams.find(d=>builtin.test(d.label))||cams[0]}
+    facing=side==="front"?"user":"environment"}
+  cfg.camid=pick?pick.deviceId:"";cfg.camside=side;keep();await openCam();markSide();
+  if(cam)toast("Using "+(pick&&pick.label||side+" camera"))}
+function markSide(){document.querySelectorAll("[data-cam]").forEach(b=>b.classList.toggle("on",b.dataset.cam===cfg.camside))}
+document.querySelectorAll("[data-cam]").forEach(b=>b.onclick=()=>useCamera(b.dataset.cam));
+if(cfg.camside==="front")facing="user";markSide();
+navigator.mediaDevices?.addEventListener?.("devicechange",()=>listCameras());
+$("camsel").onchange=e=>{cfg.camid=e.target.value;cfg.camside="";markSide();keep();openCam()};
 $("flipcam").onclick=()=>{const o=[...$("camsel").options];
   if(o.length<2)return alert("Only one camera was found.");
-  cfg.camid=o[($("camsel").selectedIndex+1)%o.length].value;keep();openCam()};
+  cfg.camid=o[($("camsel").selectedIndex+1)%o.length].value;cfg.camside="";markSide();keep();openCam()};
 $("snap").onclick=()=>{const v=$("vid");if(!v.videoWidth)return;
   const c=document.createElement("canvas");c.width=v.videoWidth;c.height=cfg.circle?v.videoWidth:v.videoHeight;drawCam(c.getContext("2d"),0,0,c.width,c.height);
   const k=Math.min(cv.width/dpr*.6/c.width,cv.height/dpr*.6/c.height)/view.s;
@@ -1032,7 +1050,7 @@ $("bestrec").onclick=()=>{if(rec)return alert("Stop the recording first.");
   autoGain=1;keep();syncInputs();apply();if(!rec)openCam().then(()=>{if(!cam)return;$("cam").classList.add("bare");fitCam();setTimeout(()=>placeCam(innerWidth,innerHeight),600)});
   $("bestnote").textContent=strong?"Set for a strong computer: 1080p, detailed detection.":"Set for smooth video on this computer: 720p, fast detection.";
   toast((strong?"1080p":"720p")+" recording set. Double-tap yourself for settings.")};
-$("camreset").onclick=()=>{Object.assign(cfg,CAMLOOK,{camsize:280,campos:null,camid:"",camres:"1280",bgmode:"off",bgkey:"auto",bgsense:50,mainonly:true,outline:"none",refine:true});
+$("camreset").onclick=()=>{Object.assign(cfg,CAMLOOK,{camsize:280,campos:null,camid:"",camside:"",camres:"1280",bgmode:"off",bgkey:"auto",bgsense:50,mainonly:true,outline:"none",refine:true});
   autoGain=1;keep();syncInputs();apply();if(cam&&!rec)openCam();toast("Camera settings reset")};
 
 /* view: zoom, fit, move */
