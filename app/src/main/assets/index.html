@@ -159,7 +159,7 @@ body.cls #ref{top:56px}
  <div class="grip" title="Drag to move">⠿</div>
  <button data-open="pDraw" title="Draw tools">✏️</button><button data-open="pMath" title="Maths">∑</button><button data-open="pVoice" title="Voice typing and translation">🎙</button><button id="shot" title="Screenshot (F2)">✂</button><button data-open="pTimer" title="Timer">⏱</button><button data-open="pAdd" title="Add any file (Ctrl+O)">➕</button><button id="camdock" title="Camera on / off">📷</button><button id="splitdock" title="Split screen">◫</button><button data-open="pBoard" title="Board and teaching tools">🧰</button>
  <button data-open="pFile" title="Files, record, share">📁</button><button data-open="pPdf" title="PDF settings">📄</button>
- <button data-open="pWeb" title="Web browser">🌐</button><button data-open="pSub" title="Like, Share, Subscribe">👍</button><button data-open="pCard" title="Floating cards (Shift+C)">📢</button><button id="setb" title="Settings">⚙</button><button id="undo" title="Undo">↶</button><button id="redo" title="Redo">↷</button>
+ <button data-open="pWeb" title="Web browser">🌐</button><button data-open="pSub" title="Like, Share, Subscribe">👍</button><button data-open="pCard" title="Floating cards (Shift+C)">📢</button><button id="setb" title="Settings">⚙</button><button id="rotb" title="Screen rotation" hidden>🔄</button><button id="undo" title="Undo">↶</button><button id="redo" title="Redo">↷</button>
  <button id="hide" title="Hide or show buttons">👁</button>
 </div>
 <div class="panel sheet" id="pDraw" hidden><b>Draw</b><div class="bar" id="tools"></div>
@@ -441,6 +441,7 @@ body.cls #ref{top:56px}
 </details>
 </div></div>
 <div class="panel sheet" id="settings" hidden><b>Advanced settings</b>
+<label>Screen rotation (phone and tablet) <select id="rotsel"><option value="auto">Auto rotate</option><option value="portrait">Keep upright</option><option value="landscape">Keep sideways</option><option value="phone">Follow phone setting</option></select></label>
 <label>Smooth pen lines<input type="checkbox" data-s="smooth"></label>
 <label>Stylus pressure changes width<input type="checkbox" data-s="pressure"></label>
 <label>Stylus draws, finger only pans<input type="checkbox" data-s="stylus"></label>
@@ -478,7 +479,7 @@ const P=()=>pages[pi];
 function ask(question,value=""){return new Promise(done=>{const box=document.getElementById("askbox"),v=document.getElementById("askv");
   document.getElementById("askq").textContent=question;v.value=value;box.hidden=false;setTimeout(()=>v.focus(),30);
   const end=r=>{box.hidden=true;done(r)};document.getElementById("askok").onclick=()=>end(v.value);document.getElementById("askno").onclick=()=>end(null)})}
-let cfg={camside:"",cards:[],engine:"google",webmode:"window",links:[],refwin:false,winx:110,winy:90,winw:560,winh:460,tmmode:"down",tmh:0,tmm:5,tms:0,tmq:10,tmrest:5,tmuntil:"",tmat:"",tmtitle:"Time left",tmmsg:"Time up!",tmshape:"ring",tmsize:220,tmfg:"#ffffff",tmbg:"#10264a",tmop:92,tmac:"#e0a526",tmwc:"#e53935",tmx:1,tmy:0,tmrec:true,tmimgas:"bg",
+let cfg={rotate:"auto",camside:"",cards:[],engine:"google",webmode:"window",links:[],refwin:false,winx:110,winy:90,winw:560,winh:460,tmmode:"down",tmh:0,tmm:5,tms:0,tmq:10,tmrest:5,tmuntil:"",tmat:"",tmtitle:"Time left",tmmsg:"Time up!",tmshape:"ring",tmsize:220,tmfg:"#ffffff",tmbg:"#10264a",tmop:92,tmac:"#e0a526",tmwc:"#e53935",tmx:1,tmy:0,tmrec:true,tmimgas:"bg",
   tmwarn:60,tmws:"beep",tmes:"bell",tmrep:2,tmtick:true,tmvol:80,tmsay:true,tmlang:"ta-IN",tmsaywarn:"இன்னும் ஒரு நிமிடம் உள்ளது",tmsayend:"நேரம் முடிந்தது",tmfull:true,reffloat:false,reffx:90,reffy:90,facebri:100,facelight:0,facecon:100,facesize:100,aimodel:"fine",refine:true,outline:"none",micsel:"auto",vol:100,voice:"normal",pitch:0,smooth:true,pressure:false,stylus:false,grid:40,paper:"#ffffff",autosave:true,awake:false,flip:false,mic:true,quality:"2500000",res:"1280",fps:"24",right:false,pdfbright:100,pdfnight:false,pdfpx:"1400",camsize:280,bright:100,contrast:100,mirror:false,circle:false,bgmode:"off",bgkey:"auto",bgsense:50,bgcolor:"#1e63d6",keepview:true,mainonly:true,reccam:true,camq:"720",topic:"",sharp:0,refw:50,refright:false,sat:100,autolight:false,lowlight:0,noise:true,echo:true,gain:true,blurk:16,bgpreset:"",subon:false,sublike:"Like",subshare:"Share",subsub:"Subscribe",subbg:"#ffffff",subfg:"#10264a",subaccent:"#e53935",subsize:340,subop:100,subpulse:true,subevery:"0",subimg:"",subx:.5,suby:1,wmon:false,wmtype:"text",wmtext:"Right IAS Academy",wmfont:"sans-serif",wmbold:true,wmcolor:"#10264a",wmimg:"",wmgrey:false,wmsize:40,wmop:15,wmrot:0,wmtile:false,wmfront:false,wmsave:true,wmx:.5,wmy:.5,camres:"1280",tone:"#c99a7c",toneamt:0,lipc:"#c2185b",lipamt:0,beard:"none",beardc:"#1d140f",hiderec:true,camoff:true,acname:"Right IAS Academy",tagline:"Dream Big, Prepare Right",logo:"",mksmooth:0,mkglow:0,mkwarm:0,camid:"",campos:null};
 const BEST={camq:"480",mksmooth:0,mkglow:0,mkwarm:0,smooth:true,pressure:true,stylus:false,autosave:true,awake:true,mic:true,res:"1920",fps:"24",quality:"2500000",camq:"480",reccam:true,pdfpx:"1400",pdfbright:100,grid:40};
 if(!cfg.v11){Object.assign(cfg,{camq:"480",mksmooth:0,mkglow:0,mkwarm:0,v11:true})}
@@ -962,7 +963,7 @@ async function record(kind){
     const clock=setInterval(()=>{if(r.state==="recording")say("● "+mmss(++secs))},1000);
     r.ondataavailable=e=>parts.push(e.data);
     r.onstop=()=>{if(mix)mix.end();clearInterval(clock);clearInterval(timer);stream.getTracks().forEach(t=>t.stop());if(mic)mic.getTracks().forEach(t=>t.stop());
-      rec=null;btn.textContent=label;if(autoHid){autoHid=false;setButtons(false)}say("");if(kind!=="voice"&&cfg.camoff)closeCam();if(recRes){recRes=0;resize()}$("recbar").hidden=true;
+      rec=null;turnScreen(cfg.rotate);btn.textContent=label;if(autoHid){autoHid=false;setButtons(false)}say("");if(kind!=="voice"&&cfg.camoff)closeCam();if(recRes){recRes=0;resize()}$("recbar").hidden=true;
       const ext=type.includes("mp4")?(kind==="voice"?"m4a":"mp4"):"webm";
       last={name:`${kind}-${stamp()}.${ext}`,blob:new Blob(parts,{type:type.split(";")[0]})};
       $("dlrec").hidden=false;$("dlrec").textContent=`⬇ Download ${kind} recording`;
@@ -978,6 +979,23 @@ $("scam").onclick=async()=>{if(rec)return alert("Stop the current recording firs
   const screenOk=!window.Android&&navigator.mediaDevices.getDisplayMedia;
   if(!cam)await openCam();if(!cam)return;
   await toggle(screenOk?"screen":"board")};
+/* ---- screen rotation on phones and tablets ---- */
+const TURNS={auto:"🔄 Auto rotate",portrait:"📱 Upright",landscape:"↔️ Sideways",phone:"Follow phone setting"};
+async function turnScreen(mode){
+  if(window.Android){if(Android.orientation)Android.orientation(mode);return true}
+  const o=screen.orientation;if(!o||!o.lock)return false;
+  if(mode==="auto"||mode==="phone"){o.unlock?.();return true}
+  try{if(mode!=="lock"&&!document.fullscreenElement)await document.documentElement.requestFullscreen();await o.lock(mode==="lock"?o.type:mode);return true}catch(e){return false}}
+async function setTurn(mode){cfg.rotate=mode;keep();$("rotsel").value=mode;
+  if(rec)return toast("The screen stays as it is until recording stops");
+  const ok=await turnScreen(mode);toast(ok?TURNS[mode]:"This browser cannot turn the screen. Turn on auto rotate in the phone's quick settings.")}
+$("rotsel").onchange=e=>setTurn(e.target.value);
+$("rotsel").value=cfg.rotate;
+if(matchMedia("(pointer:coarse)").matches)$("rotb").hidden=false;
+$("rotb").onclick=()=>{const order=["auto","portrait","landscape"];setTurn(order[(order.indexOf(cfg.rotate)+1)%order.length])};
+if(window.Android&&Android.orientation)Android.orientation(cfg.rotate);
+setInterval(()=>{const on=!!rec;if(on&&!turnHeld){turnHeld=true;turnScreen("lock")}else if(!on)turnHeld=false},300);
+let turnHeld=false;
 $("vrec").onclick=()=>toggle("voice");$("srec").onclick=async()=>{if(!rec&&cfg.reccam&&!cam)await openCam();await toggle("board")};
 $("dlrec").onclick=()=>{if(!last)return;saveBlob(last.name,last.blob,confirm("OK = share this recording. Cancel = download it again."))};
 

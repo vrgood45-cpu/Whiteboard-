@@ -254,6 +254,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void orientation(String mode) {
+            runOnUiThread(() -> setRequestedOrientation(
+                    "auto".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                    : "portrait".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                    : "landscape".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    : "lock".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
+                    : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
+        }
+
+        @JavascriptInterface
         public void fullScreen(boolean on) {
             runOnUiThread(() -> getWindow().getDecorView().setSystemUiVisibility(on
                     ? android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
