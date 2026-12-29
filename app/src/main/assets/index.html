@@ -201,6 +201,9 @@ body.cls #ref{top:56px}
 #velayouts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}#ved #velayouts button{padding:4px}#velayouts span{display:flex;flex-direction:column;width:38px;height:66px;margin:0 auto;gap:1px}#velayouts i{display:flex;align-items:center;justify-content:center;background:#3a5590;font-style:normal;font-size:8px;overflow:hidden}#velayouts i.m{background:#e0a526;color:#10264a}#ved #velayouts button.on{border-color:#e0a526;box-shadow:0 0 0 1px #e0a526}
 .veslot{background:#14233f;border-radius:8px;padding:6px 8px;margin-bottom:6px}.veslot small{display:inline!important;margin:0 0 0 8px!important;white-space:nowrap}.veslot .vegrid{margin-top:5px}#ved .veslot label.wide{margin:0;padding:8px}
 .veaiop{display:block;margin:5px 0;cursor:pointer}#veaiclips label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#veaitext{width:100%;box-sizing:border-box;border-radius:8px;border:0;font:inherit;padding:6px}.vesec summary em{font-style:normal;color:#e0a526}.veairunbox{position:sticky;bottom:-8px;background:#0f1b35;padding:6px 0;z-index:2}
+#vemodes{display:flex;gap:6px;padding:6px 8px;background:#0c1529;border-bottom:1px solid #243a68;flex:none}#ved #vemodes button{flex:1;font-weight:700;padding:9px 4px}#ved #vemodes button.main,#ved .vehbox button.main{background:#e0a526;border-color:#e0a526;color:#101a30}
+#vehome,#vecustom,#vedone{position:absolute;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(5,10,22,.82);display:flex;overflow:auto;padding:12px}#vehome{top:auto;height:auto;bottom:0;top:96px}#vehome[hidden],#vecustom[hidden],#vedone[hidden]{display:none}
+.vehbox{margin:auto;width:min(460px,100%);background:#0f1b35;border:1px solid #2c4374;border-radius:14px;padding:14px;box-sizing:border-box}.vehbox h3{margin:0 0 10px;color:#e0a526}#ved #vehome .vehbox button{display:block;width:100%;margin:8px 0;padding:13px;text-align:left}#vehome b{display:block;font-size:17px}.vehbox .vechecks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.vehbox .veform label input[type=file]{max-width:190px}
 #ved footer{background:#0f1b35;padding:6px 8px;border-top:2px solid #e0a526;flex:none;display:flex;flex-direction:column;height:clamp(230px,38vh,380px);box-sizing:border-box}
 #vescroll{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;margin-top:5px}#veheads{width:118px;flex:none;position:sticky;left:0;z-index:4}
 .vehd{display:flex;align-items:center;gap:2px;height:28px;margin-top:2px;background:#14233f;border-radius:4px 0 0 4px;padding:0 3px 0 6px;font-size:11px}.vehd b{flex:1;white-space:nowrap}.vehd.big{height:52px}.vehd.top{height:20px;margin:0;background:#0f1b35;position:sticky;top:0;z-index:5}
@@ -3462,12 +3465,12 @@ async function listener(){if(window.__asr)return window.__asr;if(asr)return asr;
 async function autoCaptions(){const list=proj.clips.map((c,i)=>({c,s:starts()[i]})).filter(a=>a.c.type==="video");const voices=proj.audio.filter(a=>a.voice);if(!list.length&&!voices.length)return toast("Add a video with speech first");
   const items=voices.length&&!list.some(a=>a.c.vol>0)?voices.map(a=>({aid:a.aid,from:a.in,to:a.in+a.dur,s:a.start,speed:1})):list.map(a=>({aid:a.c.aid,from:a.c.in,to:a.c.out,s:a.s,speed:a.c.speed}));
   if(busy)return;busy=true;pause();$("veaistate").textContent="";try{const model=await listener(),lang=$("vecaplang").value,made2=[];
-    for(let n=0;n<items.length;n++){const it=items[n];say(`Listening… part ${n+1} of ${items.length}`);let buf;try{buf=await audioCtx().decodeAudioData(await assets.get(it.aid).blob.arrayBuffer())}catch(e){continue}
+    for(let n=0;n<items.length;n++){const it=items[n];say(`Listening… part ${n+1} of ${items.length}`);let buf;try{buf=(autoCaptions.kept&&autoCaptions.kept[0]===it.aid)?autoCaptions.kept[1]:await audioCtx().decodeAudioData(await assets.get(it.aid).blob.arrayBuffer());autoCaptions.kept=[it.aid,buf]}catch(e){continue}
       const len=Math.min(buf.duration,it.to)-it.from;if(len<.3)continue;const off=new OfflineAudioContext(1,Math.ceil(len*16000),16000),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start(0,it.from,len);const pcm=(await off.startRendering()).getChannelData(0);
       const res=await model(pcm,{return_timestamps:true,chunk_length_s:29,stride_length_s:5,task:"transcribe",...(lang?{language:lang}:{})});
       for(const ch of res.chunks||[]){const text=(ch.text||"").trim();if(!text)continue;const a=ch.timestamp[0]||0,b=ch.timestamp[1]??len;made2.push({text,start:it.s+a/it.speed,dur:Math.max(.4,(b-a)/it.speed)})}}
     if(!made2.length)toast("No speech was found");else{mark();const lane=Math.min(20,(proj.texts.length?lanes().T:0)+1);for(const m of made2)proj.texts.push({id:uid(),...m,x:.5,bg:"#10264a",lane,caption:true,...STYLES[$("vecapst").value][1]});refresh();toast(made2.length+" captions added. Please check the words.")}}
-  catch(e){console.warn("captions",e);$("veaistate").textContent="Could not load the speech model. Connect to the internet and try again, or type the words under Reels → Captions."}busy=false;say("")}
+  catch(e){console.warn("captions",e);$("veaistate").textContent="Could not load the speech model. Connect to the internet and try again, or type the words under Reels → Captions."}autoCaptions.kept=null;busy=false;say("")}
 /* ---- one button edit ---- */
 async function autoEdit(){if(!proj.clips.length)return toast("Add your video first");const opt=k=>$("veai_"+k).checked;pause();say("Editing…");
   if(opt("silence"))for(const c of [...proj.clips])if(c.type==="video"&&proj.clips.includes(c)&&c.out-c.in>3){sel={kind:"clip",id:c.id};await cutSilence()}
@@ -3735,6 +3738,109 @@ async function runAI(){if(!proj.clips.length)return toast("Add your video first"
   $("veaiq").oninput=paintAI;$("veaiwhere").onchange=clipTicks;$("veairun").onclick=runAI;paintAI();lazy.ai=()=>{clipTicks();paintAI()}}
 /* AI comes early in the tool bar */
 document.querySelector('#verail [data-rail="media"]').after(document.querySelector('#verail [data-rail="ai"]'),document.querySelector('#verail [data-rail="layout"]'));
+/* ---- one click auto edit, custom auto edit, manual ---- */
+const AIS={
+ class:{name:"🎓 Class / lesson",look:"class",trans:["fade"],mood:"Study",cap:"sub",pace:5,move:"",fx:"",hook:"",flash:false},
+ viral:{name:"🔥 Viral reel",look:"vivid",trans:["zoom","flash:white","push:up","blur:24"],mood:"Happy",cap:"karaoke",pace:2.5,move:"punch",fx:"",hook:"Watch till the end 👀",flash:true},
+ cinema:{name:"🎬 Cinematic",look:"cine",trans:["black"],mood:"Epic",cap:"sub",pace:6,move:"zoomin",fx:"vignette",hook:"",flash:false},
+ vlog:{name:"🌤 Vlog / photos",look:"warm",trans:["slide:left","circle:centre","wipe:up"],mood:"Happy",cap:"yellow",pace:4,move:"zoomin",fx:"",hook:"",flash:false},
+ motive:{name:"💪 Motivation",look:"gold",trans:["flash:white","zoom"],mood:"Epic",cap:"yellow",pace:3,move:"zoomin",fx:"leak",hook:"Never give up 🔥",flash:true},
+ news:{name:"📰 Current affairs",look:"crisp",trans:["push:up","slide:left"],mood:"News",cap:"sub",pace:4,move:"",fx:"",hook:"Today's current affairs",flash:false},
+ clean:{name:"✨ Clean and simple",look:"none",trans:["none"],mood:"",cap:"sub",pace:0,move:"",fx:"",hook:"",flash:false}};
+const BIG=4e8;
+async function soundInfo(aid,from,to){const a=assets.get(aid);if(a.blob.size>BIG)return null;
+  try{const buf=await audioCtx().decodeAudioData(await a.blob.arrayBuffer()),d=buf.getChannelData(0),r=buf.sampleRate,step=Math.round(r*.05),v=[];
+    for(let i=Math.floor(from*r);i<Math.min(d.length,to*r);i+=step){let s=0,n=0;for(let j=i;j<i+step&&j<d.length;j+=8){s+=d[j]*d[j];n++}v.push(Math.sqrt(s/(n||1)))}
+    const peak=[...v].sort((p,q)=>p-q)[Math.floor(v.length*.95)]||0;if(peak<.008)return{sound:false,quiet:0};
+    const lim=Math.max(.008,peak*.12);return{sound:true,quiet:v.filter(x=>x<lim).length*.05,peak}}catch(e){return{sound:false,quiet:0}}}
+async function analyse(){const out={secs:total(),quiet:0,sound:false,motion:0,light:0,contrast:0,colour:0,videos:0,photos:0,shape:null,big:false};let frames=0,pairs=0;
+  const cv=document.createElement("canvas");cv.width=48;cv.height=48;const x=cv.getContext("2d",{willReadFrequently:true});
+  const grab=src=>{x.drawImage(src,0,0,48,48);const d=x.getImageData(0,0,48,48).data,g=new Float32Array(2304);let s=0,q=0,sat=0;for(let i=0;i<2304;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2],v=r*.3+gg*.59+b*.11;g[i]=v;s+=v;q+=v*v;const hi=Math.max(r,gg,b);sat+=hi?(hi-Math.min(r,gg,b))/hi:0}const m=s/2304;out.light+=m;out.contrast+=Math.sqrt(Math.max(0,q/2304-m*m));out.colour+=sat/2304;frames++;return g};
+  const list=proj.clips.filter(c=>c.type==="video"||c.type==="image").slice(0,12);
+  for(let n=0;n<list.length;n++){const c=list[n];say(`Looking at your video… ${n+1}/${list.length}`);
+    if(c.type==="image"){out.photos++;try{const im=new Image();im.src=assets.get(c.aid).url;await im.decode();out.shape=out.shape||im.naturalWidth/im.naturalHeight;grab(im)}catch(e){}continue}
+    out.videos++;const v=await loadVideo(c.aid);if(v.videoWidth)out.shape=out.shape||v.videoWidth/v.videoHeight;
+    for(const k of[.2,.5,.8]){const at=c.in+(c.out-c.in)*k;await seekTo(v,at);const a=grab(v);await seekTo(v,Math.min(c.out-.02,at+.2));const b=grab(v);let dif=0;for(let i=0;i<2304;i++)dif+=Math.abs(a[i]-b[i]);out.motion+=dif/2304;pairs++}
+    say("Listening to the sound…");const s=await soundInfo(c.aid,c.in,c.out);if(!s)out.big=true;else{out.sound=out.sound||s.sound;out.quiet+=s.quiet}}
+  if(frames){out.light/=frames;out.contrast/=frames;out.colour/=frames}if(pairs)out.motion/=pairs;out.shape=out.shape||9/16;
+  out.kind=!out.videos?"photos":out.motion>14?"action":out.sound||out.big?"talk":"silent";return out}
+const pickStyle=i=>({photos:"vlog",action:"viral",talk:"class",silent:"cinema"})[i.kind];
+/* tempo of the person's own music: how strongly beats repeat */
+async function tempo(aid){try{const buf=await audioCtx().decodeAudioData(await assets.get(aid).blob.arrayBuffer()),d=buf.getChannelData(0),r=buf.sampleRate,hop=Math.round(r/100),env=[];
+    for(let i=0;i+hop<d.length&&env.length<6000;i+=hop){let s=0;for(let j=i;j<i+hop;j+=4)s+=d[j]*d[j];env.push(Math.sqrt(s))}
+    const on=env.map((v,i)=>Math.max(0,v-(env[i-1]||0)));let best=0,lag=50;for(let l=33;l<=100;l++){let s=0;for(let i=l;i<on.length;i++)s+=on[i]*on[i-l];s/=on.length-l;if(s>best*1.02){best=s;lag=l}}
+    if(!best)return null;let ph=0,top=-1;for(let p=0;p<lag;p++){let s=0;for(let i=p;i<on.length;i+=lag)s+=on[i];if(s>top){top=s;ph=p}}return{beat:lag/100,phase:ph/100}}catch(e){return null}}
+const drawFrame2=drawFrame;
+drawFrame=function(x,W,H,time){drawFrame2(x,W,H,time);const b=proj.beat;if(!b||!b.flash||!proj.audio.some(a=>a.id===b.id))return;const bar=b.beat*4,d=(((time-b.phase)%bar)+bar)%bar;if(time>.5&&d<.14){x.save();x.globalAlpha=.22*(1-d/.14);x.fillStyle="#ffffff";x.fillRect(0,0,W,H);x.restore()}};
+/* cut long takes on the beat and change the zoom at every cut */
+function pace(sec,beat,phase){const unit=beat?Math.max(1,Math.round(sec/beat))*beat:sec;let at=0,n=0;const out=[];
+  for(const c of proj.clips){const len=clipLen(c);
+    if(c.type==="image"){let d=len;if(beat&&!(proj.texts.some(q=>q.caption)&&proj.clips.some(q=>q.type==="video"))){let k=Math.round((at+len-phase)/(beat*2)),end=phase+k*beat*2;while(end-at<1)end+=beat*2;d=end-at;c.dur=d}out.push(c);at+=d;continue}
+    if(c.type!=="video"||len<unit*1.4){out.push(c);at+=len;continue}
+    const cutsAt=[];for(let p=phase+Math.ceil((at+1-phase)/unit)*unit;p<at+len-1;p+=unit)cutsAt.push(p-at);
+    const edge=[0,...cutsAt,len];for(let i=0;i<edge.length-1;i++){const p={...c,id:uid(),in:c.in+edge[i]*c.speed,out:i===edge.length-2?c.out:c.in+edge[i+1]*c.speed,trans:i?"none":c.trans,fin:i?0:c.fin,fout:i===edge.length-2?c.fout:0};if(n++%2)p.zoom=Math.min(3,(p.zoom||1)*1.15);out.push(p)}at+=len}
+  proj.clips=out}
+let lastAI=null,autoRunning=false;
+async function smartEdit(o){if(autoRunning||busy||exporting)return toast("Please wait");
+  if(lastAI&&JSON.stringify(proj)===lastAI.after){proj=JSON.parse(lastAI.before);sel=null;refresh()}
+  if(!proj.clips.some(c=>c.type!=="title"))return toast("Add your video or photos first");
+  autoRunning=true;pause();hideAll();const before=JSON.stringify(proj),keep=[...undo],did=[],notes=[];
+  try{const info=await analyse(),key=o.style==="auto"?pickStyle(info):o.style,S=AIS[key];
+    const shape=o.shape==="auto"?"9:16":o.shape;
+    if(o.cut&&info.videos){if(info.big)notes.push("Video is very large, so silent parts were not cut.");
+      else{say("Cutting silent parts…");const n=proj.clips.length,len=total();for(const c of [...proj.clips])if(c.type==="video"&&c.out-c.in>3){const s=await soundInfo(c.aid,c.in,c.out);if(s&&s.sound&&s.quiet>.8){sel={kind:"clip",id:c.id};await cutSilence()}}if(len-total()>.3)did.push(`Cut ${(len-total()).toFixed(1)}s of silence`)}}
+    if(o.stab)for(const c of [...proj.clips])if(c.type==="video"&&c.out-c.in<=90&&proj.clips.includes(c)){say("Steadying the picture…");sel={kind:"clip",id:c.id};await stabilize();did.push("Steadied shaky video")}
+    if(o.max){let left=o.max;const len=total();proj.clips=proj.clips.flatMap(c=>{if(left<=.1)return[];const l=clipLen(c);if(l<=left){left-=l;return[c]}const p={...c};if(c.type==="video")p.out=c.in+left*c.speed;else p.dur=left;left=0;return[p]});if(len-total()>.3)did.push(`Shortened to ${o.max} seconds`)}
+    say("Fitting the shape…");proj.aspect=shape;const R=RATIO[shape][0]/RATIO[shape][1];
+    for(const c of proj.clips){if(c.type==="title"||/^L\d/.test(c.area))continue;let r=info.shape;try{if(c.type==="video"){const v=await loadVideo(c.aid);r=v.videoWidth/v.videoHeight||r}else{const im=new Image();im.src=assets.get(c.aid).url;await im.decode();r=im.naturalWidth/im.naturalHeight}}catch(e){}c.fit=Math.abs(Math.log(r/R))<.08?"fill":"blur"}
+    did.push(`Shape ${shape}, nothing important cropped`);
+    if(o.colour){const br=Math.round(clamp(100+(118-info.light)*.45,85,140)),co=info.contrast<42?114:104,sat=info.colour<.25?122:105;for(const c of proj.clips)if(c.type!=="title"){c.br=br;c.co=co;c.sat=sat;if(S.look!=="none")c.look=S.look}did.push("Light and colour corrected")}
+    if(o.captions&&info.videos&&(info.sound||info.big)){if(!navigator.onLine&&!window.__asr)notes.push("No internet, so captions were skipped.");else{const n=proj.texts.length;$("vecapst").value=S.cap;await autoCaptions();if(proj.texts.length>n)did.push("Captions from speech (please check the words)");else notes.push("Captions could not be made. They need internet and clear speech.")}}
+    let beat=null;
+    if(o.music!=="none"){const mood=o.music==="auto"?S.mood:o.music;const speech=info.kind==="talk";
+      if(o.own){const aid=await asset(o.own,o.own.name,"audio");if(aid){const m={id:uid(),aid,name:o.own.name,start:0,in:0,dur:assets.get(aid).dur,vol:speech?.14:.6,loop:true,voice:false,fade:1.5};proj.audio.push(m);say("Finding the beat…");const tp=await tempo(aid);if(tp)beat={...tp,id:m.id};did.push("Your music added")}}
+      else if(mood){say("Adding music…");const d=SOUNDS.find(a=>a.cat===mood);await sound(mood,0,speech?.12:.45);const m=proj.audio.at(-1);if(m&&d){beat={beat:60/({Happy:128,Calm:72,Study:84,News:112,Epic:96})[mood],phase:0,id:m.id};did.push(mood+" music added")}}
+      if(beat)proj.duck=true}
+    if(o.pace!=="0"){const sec=o.pace==="auto"?S.pace:+o.pace;if(sec){const n=proj.clips.length,sync=o.beat&&beat;pace(Math.max(sec,total()/60),sync?beat.beat:0,sync?beat.phase:0);if(proj.clips.length!==n)did.push(`${proj.clips.length-n} zoom cut${proj.clips.length-n>1?"s":""}${sync?" on the beat":""}`);else if(sync&&info.photos)did.push("Photos timed to the beat")}}
+    proj.beat=beat&&o.beat?{...beat,flash:S.flash&&o.effects}:null;if(proj.beat&&proj.beat.flash)did.push("Soft flash on the beat");
+    if(o.trans){const real=proj.clips.filter(c=>c.type!=="title");if(S.trans[0]!=="none"){let k=0;proj.clips.forEach((c,i)=>{if(!i)return;const p=proj.clips[i-1];if(c.aid!==p.aid||info.kind!=="talk")c.trans=S.trans[k++%S.trans.length]});if(k)did.push(k+" transitions")}if(real.length){proj.clips.at(-1).fout=.6}}
+    if(o.effects){for(const c of proj.clips){if(c.type==="title")continue;if(S.move)addFx(c,S.move,true);if(S.fx)addFx(c,S.fx,false)}if(S.move||S.fx)did.push("Camera movement and effects")}
+    if(o.text){const hook=o.topic||S.hook,end=total();if(hook)txt(hook,0,Math.min(3,end),"hook",{y:.16});if(end>6)txt("Follow for more 👉",end-3,3,"yellow",{y:.62});proj.frame={...FRAME,...proj.frame,bar:true};did.push((hook?"Title and progress line":"Progress line"))}
+    if(o.brand){proj.logo=true;proj.logopos="tr";did.push("Academy logo")}
+    undo=[...keep,before];redo=[];sel=null;t=0;say("");refresh();lastAI={before,after:JSON.stringify(proj)};
+    report2(info,S,did,notes)
+  }catch(e){console.warn("auto edit",e);proj=JSON.parse(before);undo=keep;say("");refresh();toast("Auto edit could not finish. Your video is unchanged.")}
+  autoRunning=false}
+const home=document.createElement("div");home.id="vehome";home.hidden=true;const cust=document.createElement("div");cust.id="vecustom";cust.hidden=true;const done=document.createElement("div");done.id="vedone";done.hidden=true;
+const hideAll=()=>{home.hidden=cust.hidden=done.hidden=true};
+const DEF={style:"auto",shape:"auto",cut:true,stab:false,colour:true,music:"auto",beat:true,pace:"auto",max:0,trans:true,effects:true,text:true,captions:true,brand:true,topic:"",own:null};
+const hasMedia=()=>proj.clips.some(c=>c.type!=="title");
+let waiting=null;
+const picker=document.createElement("input");picker.type="file";picker.accept="video/*,image/*";picker.multiple=true;picker.hidden=true;picker.id="veautofile";
+picker.onchange=async()=>{const f=[...picker.files];picker.value="";if(!f.length)return;hideAll();await addFiles(f);const w=waiting;waiting=null;if(w)w()};
+const needMedia=then=>{if(hasMedia())return then();waiting=then;picker.click()};
+function oneClick(){needMedia(()=>smartEdit({...DEF}))}
+function openCustom(){hideAll();cust.hidden=false}
+function manual(){hideAll();showPane("media");toast("Manual editing: use the tools on the side")}
+home.innerHTML=`<div class="vehbox"><h3>How do you want to edit?</h3><button data-m="auto" class="main"><b>⚡ AI Auto Edit</b><small>One click. Picks the best style for your video.</small></button><button data-m="custom"><b>🎛 Custom AI Edit</b><small>Choose style, shape, music and more.</small></button><button data-m="manual"><b>✂ Manual Video Editing</b><small>Edit everything yourself.</small></button></div>`;
+const sel2=(id,label,opts)=>`<label><span>${label}</span><select id="vc_${id}">${opts.map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select></label>`;
+const chk=(id,label)=>`<label class="vecheck"><input type="checkbox" id="vc_${id}"${DEF[id]?" checked":""}> ${label}</label>`;
+cust.innerHTML=`<div class="vehbox"><h3>🎛 Custom AI Edit</h3><div class="veform">${sel2("style","Style",[["auto","Choose for me"],...Object.entries(AIS).map(([k,v])=>[k,v.name])])}${sel2("shape","Video shape",[["auto","Reel 9:16 (Instagram, Shorts)"],["9:16","9:16 Reel"],["4:5","4:5 Instagram post"],["1:1","1:1 Square"],["16:9","16:9 YouTube"]])}${sel2("music","Music",[["auto","Match the style"],["Happy","Happy"],["Calm","Calm"],["Study","Study"],["News","News"],["Epic","Epic"],["none","No music"]])}
+<label><span>Or your own music</span><input type="file" id="vc_own" accept="audio/*"></label>${sel2("pace","Cut speed",[["auto","Match the style"],["2","Very fast"],["3","Fast"],["5","Medium"],["8","Slow"],["0","No extra cuts"]])}${sel2("max","Longest length",[["0","Keep full length"],["15","15 seconds"],["30","30 seconds"],["60","60 seconds"],["90","90 seconds"]])}<label><span>Title on screen</span><input type="text" id="vc_topic" placeholder="Your topic (optional)"></label></div>
+<div class="vechecks">${chk("cut","Cut silent parts")}${chk("beat","Beat sync")}${chk("trans","Transitions")}${chk("effects","Effects and movement")}${chk("colour","Light and colour")}${chk("captions","Smart captions (internet)")}${chk("text","Titles and progress line")}${chk("brand","Academy logo")}${chk("stab","Fix shaky video (slow)")}</div>
+<div class="vegrid"><button id="vc_go" class="main wide">✨ Edit my video</button><button data-m="tools">🧰 All 165 tools</button><button data-m="close">Cancel</button></div></div>`;
+done.innerHTML=`<div class="vehbox"><h3 id="vd_h"></h3><p id="vd_saw"></p><ul id="vd_did"></ul><small id="vd_note"></small><div class="vegrid"><button data-d="play" class="main wide">▶ Watch it</button><button data-d="export">⬆ Export</button><button data-d="custom">🎛 Try another style</button><button data-d="undo">↶ Undo auto edit</button><button data-d="close">Keep and continue</button></div></div>`;
+function report2(i,S,did,notes){const kind={photos:"photos",action:"a video with a lot of movement",talk:"a talking video",silent:"a video without sound"}[i.kind];
+  $("vd_h").textContent="✔ Done: "+S.name;$("vd_saw").textContent=`I found ${kind}, ${i.light<80?"a bit dark":i.light>170?"very bright":"with good light"}${i.quiet>.8?`, with about ${Math.round(i.quiet)}s of silence`:""}.`;
+  $("vd_did").replaceChildren(...did.map(v=>{const l=document.createElement("li");l.textContent=v;return l}));$("vd_note").textContent=notes.join(" ");done.hidden=false}
+box.append(home,cust,done,picker);
+{const row=document.createElement("div");row.id="vemodes";row.innerHTML=`<button data-m="auto" class="main">⚡ AI Auto Edit</button><button data-m="custom">🎛 Custom AI Edit</button><button data-m="manual">✂ Manual Editing</button>`;box.querySelector("header").after(row)}
+box.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b||exporting||autoRunning)return;const m=b.dataset.m;if(m==="auto")oneClick();else if(m==="custom")openCustom();else if(m==="manual")manual();else if(m==="tools"){hideAll();showPane("ai")}else hideAll()});
+$("vc_go").onclick=()=>{const o={...DEF};for(const k of["style","shape","music","pace","max","topic"])o[k]=$("vc_"+k).value;o.max=+o.max;o.topic=o.topic.trim();for(const k of["cut","beat","trans","effects","colour","captions","text","brand","stab"])o[k]=$("vc_"+k).checked;o.own=$("vc_own").files[0]||null;if(o.own&&o.music==="none")o.music="auto";hideAll();needMedia(()=>smartEdit(o))};
+done.addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=b.dataset.d;hideAll();if(d==="play"){seek(0);play()}else if(d==="export")startExport();else if(d==="custom")openCustom();else if(d==="undo"){back(undo,redo);lastAI=null}});
+const refresh2=refresh;
+refresh=function(){refresh2();if(hasMedia())home.hidden=true};
+new MutationObserver(()=>{if(box.hidden){hideAll();waiting=null}else setTimeout(()=>{if(!box.hidden&&!hasMedia()&&!proj.texts.length&&cust.hidden&&done.hidden&&!autoRunning)home.hidden=false},700)}).observe(box,{attributes:true,attributeFilter:["hidden"]});
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
