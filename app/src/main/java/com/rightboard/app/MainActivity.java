@@ -154,7 +154,12 @@ public class MainActivity extends Activity {
         if (browser != null && browser.getVisibility() == View.VISIBLE) {
             if (page.canGoBack()) page.goBack();
             else browser.setVisibility(View.GONE);
-        } else super.onBackPressed();
+        } else {
+            // The back key asks before closing, the same as the Exit button.
+            web.evaluateJavascript("!!(window.askExit && window.askExit())", shown -> {
+                if (!"true".equals(shown)) finish();
+            });
+        }
     }
 
     private static String androidName(String resource) {
@@ -251,6 +256,11 @@ public class MainActivity extends Activity {
             send.putExtra(Intent.EXTRA_STREAM, uri);
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             runOnUiThread(() -> startActivity(Intent.createChooser(send, "Share")));
+        }
+
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(() -> finishAndRemoveTask());
         }
 
         @JavascriptInterface
