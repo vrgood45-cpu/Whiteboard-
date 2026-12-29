@@ -15,6 +15,11 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.io.File;
+import java.io.FileInputStream;
+import java.util.Locale;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -104,6 +109,48 @@ public class MainActivity extends Activity {
     }
 
     private FrameLayout root;
+    private TextToSpeech speech;
+
+    private void spoken(String id, String data, String error) {
+        runOnUiThread(() -> board.evaluateJavascript("window.__tts && window.__tts('" + id + "'," +
+                (data == null ? "null" : "'" + data + "'") + "," + (error == null ? "null" : "'" + error + "'") + ")", null));
+    }
+
+    private void speakToFile(String id, String text, String lang, float pitch, float rate) {
+        File file = new File(getCacheDir(), "speech.wav");
+        speech.setLanguage(Locale.forLanguageTag(lang));
+        speech.setPitch(pitch);
+        speech.setSpeechRate(rate);
+        speech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override
+            public void onStart(String u) { }
+
+            @Override
+            public void onDone(String u) {
+                try (FileInputStream in = new FileInputStream(file)) {
+                    byte[] all = new byte[(int) file.length()];
+                    int at = 0;
+                    while (at < all.length) {
+                        int n = in.read(all, at, all.length - at);
+                        if (n < 0) break;
+                        at += n;
+                    }
+                    spoken(id, Base64.encodeToString(all, Base64.NO_WRAP), null);
+                } catch (Exception e) {
+                    spoken(id, null, "read");
+                }
+            }
+
+            @Override
+            public void onError(String u) {
+                spoken(id, null, "voice");
+            }
+        });
+        if (speech.isLanguageAvailable(Locale.forLanguageTag(lang)) < TextToSpeech.LANG_AVAILABLE
+                || speech.synthesizeToFile(text, new Bundle(), file, id) != TextToSpeech.SUCCESS) {
+            spoken(id, null, "language");
+        }
+    }
     private LinearLayout browser;
     private WebView page;
     private WebView board;
@@ -258,6 +305,24 @@ public class MainActivity extends Activity {
             send.putExtra(Intent.EXTRA_STREAM, uri);
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             runOnUiThread(() -> startActivity(Intent.createChooser(send, "Share")));
+        }
+
+        @JavascriptInterface
+        public void tts(String id, String text, String lang, float pitch, float rate) {
+            if (!id.matches("s[0-9]+")) return;
+            runOnUiThread(() -> {
+                if (speech != null) {
+                    speakToFile(id, text, lang, pitch, rate);
+                    return;
+                }
+                speech = new TextToSpeech(MainActivity.this, status -> {
+                    if (status == TextToSpeech.SUCCESS) speakToFile(id, text, lang, pitch, rate);
+                    else {
+                        speech = null;
+                        spoken(id, null, "engine");
+                    }
+                });
+            });
         }
 
         @JavascriptInterface
