@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         WebView web = new WebView(this);
+        board = web;
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.addJavascriptInterface(new Saver(), "Android");
@@ -105,6 +106,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private LinearLayout browser;
     private WebView page;
+    private WebView board;
 
     /* A second web view on top of the board, on the left, so the camera stays visible on the right.
        It has no access to the board. */
@@ -156,7 +158,7 @@ public class MainActivity extends Activity {
             else browser.setVisibility(View.GONE);
         } else {
             // The back key asks before closing, the same as the Exit button.
-            web.evaluateJavascript("!!(window.askExit && window.askExit())", shown -> {
+            board.evaluateJavascript("!!(window.askExit && window.askExit())", shown -> {
                 if (!"true".equals(shown)) finish();
             });
         }
