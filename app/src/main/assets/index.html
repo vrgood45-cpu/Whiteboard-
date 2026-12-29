@@ -207,6 +207,10 @@ body.cls #ref{top:56px}
 #veplayer{flex:none}#veplayer .verow{justify-content:center;gap:4px;margin-top:3px;flex-wrap:wrap}#ved #veplayer button{padding:4px 7px;font-size:12px}#vepvol{width:80px}#ved #veplayer button.on{background:#e0a526;color:#101a30}
 #veask{position:absolute;left:50%;transform:translateX(-50%);top:96px;z-index:19;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;background:#0f1b35;border:1px solid #e0a526;border-radius:12px;padding:8px;width:max-content;max-width:94%}#veask[hidden]{display:none}#ved #veask button.main{background:#e0a526;color:#101a30}
 #vecustom .vehbox>.vegrid{position:sticky;bottom:-12px;background:#0f1b35;padding:8px 0;z-index:2}#vc_tools h4{margin:10px 0 6px;color:#e0a526}#vc_tools h4 em{font-style:normal;color:#aab6d3;font-size:12px}#vc_q{width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:0;font:inherit}#vc_list{max-height:46vh;overflow:auto;margin:6px 0;border:1px solid #243a68;border-radius:8px;padding:6px}.vetool{display:flex;gap:8px;align-items:flex-start;margin:7px 0;cursor:pointer}.vetool[hidden]{display:none}.vetool small{display:block;color:#aab6d3}
+#vestudio{flex:none;background:#0c1529;border-bottom:2px solid #e0a526;padding:5px 8px}#vestudio[hidden]{display:none}#vestudio .verow{justify-content:center}#vsname{color:#e0a526;font-size:14px;margin-right:6px}#ved #vestudio button.main{background:#2e7d32;border-color:#2e7d32;font-weight:700}#ved #vestudio button.hot{background:#e0a526;border-color:#e0a526;color:#101a30;font-weight:700}
+#vslist{display:flex;gap:6px;overflow-x:auto;margin-top:5px}#ved #vslist button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;width:92px}#ved #vslist button.on{border:2px solid #e0a526}#vslist img{height:42px;max-width:84px;object-fit:contain}#vslist small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+#ved #vepshow,#ved #vebig,#ved #venew{font-size:12px}#veplayer[hidden]{display:none}
+#ved.big #verail,#ved.big #vepanes,#ved.big aside,#ved.big footer,#ved.big header{display:none}#ved.big #vestage{flex:1;width:100%}#ved.big #veview{flex:1;min-height:0}@media (min-width:761px) and (min-height:501px){#vestudio:not([hidden])~main~footer,#ved #vestudio:not([hidden])~footer{height:clamp(130px,22vh,220px)}}@media (max-width:760px),(max-height:500px){#ved.big #veview{flex:none;height:56vh}}
 #ved footer{background:#0f1b35;padding:6px 8px;border-top:2px solid #e0a526;flex:none;display:flex;flex-direction:column;height:clamp(230px,38vh,380px);box-sizing:border-box}
 #vescroll{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;margin-top:5px}#veheads{width:118px;flex:none;position:sticky;left:0;z-index:4}
 .vehd{display:flex;align-items:center;gap:2px;height:28px;margin-top:2px;background:#14233f;border-radius:4px 0 0 4px;padding:0 3px 0 6px;font-size:11px}.vehd b{flex:1;white-space:nowrap}.vehd.big{height:52px}.vehd.top{height:20px;margin:0;background:#0f1b35;position:sticky;top:0;z-index:5}
@@ -3189,7 +3193,7 @@ box.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation()});
 box.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();if(!exporting)addFiles([...e.dataTransfer.files],"")});
 addEventListener("keydown",e=>{if(box.hidden||covered()||!$("ped").hidden||!$("live").hidden)return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&!/range|checkbox/.test(e.target.type));
   e.stopImmediatePropagation();if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-  if(mod&&/^[cxv]$/.test(k)){e.preventDefault();return void clipKey(k)}const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
+  if(!mod&&!e.shiftKey&&/^[pbn]$/.test(k)){e.preventDefault();return void viewKey(k)}if(mod&&/^[cxv]$/.test(k)){e.preventDefault();return void clipKey(k)}const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
   if(!name)return;e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(exporting&&name!=="close")return;
   if(e.shiftKey&&(name==="prev"||name==="next"))return seek(t+(name==="prev"?-1:1));act[name]()},true);
 addEventListener("paste",e=>{if(!box.hidden)e.stopImmediatePropagation()},true);
@@ -3981,6 +3985,88 @@ async function customRun(o,only){showAsk(false);after();if(lastAI&&JSON.stringif
 $("vc_go").onclick=()=>{if(autoRunning||busy||exporting)return toast("Please wait");const o={...DEF};for(const k of["style","shape","music","pace","max","topic"])o[k]=$("vc_"+k).value;o.max=+o.max;o.topic=o.topic.trim();for(const k of["cut","beat","trans","effects","colour","captions","text","brand","stab"])o[k]=$("vc_"+k).checked;o.own=$("vc_own").files[0]||null;if(o.own&&o.music==="none")o.music="auto";
   const only=$("vc_only").checked;if(only&&!chosen.size)return toast("Tick at least one tool first");hideAll();needMedia(()=>customRun(o,only))};
 {const b=cust.querySelector('[data-m="tools"]');b.textContent="🧰 Open tools panel"}
+/* ---- design studio: a new design every time, keep the one you like ---- */
+const D=(key,name,o)=>{AIS[key]={name,look:"class",trans:["fade"],mood:"Study",cap:"sub",pace:5,move:"",fx:"",hook:"",flash:false,...o}};
+D("d_academy","🏛 Academy Classic",{look:"class",frame:["border","#e0a526","Right IAS Academy","TNPSC 2027 · Follow for more"],kind:"talk"});
+D("d_punch","⚡ Viral Punch",{look:"vivid",trans:["zoom","flash:white","push:up"],mood:"Happy",cap:"karaoke",pace:2.5,move:"punch",flash:true,hook:"Watch till the end 👀",hookKey:"hook",hookY:.16});
+D("d_news","📰 News Desk",{look:"crisp",trans:["push:up","slide:left"],mood:"News",pace:4,bands:[0,"CURRENT AFFAIRS","Right IAS Academy","#b71c1c","#10264a"],kind:"talk"});
+D("d_cinema","🎬 Cinema Night",{look:"cine",trans:["black"],mood:"Epic",pace:6,move:"zoomin",fx:"cinema",hook:"",kind:""});
+D("d_tip","🎯 Exam Tip Card",{look:"class",trans:["circle:centre"],mood:"Study",cap:"karaoke",pace:4,bands:[2,"TNPSC TIP 🎯","Save this reel 📌","#10264a","#e65100"],kind:"talk"});
+D("d_neon","💜 Neon Pop",{look:"vivid",trans:["spin","zoom"],mood:"Happy",cap:"neon",pace:3,move:"beat",frame:["x:neon|#4cc9f0","#4cc9f0","",""],hook:"Don't miss this ✨",hookKey:"neon",hookY:.14,flash:true});
+D("d_gold","💪 Gold Motivation",{look:"gold",trans:["flash:white","zoom"],mood:"Epic",cap:"yellow",pace:3,move:"zoomin",fx:"leak",hook:"Never give up 🔥",hookKey:"hook",hookY:.18,flash:true});
+D("d_film","🎞 Retro Film",{look:"old",trans:["fade"],mood:"Calm",pace:5,fx:"grain",frame:["x:film|#e0a526","#e0a526","",""]});
+D("d_card","🖼 Photo Card",{look:"warm",trans:["slide:left"],mood:"Happy",cap:"yellow",pace:4,move:"m_float",bg:"slant|#ff7e5f|#6a1b9a",frame:["x:polaroid|#ffffff","#ffffff","",""]});
+D("d_blue","🌊 Calm Blue Study",{look:"cool",trans:["fade"],mood:"Calm",pace:6,bg:"moving|#00b4d8|#03045e",frame:["corners","#ffffff","Right IAS Academy",""],kind:"talk"});
+D("d_fest","🎉 Celebration",{look:"f8_2",trans:["heart:centre","wipe:up"],mood:"Happy",cap:"yellow",pace:3,fx:"p_Confetti_colour",frame:["x:bulbs|#ffd400","#ffd400","",""],hook:"Good news! 🎉",hookKey:"yellow",hookY:.15,flash:true});
+D("d_noir","🖤 Black and White Story",{look:"noir",trans:["black"],mood:"Calm",pace:5,move:"zoomout",fx:"vignette",hook:"A true story",hookKey:"sub",hookY:.14});
+D("d_sun","☀ Sunshine",{look:"sunny",trans:["wipe:right","circle:centre"],mood:"Happy",cap:"karaoke",pace:4,move:"panleft",fx:"leak"});
+D("d_ray","🏆 Topper Rays",{look:"crisp",trans:["zoom"],mood:"Epic",cap:"karaoke",pace:4,bg:"rays|#e0a526|#7a4b00",hook:"Your success starts here 🏆",hookKey:"hook",hookY:.12,kind:""});
+D("d_split","📐 Big Title Top",{look:"class",trans:["push:up"],mood:"Study",cap:"yellow",pace:4,bands:[5,"Right IAS Academy","","#10264a","#10264a"],kind:"talk"});
+D("d_dots","🔵 Navy Dots",{look:"matte",trans:["blindsv:8","checker:8"],mood:"News",cap:"sub",pace:4,bg:"polka|#10264a|#000814",frame:["border","#4cc9f0","","Right IAS Academy"]});
+D("d_rose","🌸 Soft Rose",{look:"rose",trans:["blur:24"],mood:"Calm",cap:"sub",pace:5,move:"z_breathe",fx:"p_Bubblesdots_white"});
+D("d_fast","🚀 Fast Cuts",{look:"teal",trans:["push:up","zoom","spin"],mood:"Happy",cap:"karaoke",pace:2,move:"z_crash",flash:true,hook:"3 things to know ⚡",hookKey:"yellow",hookY:.2});
+const BASE=Object.keys(AIS).filter(k=>k.startsWith("d_"));
+for(const k of BASE)$("vc_style").append(new Option(AIS[k].name,k));
+let series=null,lastInfo=null,mix=0,drawing=false;
+const report20=report2;
+report2=function(i,S,did,notes){lastInfo=i;report20(i,S,did,notes)};
+const aidsOf=p=>p.clips.filter(c=>c.aid&&c.name!=="Last picture").map(c=>c.aid);
+function stale(){return!series||!hasMedia()||aidsOf(proj).some(a=>!series.aids.has(a))}
+function startSeries(){if(lastAI&&JSON.stringify(proj)===lastAI.after){proj=JSON.parse(lastAI.before);sel=null}lastInfo=null;series={base:JSON.stringify(proj),aids:new Set(aidsOf(proj)),list:[],at:-1,used:[],caps:null,prefs:{...DEF}};lastAI=null}
+/* the next design: ones that suit this video first, then the rest, then endless new mixes */
+function pickDesign(){const kind=lastInfo?.kind||"talk",left=BASE.filter(k=>!series.used.includes(k));
+  if(left.length){const suit=left.filter(k=>(AIS[k].kind==="talk")===(kind==="talk"));const pool=suit.length&&series.used.length<4?suit:left;return series.used.length?pool[Math.random()*pool.length|0]:(kind==="talk"?"d_academy":kind==="action"?"d_punch":"d_card")}
+  const any=f=>AIS[BASE[Math.random()*BASE.length|0]][f],key="d_mix"+(++mix);D(key,"🎲 Fresh mix "+mix,{look:any("look"),trans:any("trans"),mood:any("mood"),cap:any("cap"),pace:any("pace"),move:any("move"),fx:any("fx"),flash:any("flash"),hook:any("hook"),hookKey:any("hookKey")||"hook",hookY:.16,frame:any("frame"),bg:Math.random()<.3?any("bg"):undefined});return key}
+/* the parts of a design that the basic edit does not make */
+function dress(S){const nine=proj.aspect==="9:16"||proj.aspect==="4:5",title=series.prefs.topic;
+  if(S.bands&&proj.aspect==="9:16"&&proj.layout==null){const[i,top,bottom,c1,c2]=S.bands;proj.layout=i;for(const c of proj.clips)if(c.type!=="title"){c.area=`L${i}mid`;c.fit="fill"}for(const[slot,text,bg,n]of[["top",title||top,c1,1],["bottom",bottom,c2,2]])if(LAYOUTS[i][slot==="top"?1:3]&&text)proj.overs.push({id:uid(),...newOver(),slot,type:"band",name:text,text,bg,loop:true,layer:n,anim:"none"});fitSlots();proj.texts=proj.texts.filter(q=>q.caption||q.text.startsWith("Follow")===false)}
+  else{if(S.bg){proj.bgfill=S.bg;for(const c of proj.clips)if(c.type!=="title"&&!/^L\d/.test(c.area)){c.fit="fit";c.zoom=Math.min(c.zoom||1,1)*.9}}
+    if(S.frame){const[style,color,header,footer]=S.frame;proj.frame={...FRAME,...proj.frame,style,color,header:nine?header:"",footer:nine?footer:""}}}
+  if(S.hookKey&&S.hook){const q=proj.texts.find(q=>!q.caption&&(q.text===S.hook||q.text===title));if(q)Object.assign(q,STYLES[S.hookKey][1],{y:S.hookY||.16})}}
+function addCaps(S){if(!series.caps?.length)return;const lane=Math.min(20,(proj.texts.length?lanes().T:0)+1);for(const m of series.caps)proj.texts.push({id:uid(),...m,x:.5,bg:"#10264a",lane,caption:true,...STYLES[S.cap][1]})}
+async function thumb(){seek(Math.min(total()*.4,2.5));await new Promise(r=>setTimeout(r,450));const c=document.createElement("canvas"),k=96/cvs.height;c.width=Math.max(1,Math.round(cvs.width*k));c.height=96;c.getContext("2d").drawImage(cvs,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)}
+async function keep(name){series.list.push({name,json:JSON.stringify(proj),thumb:await thumb()});if(series.list.length>30)series.list.shift();series.at=series.list.length-1}
+/* remember hand changes inside the design they were made on */
+function holdCurrent(){if(!series)return;const v=series.list[series.at];if(v&&!showingBefore)v.json=JSON.stringify(proj)}
+async function newDesign(key){if(drawing||autoRunning||busy||exporting)return toast("Please wait");if(!hasMedia())return needMedia(()=>newDesign(key));drawing=true;pause();after();hideAll();showAsk(false);studio.hidden=true;
+  try{if(stale())startSeries();else holdCurrent();const prev=JSON.stringify(proj);
+    proj=JSON.parse(series.base);sel=null;lastAI=null;refresh();
+    if(!series.used.length){lastInfo=await analyse();say("")}
+    const use=key||pickDesign();const o={...series.prefs,style:use,captions:series.prefs.captions&&!series.caps};
+    await smartEdit(o);
+    if(JSON.stringify(proj)===series.base){proj=JSON.parse(prev);refresh();return}
+    done.hidden=true;
+    const S=AIS[use];series.used.push(use);
+    if(o.captions){const c=proj.texts.filter(q=>q.caption).map(q=>({text:q.text,start:q.start,dur:q.dur}));if(c.length)series.caps=c}else if(series.caps)addCaps(S);
+    dress(S);refresh();lastAI={before:series.base,after:JSON.stringify(proj)};await keep(S.name);present()
+  }finally{drawing=false}}
+const smartEdit0=smartEdit;
+smartEdit=async function(o){await smartEdit0(o);if(o.captions&&series){const c=proj.texts.filter(q=>q.caption).map(q=>({text:q.text,start:q.start,dur:q.dur}));if(c.length)series.first=c}};
+oneClick=function(){needMedia(()=>{if(stale())startSeries();series.prefs={...DEF};newDesign()})};
+const customRun0=customRun;
+customRun=async function(o,only){if(drawing)return;drawing=true;try{if(stale())startSeries();else{holdCurrent();proj=JSON.parse(series.base);sel=null;lastAI=null;refresh()}
+    studio.hidden=true;series.prefs={...o,style:"auto",own:o.own};series.caps=null;series.first=null;const base=series.base;await customRun0(o,only);done.hidden=true;
+    if(JSON.stringify(proj)===base)return;const S=AIS[o.style];if(S){series.used.push(o.style);dress(S);refresh()}lastAI={before:base,after:JSON.stringify(proj)};
+    if(series.first)series.caps=series.first;await keep(only?"🧰 My tools":S?S.name:"🎛 My choices");present()}finally{drawing=false}};
+function goTo(i){if(!series||!series.list[i]||drawing||exporting)return;pause();after();holdCurrent();series.at=i;proj=JSON.parse(series.list[i].json);sel=null;t=0;lastAI={before:series.base,after:series.list[i].json};refresh();showStudio();play()}
+const studio=document.createElement("div");studio.id="vestudio";studio.hidden=true;
+studio.innerHTML=`<div class="verow"><b id="vsname"></b><button data-s="save" class="main">✔ I like it: Save video</button><button data-s="new" class="hot" title="N">🔄 Try a new design</button><button data-s="prev">◀ Last</button><button data-s="next">Next ▶</button><button data-s="look">👁 Before</button><button data-s="big" title="B">⛶ Big view</button><button data-s="choose">🎛 My choices</button><button data-s="info">ℹ</button><button data-s="close">✕</button></div><div id="vslist"></div>`;
+$("vemodes").after(studio);
+function present(){showStudio();if(!box.classList.contains("big"))bigView();if(!looping)player.loop();seek(0);play()}
+function showStudio(){if(!series?.list.length)return;studio.hidden=false;const v=series.list[series.at];$("vsname").textContent=`Design ${series.at+1}/${series.list.length} · ${v.name}`;
+  $("vslist").replaceChildren(...series.list.map((v,i)=>{const b=document.createElement("button"),im=document.createElement("img"),s=document.createElement("small");im.src=v.thumb;im.alt="";s.textContent=`${i+1}. ${v.name}`;b.append(im,s);b.classList.toggle("on",i===series.at);b.onclick=()=>goTo(i);return b}));$("vslist").children[series.at]?.scrollIntoView({block:"nearest",inline:"nearest"})}
+studio.onclick=e=>{const b=e.target.closest("[data-s]");if(!b||drawing||autoRunning||exporting)return;const a=b.dataset.s;
+  if(a==="look"){lookBefore();b.textContent=showingBefore?"👁 After":"👁 Before";return}after();studio.querySelector('[data-s="look"]').textContent="👁 Before";
+  if(a==="save"){holdCurrent();pause();$("veq").value="1080";startExport()}else if(a==="new")newDesign();else if(a==="prev")goTo(series.at-1);else if(a==="next")goTo(series.at+1);else if(a==="big")bigView();else if(a==="choose"){if(box.classList.contains("big"))bigView();openCustom()}else if(a==="info")done.hidden=false;else{studio.hidden=true;if(box.classList.contains("big"))bigView()}};
+done.querySelector(".vegrid").innerHTML=`<button data-d="close" class="main wide">OK</button><button data-d="no">🔄 Try a new design</button><button data-d="project">💾 Save project to edit later</button>`;
+tryAgain=function(){newDesign()};
+/* ---- show or hide the player tools, and a big view ---- */
+function playerBar(on){const bar=$("veplayer");on=on??bar.hidden;bar.hidden=!on;$("vepshow").textContent=on?"🎛 Hide player tools (P)":"🎛 Show player tools (P)";try{localStorage.setItem("veplayer",on?"1":"0")}catch(e){}}
+function bigView(){const on=box.classList.toggle("big");studio.querySelector('[data-s="big"]').textContent=on?"⛶ Small view":"⛶ Big view";$("vebig").textContent=on?"⛶ Small view (B)":"⛶ Big view (B)";if(on&&series?.list.length)showStudio();dispatchEvent(new Event("resize"))}
+{const row=$("veplay").parentElement;row.insertAdjacentHTML("beforeend",`<button id="vepshow"></button><button id="vebig">⛶ Big view (B)</button><button id="venew" title="A new design each time">🔄 New AI design (N)</button>`);$("vepshow").onclick=()=>playerBar();$("vebig").onclick=bigView;$("venew").onclick=()=>{if(!exporting)newDesign()};
+  let on=true;try{on=localStorage.getItem("veplayer")!=="0"}catch(e){}playerBar(on)}
+const viewKey=k=>{if(exporting)return;if(k==="p")playerBar();else if(k==="b")bigView();else newDesign()};
+new MutationObserver(()=>{if(box.hidden)studio.hidden=true}).observe(box,{attributes:true,attributeFilter:["hidden"]});
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
