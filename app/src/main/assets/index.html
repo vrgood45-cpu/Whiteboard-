@@ -204,6 +204,9 @@ body.cls #ref{top:56px}
 #vemodes{display:flex;gap:6px;padding:6px 8px;background:#0c1529;border-bottom:1px solid #243a68;flex:none}#ved #vemodes button{flex:1;font-weight:700;padding:9px 4px}#ved #vemodes button.main,#ved .vehbox button.main{background:#e0a526;border-color:#e0a526;color:#101a30}
 #vehome,#vecustom,#vedone{position:absolute;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(5,10,22,.82);display:flex;overflow:auto;padding:12px}#vehome{top:auto;height:auto;bottom:0;top:96px}#vehome[hidden],#vecustom[hidden],#vedone[hidden]{display:none}
 .vehbox{margin:auto;width:min(460px,100%);background:#0f1b35;border:1px solid #2c4374;border-radius:14px;padding:14px;box-sizing:border-box}.vehbox h3{margin:0 0 10px;color:#e0a526}#ved #vehome .vehbox button{display:block;width:100%;margin:8px 0;padding:13px;text-align:left}#vehome b{display:block;font-size:17px}.vehbox .vechecks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.vehbox .veform label input[type=file]{max-width:190px}
+#veplayer{flex:none}#veplayer .verow{justify-content:center;gap:4px;margin-top:3px;flex-wrap:wrap}#ved #veplayer button{padding:4px 7px;font-size:12px}#vepvol{width:80px}#ved #veplayer button.on{background:#e0a526;color:#101a30}
+#veask{position:absolute;left:50%;transform:translateX(-50%);top:96px;z-index:19;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;background:#0f1b35;border:1px solid #e0a526;border-radius:12px;padding:8px;width:max-content;max-width:94%}#veask[hidden]{display:none}#ved #veask button.main{background:#e0a526;color:#101a30}
+#vecustom .vehbox>.vegrid{position:sticky;bottom:-12px;background:#0f1b35;padding:8px 0;z-index:2}#vc_tools h4{margin:10px 0 6px;color:#e0a526}#vc_tools h4 em{font-style:normal;color:#aab6d3;font-size:12px}#vc_q{width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:0;font:inherit}#vc_list{max-height:46vh;overflow:auto;margin:6px 0;border:1px solid #243a68;border-radius:8px;padding:6px}.vetool{display:flex;gap:8px;align-items:flex-start;margin:7px 0;cursor:pointer}.vetool[hidden]{display:none}.vetool small{display:block;color:#aab6d3}
 #ved footer{background:#0f1b35;padding:6px 8px;border-top:2px solid #e0a526;flex:none;display:flex;flex-direction:column;height:clamp(230px,38vh,380px);box-sizing:border-box}
 #vescroll{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;margin-top:5px}#veheads{width:118px;flex:none;position:sticky;left:0;z-index:4}
 .vehd{display:flex;align-items:center;gap:2px;height:28px;margin-top:2px;background:#14233f;border-radius:4px 0 0 4px;padding:0 3px 0 6px;font-size:11px}.vehd b{flex:1;white-space:nowrap}.vehd.big{height:52px}.vehd.top{height:20px;margin:0;background:#0f1b35;position:sticky;top:0;z-index:5}
@@ -3151,7 +3154,7 @@ function parts(len){const c=find(sel);if(!c||sel.kind!=="clip")return toast("Sel
   proj.clips.splice(i,1,...Array.from({length:n},(_,k)=>c.type==="video"?{...c,id:uid(),in:c.in+k*len*c.speed,out:Math.min(c.out,c.in+(k+1)*len*c.speed)}:{...c,id:uid(),dur:Math.min(len,c.dur-k*len)}));sel={kind:"clip",id:proj.clips[i].id};refresh();toast(`Cut into ${n} parts`)}
 $("veparts").onchange=e=>{const v=+e.target.value;e.target.value="";if(v)parts(v)};
 /* ---- saving ---- */
-function used(){tabs[cur].proj=proj;const ids=new Set();for(const x of tabs)for(const o of [...(x.proj?.clips||[]),...(x.proj?.overs||[]),...(x.proj?.audio||[]),...(x.proj?.parked||[])]){if(o.aid)ids.add(o.aid);if(o.bgaid)ids.add(o.bgaid)}return[...ids].filter(id=>assets.has(id))}
+function used(){tabs[cur].proj=proj;const ids=new Set();for(const x of tabs)for(const o of [...(x.proj?.clips||[]),...(x.proj?.overs||[]),...(x.proj?.audio||[]),...(x.proj?.parked||[])]){if(o.aid)ids.add(o.aid);if(o.bgaid)ids.add(o.bgaid);if(o.snd)ids.add(o.snd.aid);if(o.orig)ids.add(o.orig.aid)}return[...ids].filter(id=>assets.has(id))}
 let db=null;
 const idb=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open("rightias-video",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const store2=(mode,fn)=>idb().then(d=>new Promise((ok,no)=>{const tx=d.transaction("kv",mode),r=fn(tx.objectStore("kv"));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)}));
@@ -3186,7 +3189,7 @@ box.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation()});
 box.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();if(!exporting)addFiles([...e.dataTransfer.files],"")});
 addEventListener("keydown",e=>{if(box.hidden||covered()||!$("ped").hidden||!$("live").hidden)return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&!/range|checkbox/.test(e.target.type));
   e.stopImmediatePropagation();if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-  const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
+  if(mod&&/^[cxv]$/.test(k)){e.preventDefault();return void clipKey(k)}const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
   if(!name)return;e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(exporting&&name!=="close")return;
   if(e.shiftKey&&(name==="prev"||name==="next"))return seek(t+(name==="prev"?-1:1));act[name]()},true);
 addEventListener("paste",e=>{if(!box.hidden)e.stopImmediatePropagation()},true);
@@ -3841,6 +3844,143 @@ done.addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)ret
 const refresh2=refresh;
 refresh=function(){refresh2();if(hasMedia())home.hidden=true};
 new MutationObserver(()=>{if(box.hidden){hideAll();waiting=null}else setTimeout(()=>{if(!box.hidden&&!hasMedia()&&!proj.texts.length&&cust.hidden&&done.hidden&&!autoRunning)home.hidden=false},700)}).observe(box,{attributes:true,attributeFilter:["hidden"]});
+/* ---- voice and noise tools ---- */
+const dsp={
+  /* change pitch and keep the length: stretch in time, then resample */
+  pitch(d,rate,p){const N=Math.round(rate*.04),H=N>>1,seek=Math.round(rate*.008),len=Math.ceil(d.length*p)+N,out=new Float32Array(len),win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+    let prev=0;for(let o=0,k=0;o+N<len;o+=H,k++){let at=Math.round(o/p);if(k){const want=prev+H;let best=-1e18,bx=0;for(let x=-seek;x<=seek;x+=4){let s=0;for(let i=0;i<H;i+=8)s+=(d[at+x+i]||0)*(d[want+i]||0);if(s>best){best=s;bx=x}}at+=bx}prev=at;for(let i=0;i<N;i++)out[o+i]+=(d[at+i]||0)*win[i]}
+    const res=new Float32Array(d.length);for(let i=0;i<d.length;i++){const q=i*p,j=q|0,f=q-j;res[i]=(out[j]||0)*(1-f)+(out[j+1]||0)*f}return res},
+  async filter(d,rate,list,comp){const off=new OfflineAudioContext(1,d.length,rate),b=off.createBuffer(1,d.length,rate);b.getChannelData(0).set(d);const src=off.createBufferSource();src.buffer=b;let n=src;
+    for(const[type,f,q,g]of list){const x=off.createBiquadFilter();x.type=type;x.frequency.value=f;if(q!=null)x.Q.value=q;if(g!=null)x.gain.value=g;n.connect(x);n=x}
+    if(comp){const c=off.createDynamicsCompressor();c.threshold.value=-30;c.ratio.value=5;n.connect(c);n=c}n.connect(off.destination);src.start();return(await off.startRendering()).getChannelData(0)},
+  level(d,peak=.89){let m=0;for(const v of d)m=Math.max(m,Math.abs(v));if(m>.002){const k=Math.min(12,peak/m);for(let i=0;i<d.length;i++)d[i]*=k}return d},
+  gate(d,rate){const n=Math.round(rate*.02),e=[];for(let i=0;i<d.length;i+=n){let s=0;for(let j=i;j<i+n&&j<d.length;j++)s+=d[j]*d[j];e.push(Math.sqrt(s/n))}const top=[...e].sort((a,b)=>a-b)[Math.floor(e.length*.95)]||0,lim=top*.1;let g=1;const out=new Float32Array(d.length);
+    for(let i=0;i<d.length;i++){const k=i/n|0,want=Math.max(e[k-1]||0,e[k],e[k+1]||0)<lim?.06:1;g+=(want-g)*.002;out[i]=d[i]*g}return out},
+  echo(d,rate,sec,fall,times){const gap=Math.round(sec*rate),out=Float32Array.from(d);for(let k=1,a=fall;k<=times;k++,a*=fall)for(let i=gap*k;i<d.length;i++)out[i]+=d[i-gap*k]*a;return out}};
+const VOICE=[
+ ["nc1","Noise cancel: light","Takes out a little background noise and keeps the voice natural.",(d,r)=>clean2(d,1)],
+ ["nc2","Noise cancel: medium","Takes out fan, AC and room noise.",(d,r)=>clean2(d,2)],
+ ["nc3","Noise cancel: strong","For very noisy rooms. The voice may sound thinner.",(d,r)=>clean2(d,3)],
+ ["hum","Remove electric hum","Cuts the 50 Hz buzz from mains power.",(d,r)=>dsp.filter(d,r,[["notch",50,8],["notch",100,8],["notch",150,8]])],
+ ["hiss","Reduce hiss","Softens sharp sss noise from cheap microphones.",(d,r)=>dsp.filter(d,r,[["lowpass",7000,.7]])],
+ ["wind","Remove wind and rumble","Cuts low traffic, table and wind sounds.",(d,r)=>dsp.filter(d,r,[["highpass",120,.7],["highpass",120,.7]])],
+ ["gate","Silence between words","Turns the sound down when nobody is speaking.",(d,r)=>dsp.gate(d,r)],
+ ["clear","Clear teacher voice","Makes speech sharper and more even.",async(d,r)=>dsp.level(await dsp.filter(d,r,[["highpass",90],["peaking",3000,1,4],["peaking",300,1,-2]],true))],
+ ["boost","Boost quiet voice","Makes a weak recording louder.",async(d,r)=>dsp.level(await dsp.filter(d,r,[["highpass",70]],true),.97)],
+ ["even","Balance loudness","Brings the loudest point to a standard level.",(d,r)=>dsp.level(Float32Array.from(d))],
+ ["novoice","Voice cancellation (keep music)","Lowers the singer or speaker in a stereo file. Needs a stereo recording.",null],
+ ["onlyvoice","Keep voice, lower music","Keeps the speaking range and lowers bass and high music.",(d,r)=>dsp.filter(d,r,[["highpass",180,.7],["highpass",180,.7],["lowpass",3800,.7],["lowpass",3800,.7],["peaking",1500,.8,3]])],
+ ["m2f","Voice: male to female","Raises the voice to sound like a woman.",(d,r)=>dsp.pitch(d,r,1.45)],
+ ["f2m","Voice: female to male","Lowers the voice to sound like a man.",(d,r)=>dsp.pitch(d,r,.72)],
+ ["deep","Voice: deep","A heavier voice.",(d,r)=>dsp.pitch(d,r,.82)],
+ ["high","Voice: high","A lighter voice.",(d,r)=>dsp.pitch(d,r,1.22)],
+ ["child","Voice: child","A small child voice.",(d,r)=>dsp.pitch(d,r,1.7)],
+ ["robot","Voice: robot","A machine sound.",(d,r)=>Float32Array.from(d,(v,i)=>v*Math.sin(2*Math.PI*60*i/r)*1.4)],
+ ["phone","Voice: telephone","Sounds like a phone call.",(d,r)=>dsp.filter(d,r,[["highpass",500,1],["lowpass",2800,1]],true)],
+ ["radio","Voice: radio","Sounds like radio news.",async(d,r)=>dsp.level(await dsp.filter(d,r,[["highpass",250],["lowpass",5000],["peaking",2000,1,5]],true))],
+ ["echo","Voice: echo","Repeats the words softly.",(d,r)=>dsp.echo(d,r,.22,.4,3)],
+ ["hall","Voice: big hall","Sounds like a large hall.",(d,r)=>dsp.echo(d,r,.047,.55,6)]];
+const made3=new Map();
+async function voiceMake(aid,key){const id=aid+"|"+key;if(made3.has(id)&&assets.has(made3.get(id)))return made3.get(id);const v=VOICE.find(v=>v[0]===key);
+  const buf=await audioCtx().decodeAudioData(await assets.get(aid).blob.arrayBuffer());if(buf.duration>1200){toast("Cut the video to 20 minutes or less first");return null}
+  let d=buf.getChannelData(0),out;
+  if(key==="novoice"){if(buf.numberOfChannels<2){toast("Voice cancellation needs a stereo recording");return null}const r=buf.getChannelData(1),side=Float32Array.from(d,(x,i)=>x-r[i]);let e=0,m=0;for(let i=0;i<d.length;i+=16){e+=side[i]*side[i];m+=d[i]*d[i]}
+    if(e<m*.002){toast("Both sides of this sound are the same, so the voice cannot be separated");return null}
+    const low=await dsp.filter(Float32Array.from(d,(x,i)=>(x+r[i])/2),buf.sampleRate,[["lowpass",150]]);out=Float32Array.from(side,(x,i)=>x*.7+low[i])}
+  else out=await v[3](d,buf.sampleRate);
+  for(let i=0;i<out.length;i++)out[i]=Math.max(-1,Math.min(1,out[i]));const n=await asset(wav(out,buf.sampleRate),v[1],"audio");if(n)made3.set(id,n);return n}
+/* apply to one video clip or one sound; the original is always kept */
+async function voiceOn(o,isClip,key){if(isClip){if(o.speed!==1){toast("Set the speed to Normal first");return false}const from=o.snd?o.snd.aid:o.aid,aid=await voiceMake(from,key);if(!aid)return false;o.snd={aid,vol:o.snd?o.snd.vol:(o.vol||1),was:o.snd?o.snd.was:o.vol,list:[...(o.snd?.list||[]),key]};o.vol=0}
+  else{const from=o.aid,aid=await voiceMake(from,key);if(!aid)return false;o.orig=o.orig||{aid:from};o.aid=aid;els.delete(o.id);wires.delete(o.id)}return true}
+function voiceOff(o,isClip){if(isClip&&o.snd){o.vol=o.snd.was;delete o.snd}else if(!isClip&&o.orig){o.aid=o.orig.aid;delete o.orig;els.delete(o.id);wires.delete(o.id)}}
+/* processed clip sound follows its clip through trim, split, move, copy and delete */
+function syncVoice(){const at=starts();proj.audio=proj.audio.filter(a=>!a.auto);proj.clips.forEach((c,i)=>{if(!c.snd)return;if(c.speed!==1){c.vol=c.snd.vol;return}c.vol=0;proj.audio.push({id:"snd"+c.id,auto:true,aid:c.snd.aid,name:"Clean sound",start:at[i],in:c.in,dur:c.out-c.in,vol:c.snd.vol,loop:false,voice:true,fade:0,lane:2})})}
+const refresh3=refresh;
+refresh=function(){syncVoice();refresh3();if(pane==="voice")paintVoice()};
+/* what the voice panel works on: the selected item, or every video clip */
+function voiceTargets(){const o=find(sel);if(o&&sel.kind==="audio"&&!o.auto)return[[o,false]];if(o&&sel.kind==="clip"&&o.type==="video")return[[o,true]];return proj.clips.filter(c=>c.type==="video").map(c=>[c,true])}
+async function voiceRun(key){const list=voiceTargets();if(!list.length)return toast("Add a video or sound first");if(exporting)return;const name=VOICE.find(v=>v[0]===key)[1];
+  await job(name+"…",async()=>{const before=JSON.stringify(proj);let n=0;for(const[o,c]of list)if(await voiceOn(o,c,key))n++;if(n){undo.push(before);redo=[];refresh();toast(name+" done. Undo brings the old sound back.")}})}
+function setVol(v){mark();for(const[o,c]of voiceTargets()){if(c&&o.snd)o.snd.vol=v;else o.vol=v}refresh()}
+function paintVoice(){const l=voiceTargets(),el2=$("vevwho");if(!el2)return;el2.textContent=!l.length?"Add a video first.":l.length>1?`Working on all ${l.length} video clips. Tap one on the timeline to change only that one.`:"Working on the selected item.";
+  const[o,c]=l[0]||[];const v=o?(c&&o.snd?o.snd.vol:o.vol):1;$("vevvol").value=v;$("vevnum").textContent=Math.round(v*100)+"%"}
+{const d=panel2("voice","🎙","Voice",`<small id="vevwho"></small><div class="veform"><label><span>Volume <b id="vevnum"></b></span><input type="range" id="vevvol" min="0" max="2" step="0.05"></label></div><div class="vegrid"><button data-vc="mute">🔇 Mute</button><button data-vc="unmute">🔊 Unmute</button></div><div class="vegrid">${VOICE.map(v=>`<button data-vk="${v[0]}" title="${v[2]}">${v[1]}</button>`).join("")}<button data-vc="orig" class="main wide">↺ Original sound</button></div>`,"layout");
+  d.querySelectorAll("[data-vk]").forEach(b=>b.onclick=()=>voiceRun(b.dataset.vk));$("vevvol").onchange=e=>setVol(+e.target.value);
+  d.querySelector('[data-vc="mute"]').onclick=()=>{setVol(0);toast("Muted")};d.querySelector('[data-vc="unmute"]').onclick=()=>{setVol(1);toast("Sound is on")};
+  d.querySelector('[data-vc="orig"]').onclick=()=>{mark();for(const[o,c]of voiceTargets())voiceOff(o,c);refresh();toast("Original sound is back")};lazy.voice=paintVoice}
+/* ---- clipboard: copy, cut, paste, insert ---- */
+let held=null;
+const held2=()=>{const o=find(sel);return o&&!o.auto?{kind:sel.kind,o}:null};
+function copyItem(){const h=held2();if(!h)return toast("Tap an item on the timeline first");held={kind:h.kind,o:JSON.parse(JSON.stringify(h.o))};toast("Copied");return true}
+function deleteItem(){if(!held2())return toast("Tap an item on the timeline first");remove()}
+function cutItem(){if(copyItem()){remove();toast("Cut. Press Paste to put it back.")}}
+/* put clips at the playing line, cutting the clip under it in two */
+function putAt(list){const at=clipAt(t);let i=proj.clips.length;if(at&&t<total()-.05){const local=t-at.s,c=at.c;if(local<.15)i=at.i;else if(clipLen(c)-local<.15)i=at.i+1;else{const b={...c,id:uid(),trans:"none",fin:0};if(c.type==="video"){b.in=c.in+local*c.speed;c.out=b.in}else{b.dur=c.dur-local;c.dur=local}c.fout=0;proj.clips.splice(at.i+1,0,b);i=at.i+1}}proj.clips.splice(i,0,...list);return i}
+function pasteItem(){if(!held)return toast("Nothing copied yet");mark();const n={...JSON.parse(JSON.stringify(held.o)),id:uid()};delete n.lane;
+  if(held.kind==="clip")putAt([n]);else{n.start=t;proj[lists[held.kind]].push(n)}sel={kind:held.kind,id:n.id};refresh();toast("Pasted at the playing line")}
+const insIn=document.createElement("input");insIn.type="file";insIn.accept="video/*,image/*,audio/*";insIn.multiple=true;insIn.hidden=true;insIn.id="veins";
+insIn.onchange=async()=>{const files=[...insIn.files];insIn.value="";if(!files.length)return;mark();const clips=[];
+  for(const f of files){const k=kindOfFile(f);if(!k)continue;const aid=await asset(f,f.name,k);if(!aid)continue;const a=assets.get(aid);if(k==="audio")proj.audio.push({id:uid(),aid,name:f.name,start:t,in:0,dur:a.dur,vol:.6,loop:false,voice:false,fade:0});else clips.push(newClip({aid,type:k,name:f.name,out:a.dur,dur:5}))}
+  if(clips.length){putAt(clips);sel={kind:"clip",id:clips[0].id}}refresh();toast("Inserted at the playing line")};
+/* ---- player ---- */
+let monitor=null,vol2=1,muted=false,looping=false;
+function speaker(){const ac=audioCtx();if(!monitor){monitor=ac.createGain();master.disconnect(ac.destination);master.connect(monitor);monitor.connect(ac.destination)}monitor.gain.value=muted?0:vol2}
+const pause2=pause;
+pause=function(){const end=playing&&looping&&!exporting&&t>=total()-.05;pause2();if(end)setTimeout(()=>{t=0;play()},60)};
+function jump(d){seek(clamp(t+d,0,total()))}
+const player={back:()=>jump(-5),fwd:()=>jump(5),fb:()=>{pause();jump(-1/30)},ff:()=>{pause();jump(1/30)},play:()=>playing?pause2():play(),
+  mute:()=>{speaker();muted=!muted;speaker();$("vepmute").textContent=muted?"🔇 Unmute":"🔊 Mute"},
+  loop:()=>{looping=!looping;$("veploop").classList.toggle("on",looping)},
+  full:()=>{const v=$("veview");if(document.fullscreenElement)document.exitFullscreen();else v.requestFullscreen?.().catch(()=>toast("Full screen is not available here"))},
+  copy:copyItem,cut:cutItem,paste:pasteItem,insert:()=>insIn.click(),dup:()=>{if(held2())duplicate();else toast("Tap an item on the timeline first")},del:deleteItem,split:()=>split()};
+{const bar=document.createElement("div");bar.id="veplayer";const b=(k,n,title)=>`<button data-p="${k}" title="${title}">${n}</button>`;
+  bar.innerHTML=`<div class="verow">${b("back","⏪ 5s","Back 5 seconds")}${b("fb","◀ frame","One frame back")}${b("play","⏯","Play or pause")}${b("ff","frame ▶","One frame forward")}${b("fwd","5s ⏩","Forward 5 seconds")}<button data-p="mute" id="vepmute" title="Preview sound only">🔊 Mute</button><input type="range" id="vepvol" min="0" max="1" step="0.05" value="1" title="Preview volume"><button data-p="loop" id="veploop" title="Repeat">🔁</button>${b("full","⛶","Full screen")}</div>
+  <div class="verow">${b("copy","⧉ Copy","Ctrl+C")}${b("cut","✂ Cut","Ctrl+X")}${b("paste","📋 Paste","Ctrl+V")}${b("insert","➕ Insert video or picture","At the playing line")}${b("dup","⊕ Add copy","Ctrl+D")}${b("split","⌶ Split","Cut the clip in two")}${b("del","🗑 Delete","Delete")}</div>`;
+  $("vestage").append(bar,insIn);bar.onclick=e=>{const k=e.target.closest("[data-p]");if(k&&!exporting)player[k.dataset.p]()};$("vepvol").oninput=e=>{vol2=+e.target.value;speaker()}}
+const clipKey=k=>!exporting&&({c:copyItem,x:cutItem,v:pasteItem}[k]?.(),true);
+/* ---- more tickable tools ---- */
+const newTools=[];
+{const G="c Voice and noise";for(const[k,n,desc]of VOICE){const excl=/^nc/.test(k)?"nc":/^(m2f|f2m|deep|high|child|robot|phone|radio)$/.test(k)?"voicekind":undefined;addAI(G,n,async()=>{for(const c of targets())if(proj.clips.includes(c)&&c.type==="video"){say(n+"…");await voiceOn(c,true,k)}syncVoice()},excl);newTools.push(AI.at(-1));AI.at(-1).desc=desc}
+  for(const[n,desc,f,excl]of[["Mute all clip sound","No sound from the videos. Music stays.",c=>{if(c.snd)c.snd.vol=0;c.vol=0},"vol"],["Unmute clip sound","Turns the video sound on again.",c=>{if(c.snd)c.snd.vol=1;else c.vol=1},"vol"],["Voice at half volume","Sets the video sound to 50%.",c=>{if(c.snd)c.snd.vol=.5;else c.vol=.5},"vol"],["Voice at double volume","Sets the video sound to 200%.",c=>{if(c.snd)c.snd.vol=2;else c.vol=2},"vol"]]){addAI(G,n,()=>{for(const c of targets())if(c.type==="video")f(c);syncVoice()},excl);newTools.push(AI.at(-1));AI.at(-1).desc=desc}}
+/* also show them in the AI panel */
+{const det=document.createElement("details"),sm=document.createElement("summary"),em=document.createElement("em");det.className="vesec";sm.append(`Voice and noise (${newTools.length})`,em);det.append(sm);for(const a of newTools){const l=document.createElement("label"),k=document.createElement("input");k.type="checkbox";l.dataset.id=a.id;l.className="veaiop";l.title=a.desc;l.append(k," "+a.name);k.onchange=()=>{pickAI(a,k.checked);paintAI()};det.append(l)}$("veailist").append(det)}
+/* a plain sentence for every tool */
+function explain(a){if(a.desc)return a.desc;const n=a.name,g=a.group[0],low=n.toLowerCase();let m;
+  const fixed={"Cut silent parts":"Removes the quiet gaps between sentences.","Stabilize shaky video":"Steadies hand-held video. Slow on long clips.","Remove noise":"Reduces background noise.","Remove noise strongly":"Reduces heavy background noise.","Even out the loudness":"Makes quiet and loud clips sound alike.","Voice louder 150%":"Raises the video sound.","Mute video sound":"Turns the video sound off.","Clean voice filter":"Cuts low rumble and evens the voice.","Auto fix brightness":"Measures each clip and corrects dark or bright pictures."};
+  if(fixed[n])return fixed[n];if(m=n.match(/^Trim (.+) from each (start|end)/))return`Removes ${m[1]} from the ${m[2]} of every clip.`;
+  if(g==="2")return/Make/.test(n)?"Changes the video shape.":/background/.test(low)?"Shows the whole video over a designed background.":`Picture layout: ${low}.`;
+  if(g==="3")return`Changes the colour of the picture: ${low}.`;if(g==="4")return`Camera movement: ${low}.`;if(g==="5")return`Adds ${low} over the video.`;if(g==="6")return`Changes how one clip turns into the next: ${low}.`;
+  if(g==="7")return`Changes how fast the video plays: ${low}.`;if(g==="8")return`Sets the length or ending: ${low}.`;if(g==="9")return`Puts words on the video: ${low}.`;if(g==="a")return`Adds sound: ${low}.`;return`Adds to the frame: ${low}.`}
+/* ---- custom edit: every tool with a tick box ---- */
+AI.sort((a,b)=>a.group<b.group?-1:a.group>b.group?1:0);
+{const sec=document.createElement("div");sec.id="vc_tools";sec.innerHTML=`<h4>🧰 Tick the tools you want <em id="vc_n"></em></h4><input type="search" id="vc_q" placeholder="Search ${AI.length} tools…"><div class="verow"><button data-t="none">Clear all ticks</button><button data-t="open">Open all lists</button></div><div id="vc_list"></div><label class="vecheck"><input type="checkbox" id="vc_only"> Use only my ticked tools (no automatic style)</label>`;
+  cust.querySelector(".vehbox>.vegrid").before(sec);
+  for(const g2 of [...new Set(AI.map(a=>a.group))]){const list=AI.filter(a=>a.group===g2),det=document.createElement("details"),sm=document.createElement("summary"),em=document.createElement("em"),all=document.createElement("button");det.className="vesec";sm.append(`${g2.slice(2)} (${list.length}) `,em);all.textContent="Tick / untick this list";all.onclick=()=>{const on=!list.every(a=>chosen.has(a.id)),seen=new Set();for(const a of list){if(on&&a.excl){if(seen.has(a.excl))continue;seen.add(a.excl)}pickAI(a,on)}paintTools()};det.append(sm,all);
+    for(const a of list){const l=document.createElement("label"),k=document.createElement("input"),s=document.createElement("span"),d=document.createElement("small");l.className="vetool";l.dataset.id=a.id;k.type="checkbox";d.textContent=explain(a);s.append(a.name,d);l.append(k,s);k.onchange=()=>{pickAI(a,k.checked);paintTools()};det.append(l)}$("vc_list").append(det)}
+  sec.querySelector('[data-t="none"]').onclick=()=>{chosen.clear();paintTools()};sec.querySelector('[data-t="open"]').onclick=()=>{for(const d of $("vc_list").children)d.open=true};$("vc_q").oninput=()=>paintTools()}
+function paintTools(){const q=$("vc_q").value.trim().toLowerCase();for(const d of $("vc_list").children){let shown=0,n=0;for(const l of d.querySelectorAll("label")){const on=chosen.has(l.dataset.id);l.firstChild.checked=on;if(on)n++;l.hidden=!!q&&!l.textContent.toLowerCase().includes(q);if(!l.hidden)shown++}d.querySelector("em").textContent=n?n+" ✔":"";d.hidden=!shown;if(q)d.open=!!shown}$("vc_n").textContent=`${chosen.size} of ${AI.length} ticked`;paintAI()}
+const openCustom0=openCustom;
+openCustom=function(){openCustom0();showAsk(false);paintTools()};
+/* ---- after editing: keep it, or try again ---- */
+const ask=document.createElement("div");ask.id="veask";ask.hidden=true;ask.innerHTML=`<b>Do you like this edit?</b><button data-a="yes" class="main">✔ Yes, save video</button><button data-a="no">✖ No, try again</button><button data-a="look">👁 Before</button><button data-a="close">✕</button>`;box.append(ask);
+done.querySelector(".vegrid").innerHTML=`<button data-d="yes" class="main wide">✔ Yes, I like it: save video</button><button data-d="no">✖ No, try again</button><button data-d="play">▶ Watch first</button><button data-d="project">💾 Save project to edit later</button><button data-d="close">Keep and continue</button>`;
+const showAsk=on=>{ask.hidden=!on};
+let showingBefore=false;
+function after(){if(showingBefore&&lastAI){if(JSON.stringify(proj)===lastAI.shown){proj=JSON.parse(lastAI.after);sel=null;refresh()}showingBefore=false;ask.querySelector('[data-a="look"]').textContent="👁 Before"}}
+function lookBefore(){if(!lastAI)return;if(showingBefore)return after();pause();proj=JSON.parse(lastAI.before);sel=null;t=0;refresh();lastAI.shown=JSON.stringify(proj);showingBefore=true;ask.querySelector('[data-a="look"]').textContent="👁 After"}
+function tryAgain(){after();if(lastAI){pause();undo.push(JSON.stringify(proj));proj=JSON.parse(lastAI.before);redo=[];sel=null;t=0;lastAI=null;refresh()}openCustom();toast("Your video is back as before. Change the choices and try again.")}
+const answer=d=>{if(exporting)return;hideAll();if(d==="yes"){after();showAsk(false);$("veq").value="1080";startExport()}else if(d==="no")tryAgain();else if(d==="play"){showAsk(true);seek(0);play()}else if(d==="project"){showAsk(false);saveProject()}else showAsk(false)};
+done.addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;e.stopImmediatePropagation();answer(b.dataset.d)},true);
+ask.onclick=e=>{const b=e.target.closest("[data-a]");if(!b||autoRunning)return;const a=b.dataset.a;if(a==="look")return lookBefore();if(a==="close"){after();return showAsk(false)}answer(a)};
+new MutationObserver(()=>{if(box.hidden){after();showAsk(false)}}).observe(box,{attributes:true,attributeFilter:["hidden"]});
+async function customRun(o,only){showAsk(false);after();if(lastAI&&JSON.stringify(proj)===lastAI.after){proj=JSON.parse(lastAI.before);sel=null;lastAI=null;refresh()}
+  const before=JSON.stringify(proj),keep=[...undo],ticked=chosen.size;
+  if(!only)await smartEdit(o);if(!only&&JSON.stringify(proj)===before)return;
+  if(ticked){done.hidden=true;$("veaiwhere").value="all";if(o.topic&&!$("veaitext").value.trim())$("veaitext").value=o.topic;await runAI();const rep=$("veairep").textContent;if(only){$("vd_h").textContent="✔ Done: your ticked tools";$("vd_saw").textContent="";$("vd_did").replaceChildren();$("vd_note").textContent=rep}else $("vd_note").textContent+=" Ticked tools: "+rep}
+  undo=[...keep,before];redo=[];lastAI={before,after:JSON.stringify(proj)};done.hidden=false}
+$("vc_go").onclick=()=>{if(autoRunning||busy||exporting)return toast("Please wait");const o={...DEF};for(const k of["style","shape","music","pace","max","topic"])o[k]=$("vc_"+k).value;o.max=+o.max;o.topic=o.topic.trim();for(const k of["cut","beat","trans","effects","colour","captions","text","brand","stab"])o[k]=$("vc_"+k).checked;o.own=$("vc_own").files[0]||null;if(o.own&&o.music==="none")o.music="auto";
+  const only=$("vc_only").checked;if(only&&!chosen.size)return toast("Tick at least one tool first");hideAll();needMedia(()=>customRun(o,only))};
+{const b=cust.querySelector('[data-m="tools"]');b.textContent="🧰 Open tools panel"}
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
