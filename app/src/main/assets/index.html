@@ -198,8 +198,10 @@ body.cls #ref{top:56px}
 #vettstext{width:100%;box-sizing:border-box;border-radius:8px;border:0;font:inherit;padding:6px;margin-bottom:6px}#veavs canvas{display:block;margin:0 auto}
 #vebusy{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:40;background:#e0a526;color:#10264a;font-weight:700;padding:10px 18px;border-radius:20px;box-shadow:0 4px 20px #000a;max-width:90vw;text-align:center}#vebusy[hidden]{display:none}
 #ved .veitem canvas,#veavs canvas{position:static}#ved .velib2 .veitem b,#ved .velib2 .veitem>b{background-color:#3d4a66}
-#ved footer
-{background:#0f1b35;padding:6px 8px;border-top:2px solid #e0a526;flex:none;display:flex;flex-direction:column;height:clamp(230px,38vh,380px);box-sizing:border-box}
+#velayouts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}#ved #velayouts button{padding:4px}#velayouts span{display:flex;flex-direction:column;width:38px;height:66px;margin:0 auto;gap:1px}#velayouts i{display:flex;align-items:center;justify-content:center;background:#3a5590;font-style:normal;font-size:8px;overflow:hidden}#velayouts i.m{background:#e0a526;color:#10264a}#ved #velayouts button.on{border-color:#e0a526;box-shadow:0 0 0 1px #e0a526}
+.veslot{background:#14233f;border-radius:8px;padding:6px 8px;margin-bottom:6px}.veslot small{display:inline!important;margin:0 0 0 8px!important;white-space:nowrap}.veslot .vegrid{margin-top:5px}#ved .veslot label.wide{margin:0;padding:8px}
+.veaiop{display:block;margin:5px 0;cursor:pointer}#veaiclips label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#veaitext{width:100%;box-sizing:border-box;border-radius:8px;border:0;font:inherit;padding:6px}.vesec summary em{font-style:normal;color:#e0a526}.veairunbox{position:sticky;bottom:-8px;background:#0f1b35;padding:6px 0;z-index:2}
+#ved footer{background:#0f1b35;padding:6px 8px;border-top:2px solid #e0a526;flex:none;display:flex;flex-direction:column;height:clamp(230px,38vh,380px);box-sizing:border-box}
 #vescroll{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;margin-top:5px}#veheads{width:118px;flex:none;position:sticky;left:0;z-index:4}
 .vehd{display:flex;align-items:center;gap:2px;height:28px;margin-top:2px;background:#14233f;border-radius:4px 0 0 4px;padding:0 3px 0 6px;font-size:11px}.vehd b{flex:1;white-space:nowrap}.vehd.big{height:52px}.vehd.top{height:20px;margin:0;background:#0f1b35;position:sticky;top:0;z-index:5}
 #ved .vehd button{padding:0 2px;font-size:11px;background:none;border:0}#ved .vehd button.on{background:#e0a526;border-radius:4px}
@@ -2883,7 +2885,7 @@ function sync(){const live=new Set(),at=clipAt(t);
   if(at){const{c,s,i}=at;if(lastClip!==c.id){if(c.trans!=="none"&&i>0&&lastClip){const k=document.createElement("canvas");k.width=cvs.width;k.height=cvs.height;k.getContext("2d").drawImage(cvs,0,0);snap={cv:k,to:c.id}}lastClip=c.id}
     if(c.type==="video"){live.add(c.id);run(c,c.in+(t-s)*c.speed,c.speed,track("main").mute?0:c.vol,true)}
     const n=proj.clips[i+1];if(n&&n.type==="video"&&s+clipLen(c)-t<1.2){const e=el(n);if(e&&e.paused&&Math.abs(e.currentTime-n.in)>.1&&!e.seeking)e.currentTime=n.in}}
-  for(const o of proj.overs)if(o.type==="video"&&t>=o.start&&t<o.start+o.dur){live.add(o.id);run(o,(o.in||0)+t-o.start,1,track("L"+(o.layer||1)).mute?0:o.vol,false)}
+  for(const o of proj.overs)if(o.type==="video"&&t>=o.start&&t<o.start+o.dur){live.add(o.id);run(o,o.loop&&assets.get(o.aid)?.dur?(t-o.start)%assets.get(o.aid).dur:(o.in||0)+t-o.start,1,track("L"+(o.layer||1)).mute?0:o.vol,false)}
   const speaking=proj.audio.some(a=>a.voice&&t>=a.start&&t<a.start+a.dur);
   for(const a of proj.audio){const src=assets.get(a.aid),end=a.loop?total():a.start+a.dur;if(t<a.start||t>=end||!src)continue;live.add(a.id);
     let v=a.vol;if(proj.duck&&!a.voice&&speaking)v*=.25;if(a.fade>0)v*=clamp(Math.min((t-a.start)/a.fade,(Math.min(end,total())-t)/a.fade),0,1);
@@ -2896,7 +2898,7 @@ function play(){if(!total())return toast("Add a video, picture or title first");
 function pause(){playing=false;clearInterval(timer);for(const e of els.values())if(e.pause&&!e.paused)e.pause();$("veplay").textContent="▶";show()}
 function seek(time){if(exporting)return;const was=playing;if(was)pause();t=clamp(time,0,total());snap=null;lastClip=null;
   const at=clipAt(t);if(at&&at.c.type==="video"){const e=el(at.c);if(e)e.currentTime=at.c.in+(t-at.s)*at.c.speed}
-  for(const o of proj.overs)if(o.type==="video"&&t>=o.start&&t<o.start+o.dur){const e=el(o);if(e)e.currentTime=(o.in||0)+t-o.start}
+  for(const o of proj.overs)if(o.type==="video"&&t>=o.start&&t<o.start+o.dur){const e=el(o);if(e)e.currentTime=o.loop&&assets.get(o.aid)?.dur?(t-o.start)%assets.get(o.aid).dur:(o.in||0)+t-o.start}
   show();if(was)play()}
 /* ---- editing ---- */
 function split(){const at=clipAt(t);if(!at)return toast("Move the line onto a clip first");if(track("main").lock)return toast("The main track is locked");const{c,s,i}=at,local=t-s;if(local<.15||clipLen(c)-local<.15)return toast("Move the line away from the edge of the clip");mark();
@@ -3146,7 +3148,7 @@ function parts(len){const c=find(sel);if(!c||sel.kind!=="clip")return toast("Sel
   proj.clips.splice(i,1,...Array.from({length:n},(_,k)=>c.type==="video"?{...c,id:uid(),in:c.in+k*len*c.speed,out:Math.min(c.out,c.in+(k+1)*len*c.speed)}:{...c,id:uid(),dur:Math.min(len,c.dur-k*len)}));sel={kind:"clip",id:proj.clips[i].id};refresh();toast(`Cut into ${n} parts`)}
 $("veparts").onchange=e=>{const v=+e.target.value;e.target.value="";if(v)parts(v)};
 /* ---- saving ---- */
-function used(){tabs[cur].proj=proj;const ids=new Set();for(const x of tabs)for(const o of [...(x.proj?.clips||[]),...(x.proj?.overs||[]),...(x.proj?.audio||[])]){if(o.aid)ids.add(o.aid);if(o.bgaid)ids.add(o.bgaid)}return[...ids].filter(id=>assets.has(id))}
+function used(){tabs[cur].proj=proj;const ids=new Set();for(const x of tabs)for(const o of [...(x.proj?.clips||[]),...(x.proj?.overs||[]),...(x.proj?.audio||[]),...(x.proj?.parked||[])]){if(o.aid)ids.add(o.aid);if(o.bgaid)ids.add(o.bgaid)}return[...ids].filter(id=>assets.has(id))}
 let db=null;
 const idb=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open("rightias-video",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const store2=(mode,fn)=>idb().then(d=>new Promise((ok,no)=>{const tx=d.transaction("kv",mode),r=fn(tx.objectStore("kv"));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)}));
@@ -3588,6 +3590,151 @@ fields=function(){const o=find(sel);if(!o)return[];if(sel.kind==="over"&&SPECIAL
 const run0=run;
 run=function(item,want,rate,vol,voice){if(item.vfin||item.vfout){const at=proj.clips.indexOf(item);if(at>=0){const s=starts()[at],len=clipLen(item),a=t-s;if(item.vfin)vol*=clamp(a/item.vfin,0,1);if(item.vfout)vol*=clamp((len-a)/item.vfout,0,1)}}run0(item,want,rate,vol,voice)};
 const layerDown0=layerDown;act.tomain=()=>{const o=find(sel);if(o&&SPECIAL[o.type])return toast("This box stays on a layer");layerDown0()};
+/* ================= v42: three-part reel layout and the auto edit studio ================= */
+const LAYOUTS=[["Top 25 · Video 50 · Bottom 25",25,50,25],["Three equal parts",33.3,33.4,33.3],["Top 20 · Video 60 · Bottom 20",20,60,20],["Top 30 · Video 40 · Bottom 30",30,40,30],["Top 15 · Video 70 · Bottom 15",15,70,15],["Top 40 · Video 60",40,60,0],["Video 60 · Bottom 40",0,60,40],["Half and half: top · video",50,50,0],["Half and half: video · bottom",0,50,50]];
+LAYOUTS.forEach(([n,a,b,c],i)=>{for(const[part,y,h,pn]of[["top",0,a,"top"],["mid",a,b,"centre"],["bot",a+b,c,"bottom"]])if(h){AREAS[`L${i}${part}`]=[0,y/100,1,h/100];AREAN.push([`L${i}${part}`,`Layout ${i+1} ${pn}`])}});
+SPECIAL.band="Title band";
+const drawOver1=drawOver;
+drawOver=function(x,o,W,H,time){if(o.type!=="band")return drawOver1(x,o,W,H,time);if(time<o.start||time>o.start+o.dur)return;const a=AREAS[o.place]||[0,0,1,.25],l=a[0]*W,tp=a[1]*H,w=a[2]*W,h=a[3]*H;x.save();x.globalAlpha=o.op??1;x.fillStyle=o.bg||"#10264a";x.fillRect(l,tp,w,h);
+  if(o.logo){const g1=logoImg();if(g1){const s=Math.min(w,h)*.7;x.drawImage(g1,l+(w-s)/2,tp+(h-s)/2,s,s)}}else{let fs=Math.min(h*.3,w*.1),ls;for(;;){x.font=`700 ${fs}px sans-serif`;ls=lines(x,o.text||"",w*.9);if((ls.length*fs*1.25<=h*.85&&ls.every(v=>x.measureText(v).width<=w*.94))||fs<8)break;fs*=.9}x.textAlign="center";x.textBaseline="middle";x.fillStyle=o.color||"#ffffff";ls.forEach((v,i)=>x.fillText(v,l+w/2,tp+h/2+(i-(ls.length-1)/2)*fs*1.25))}x.restore()};
+const drawFrame1=drawFrame;
+drawFrame=function(x,W,H,time){const L=LAYOUTS[proj.layout];if(L&&proj.divider){const[,a,b]=L,u=Math.min(W,H)/100;x.save();x.fillStyle=proj.divider;if(a)x.fillRect(0,H*a/100-u*.5,W,u);if(a+b<99.9)x.fillRect(0,H*(a+b)/100-u*.5,W,u);x.restore()}drawFrame1(x,W,H,time)};
+const slotOf=part=>proj.overs.find(o=>o.slot===part);
+const slotName=part=>part==="top"?"top":"bot";
+function fitSlots(){for(const o of proj.overs)if(o.slot){o.start=0;o.dur=Math.max(3,total());o.place=`L${proj.layout}${slotName(o.slot)}`}}
+const refresh0=refresh;
+refresh=function(){if(proj.layout!=null)fitSlots();refresh0();if(pane==="layout")drawSlots()};
+function useLayout(i){mark();proj.layout=i;proj.aspect="9:16";const fit=$("velfit").value;for(const c of proj.clips)if(c.type!=="title"){c.area=`L${i}mid`;c.fit=fit}
+  const L=LAYOUTS[i],all=[...proj.overs.filter(o=>o.slot),...(proj.parked||[])],fits=o=>L[o.slot==="top"?1:3];proj.overs=[...proj.overs.filter(o=>!o.slot),...all.filter(fits)];proj.parked=all.filter(o=>!fits(o));fitSlots();sel=null;refresh();toast(L[0])}
+function putSlot(part,extra){if(proj.layout==null)useLayout(0);const L=LAYOUTS[proj.layout];if(!L[part==="top"?1:3])return toast("This layout has no "+(part==="top"?"top":"bottom")+" part. Pick another layout.");mark();proj.parked=(proj.parked||[]).filter(o=>o.slot!==part);const old=slotOf(part);if(old)proj.overs.splice(proj.overs.indexOf(old),1);
+  const o={id:uid(),...newOver(),slot:part,loop:true,layer:part==="top"?1:2,anim:"none",...extra};proj.overs.push(o);fitSlots();sel={kind:"over",id:o.id};refresh()}
+async function slotFile(part,f){const k=kindOfFile(f);if(!f||(k!=="video"&&k!=="image"))return toast("Choose a video or a photo");const aid=await asset(f,f.name,k);if(!aid)return;
+  if(part==="mid"){mark();const c=newClip({aid,type:k,name:f.name,out:assets.get(aid).dur,dur:5});proj.clips.push(c);if(proj.layout==null)useLayout(0);else{c.area=`L${proj.layout}mid`;c.fit=$("velfit").value;refresh()}return}
+  putSlot(part,{aid,type:k,name:f.name})}
+function noLayout(){mark();proj.layout=null;proj.parked=[];proj.overs=proj.overs.filter(o=>!o.slot);for(const c of proj.clips)if(/^L\d/.test(c.area))c.area="full";sel=null;refresh();toast("Layout removed")}
+function drawSlots(){for(const part of["top","bot"]){const o=slotOf(part==="bot"?"bottom":"top");$("velay_"+part).textContent=o?"✔ "+(o.text||o.name||"Filled"):"Empty"}const n=proj.clips.filter(c=>c.type!=="title").length;$("velay_mid").textContent=n?`✔ ${n} on the main track`:"Empty";for(const b of $("velayouts").children)b.classList.toggle("on",+b.dataset.i===proj.layout)}
+{const slot=(id,part,name,extra)=>`<div class="veslot"><b>${name}</b><small id="velay_${id}">Empty</small><div class="vegrid"><label class="vebtn main wide">➕ Video or photo<input type="file" data-slot="${part}" accept="video/*,image/*" hidden></label>${extra}</div></div>`;
+  const words=part=>`<button data-lt="${part}">T Title band</button><button data-lg="${part}">🎓 Logo</button>`;
+  const d=panel2("layout","📐","Layout",`<p>Choose a shape, then fill the three parts.</p><div id="velayouts"></div>${slot("top","top","⬆ Top",words("top"))}${slot("mid","mid","▶ Centre video","")}${slot("bot","bottom","⬇ Bottom",words("bottom"))}
+  <div class="veform"><label><span>Words for a title band</span><input type="text" id="velword" value="Right IAS Academy"></label><label><span>Band colour</span><input type="color" id="velcol" value="#10264a"></label><label><span>Centre video fit</span><select id="velfit"><option value="fill">Fill the part</option><option value="fit">Show whole</option><option value="blur">Blurred sides</option></select></label><label><span>Line between parts</span><select id="veldiv"><option value="">No line</option><option value="#e0a526">Gold</option><option value="#ffffff">White</option><option value="#d32f2f">Red</option></select></label></div>
+  <div class="vegrid"><button data-l2="swap">⇅ Swap top and bottom</button><button data-l2="none">Remove layout</button><button data-l2="export" class="main wide">⬆ Export Reel 1080p</button></div>`,"reels");
+  LAYOUTS.forEach(([n,a,b,c],i)=>{const k=document.createElement("button");k.dataset.i=i;k.title=n;k.innerHTML=`<span>${a?`<i style="height:${a}%">▲</i>`:""}<i class="m" style="height:${b}%">▶</i>${c?`<i style="height:${c}%">▼</i>`:""}</span>`;k.onclick=()=>useLayout(i);$("velayouts").append(k)});
+  d.querySelectorAll("[data-slot]").forEach(i=>i.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)slotFile(i.dataset.slot,f)});
+  d.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>putSlot(b.dataset.lt,{type:"band",name:$("velword").value,text:$("velword").value,bg:$("velcol").value}));
+  d.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>putSlot(b.dataset.lg,{type:"band",name:"Logo",logo:true,bg:"#ffffff"}));
+  $("veldiv").onchange=e=>{mark();proj.divider=e.target.value;refresh()};
+  $("velfit").onchange=()=>{if(proj.layout!=null)useLayout(proj.layout)};
+  d.querySelector('[data-l2="swap"]').onclick=()=>{const L=LAYOUTS[proj.layout];if(!L||!L[1]||!L[3])return toast("Pick a layout with top and bottom first");mark();for(const o of proj.overs)if(o.slot)o.slot=o.slot==="top"?"bottom":"top";refresh()};
+  d.querySelector('[data-l2="none"]').onclick=noLayout;d.querySelector('[data-l2="export"]').onclick=()=>{if(!total())return toast("Add a video first");$("veq").value="1080";startExport()};
+  lazy.layout=drawSlots}
+const fields1=fields;
+fields=function(){const o=find(sel);if(o&&sel.kind==="over"&&o.type==="band")return[F.txt("text","Words"),F.col("bg","Band colour"),F.col("color","Letter colour"),F.range("op","Strength",.1,1,.05),F.chk("logo","Show the logo instead")];return fields1()};
+
+/* ---- auto edit studio ---- */
+const AI=[];
+const addAI=(group,name,run,excl)=>AI.push({id:group+"·"+name,group,name,run,excl});
+let aiSet=new Set();
+const targets=()=>proj.clips.filter(c=>aiSet.has(c.id)&&c.type!=="title");
+const eachT=fn=>{for(const c of targets())fn(c)};
+const onClip=async(fn,onlyVideo=true)=>{for(const c of targets())if(proj.clips.includes(c)&&(!onlyVideo||c.type==="video")){sel={kind:"clip",id:c.id};await fn(c)}};
+function chop(sec,fn){let n=0;proj.clips=proj.clips.flatMap(c=>{if(!aiSet.has(c.id)||c.type!=="video"||clipLen(c)<sec*1.5)return[c];const k=Math.max(2,Math.round(clipLen(c)/sec)),step=(c.out-c.in)/k;return Array.from({length:k},(_,i)=>{const p={...c,id:uid(),in:c.in+i*step,out:i===k-1?c.out:c.in+(i+1)*step,trans:i?"none":c.trans,fin:i?0:c.fin,fout:i===k-1?c.fout:0};fn(p,n++);aiSet.add(p.id);return p})})}
+const txt=(text,start,dur,key,extra)=>{if(dur<=0)return;proj.texts.push({id:uid(),text,start,dur,x:.5,bg:"#10264a",...STYLES[key][1],...extra})};
+const words=()=>$("veaitext").value.split("\n").map(v=>v.trim()).filter(Boolean);
+const addFx=(c,part,isMove)=>{const have=String(c.fx||"none").split("+").filter(p=>p!=="none");const keep=have.filter(p=>ZOOMS.some(z=>z[0]===p)||MOVES.some(z=>z[0]===p)?!isMove:isMove);c.fx=(isMove?[part,...keep]:[...keep,part]).join("+")};
+async function probe(c){const v=await loadVideo(c.aid),cv=document.createElement("canvas");cv.width=32;cv.height=18;const x=cv.getContext("2d",{willReadFrequently:true});await seekTo(v,(c.in+c.out)/2);x.drawImage(v,0,0,32,18);const d=x.getImageData(0,0,32,18).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return s/(32*18)}
+async function loud(c){const buf=await audioCtx().decodeAudioData(await assets.get(c.aid).blob.arrayBuffer()),d=buf.getChannelData(0),a=Math.floor(c.in*buf.sampleRate),b=Math.min(d.length,Math.floor(c.out*buf.sampleRate));let m=0;for(let i=a;i<b;i+=7)m=Math.max(m,Math.abs(d[i]));return m}
+const sound=async(cat,time,vol)=>{const d=SOUNDS.find(a=>a.cat===cat);const aid=await soundAsset(d);if(!aid)return;const music=d.group==="Music";proj.audio.push({id:uid(),aid,name:d.name,start:Math.max(0,time),in:0,dur:assets.get(aid).dur,vol:vol??(music?.3:.7),loop:music,voice:false,fade:music?1.5:0})};
+const cuts=()=>starts().slice(1,21);
+/* Clean up: run first, while clips are still in one piece */
+{const G="1 Clean up";addAI(G,"Cut silent parts",()=>onClip(c=>c.out-c.in>3?cutSilence():null));addAI(G,"Stabilize shaky video",()=>onClip(c=>c.out-c.in<=90?stabilize():null));addAI(G,"Remove noise",()=>onClip(c=>c.speed===1&&c.vol>0?denoise(2):null),"noise");addAI(G,"Remove noise strongly",()=>onClip(c=>c.speed===1&&c.vol>0?denoise(4):null),"noise");
+  addAI(G,"Even out the loudness",()=>onClip(async c=>{try{const m=await loud(c);if(m>.01)c.vol=clamp(.85/m,.3,2)}catch(e){}}),"vol");addAI(G,"Voice louder 150%",()=>eachT(c=>c.vol=1.5),"vol");addAI(G,"Mute video sound",()=>eachT(c=>c.vol=0),"vol");
+  addAI(G,"Clean voice filter",()=>proj.clean=true);
+  for(const s of[.3,.5,1]){addAI(G,`Trim ${s}s from each start`,()=>eachT(c=>{if(c.type==="video"&&c.out-c.in>s+.5)c.in+=s}),"ts");addAI(G,`Trim ${s}s from each end`,()=>eachT(c=>{if(c.type==="video"&&c.out-c.in>s+.5)c.out-=s}),"te")}}
+/* Shape */
+{const G="2 Shape and fit";for(const[n,v]of[["Make 9:16 Reel","9:16"],["Make 16:9 YouTube","16:9"],["Make 1:1 square","1:1"],["Make 4:5 Instagram","4:5"]])addAI(G,n,()=>{proj.aspect=v},"aspect");
+  for(const[n,v]of[["Fill the screen","fill"],["Show the whole picture","fit"],["Blurred sides","blur"]])addAI(G,n,()=>eachT(c=>c.fit=v),"fit");
+  for(const[n,v]of[["Moving blue background","moving|#00b4d8|#03045e"],["Gold rays background","rays|#e0a526|#7a4b00"],["Navy dots background","polka|#10264a|#000814"],["Sunset background","slant|#ff7e5f|#6a1b9a"]])addAI(G,n,()=>{proj.bgfill=v;eachT(c=>{c.fit="fit";if(c.zoom===1)c.zoom=.85})},"bg");
+  addAI(G,"Rounded corners",()=>eachT(c=>c.mask="round"),"mask");addAI(G,"Circle video",()=>eachT(c=>c.mask="circle"),"mask");addAI(G,"White border",()=>eachT(c=>c.border2="thin|#ffffff"),"bord");addAI(G,"Gold border",()=>eachT(c=>c.border2="thick|#e0a526"),"bord");addAI(G,"Mirror the picture",()=>eachT(c=>c.flip=true));
+  addAI(G,"Three-part layout with academy bands",()=>{const i=0;proj.layout=i;proj.aspect="9:16";eachT(c=>{c.area="L0mid";c.fit="fill"});proj.overs=proj.overs.filter(o=>!o.slot);for(const[slot,text,bg]of[["top",words()[0]||"Right IAS Academy","#10264a"],["bottom","Follow for more","#b71c1c"]])proj.overs.push({id:uid(),...newOver(),slot,type:"band",name:text,text,bg,loop:true,layer:slot==="top"?1:2});fitSlots()})}
+/* Colour */
+{const G="3 Colour";addAI(G,"Auto fix brightness",()=>onClip(async c=>{const v=await probe(c);c.br=Math.round(clamp(100+(118-v)*.5,80,145));c.co=106}),"look");
+  for(const[n,o]of[["Brighten",{br:118}],["Deeper contrast",{co:122}],["Rich colour",{sat:135}],["Soft colour",{sat:82,co:94}]])addAI(G,n,()=>eachT(c=>Object.assign(c,o)),"tone"+n);
+  for(const[k,n]of[["class","Bright class look"],["vivid","Vivid look"],["warm","Warm look"],["cool","Cool look"],["cine","Cinematic look"],["teal","Teal orange look"],["gold","Golden look"],["crisp","Crisp look"],["matte","Matte look"],["noir","Noir look"],["bw","Black and white"],["sunny","Sunny look"],["rose","Rose look"],["old","Old film look"],["f4_2","Warm rich look"],["f5_3","Moody look"],["f8_2","Festival look"],["f9_2","Neon look"]])addAI(G,n,()=>eachT(c=>c.look=k),"look")}
+/* Movement */
+{const G="4 Zoom and movement";for(const s of[3,5])addAI(G,`Change zoom every ${s} seconds`,()=>chop(s,(p,n)=>{if(n%2)p.zoom=Math.min(3,p.zoom*1.18)}),"chop");addAI(G,"Punch in on every new part",()=>{chop(4,()=>{});eachT(c=>addFx(c,"punch",true))},"move");
+  for(const[k,n]of[["zoomin","Slow zoom in"],["zoomout","Slow zoom out"],["z_top","Zoom to face"],["beat","Beat zoom"],["z_breathe","Breathing zoom"],["z_crash","Crash zoom"],["z_inout","Zoom in then out"],["m_float","Floating camera"],["swing","Gentle swing"],["shake","Camera shake"],["m_bounce","Bounce"],["m_heart","Heartbeat pulse"],["panleft","Pan sideways"]])addAI(G,n,()=>eachT(c=>addFx(c,k,true)),"move");
+  addAI(G,"Zoom in and out by turns",()=>targets().forEach((c,i)=>addFx(c,i%2?"zoomout":"zoomin",true)),"move");addAI(G,"A different zoom on each clip",()=>targets().forEach((c,i)=>addFx(c,ZOOMS[(i*7+3)%ZOOMS.length][0],true)),"move")}
+/* Effects */
+{const G="5 Effects";for(const[k,n]of[["vignette","Dark corners"],["cinema","Cinema bars"],["leak","Light leak"],["grain","Film grain"],["spot","Spotlight"],["p_Stars_gold","Gold sparkles"],["p_Confetti_colour","Confetti"],["p_Bubblesdots_white","Floating dots"],["p_Hearts_pink","Hearts"],["p_Fireflies_gold","Fireflies"],["speed","Speed lines"],["rec","Camera REC marks"],["b_Gold","Gold glow edge"],["e_Books","Book shower"],["e_Trophies","Trophy shower"],["e_Party","Party shower"]])addAI(G,n,()=>eachT(c=>addFx(c,k,false)),"fx");
+  addAI(G,"Sparkle on the first clip only",()=>{const c=targets()[0];if(c)addFx(c,"p_Stars_gold",false)})}
+/* Speed */
+{const G="7 Speed";for(const v of[.75,1.1,1.25,1.5,2])addAI(G,`Speed ${v}×`,()=>eachT(c=>{if(c.type==="video")c.speed=v}),"speed");for(const k of["Montage","Hero moment","Smooth ramp","Intro burst","Outro slow","Slow middle"])addAI(G,k+" speed",()=>onClip(c=>{if(c.out-c.in>=2){const before=proj.clips.map(a=>a.id);curve(k);for(const a of proj.clips)if(!before.includes(a.id))aiSet.add(a.id)}}),"speed")}
+/* Transitions */
+{const G="6 Transitions",set=v=>proj.clips.forEach((c,i)=>{if(i&&aiSet.has(c.id))c.trans=v});for(const[v,n]of[["fade","Cross fade"],["black","Through black"],["slide:left","Slide"],["push:up","Push up"],["zoom","Zoom change"],["spin","Spin change"],["circle:centre","Circle open"],["doors:open sideways","Doors"],["wipe:right","Wipe"],["flash:white","White flash"],["blindsv:8","Blinds"],["checker:8","Checker"],["blur:24","Blur change"],["heart:centre","Heart open"]])addAI(G,n+" transition",()=>set(v),"trans");
+  addAI(G,"Mixed transitions",()=>proj.clips.forEach((c,i)=>{if(i&&aiSet.has(c.id))c.trans=["fade","slide:left","zoom","circle:centre","wipe:up","flash:white"][i%6]}),"trans")}
+/* Length and ending */
+{const G="8 Length and ending";for(const max of[15,30,60,90])addAI(G,`Keep only the first ${max} seconds`,()=>{let left=max;proj.clips=proj.clips.flatMap(c=>{if(left<=.1)return[];const len=clipLen(c);if(len<=left){left-=len;return[c]}const p={...c};if(c.type==="video")p.out=c.in+left*c.speed;else p.dur=left;left=0;return[p]})},"len");
+  addAI(G,"Fade in at the start",()=>{if(proj.clips[0])proj.clips[0].fin=.6});addAI(G,"Fade out at the end",()=>{const c=proj.clips.at(-1);if(c)c.fout=.8});addAI(G,"Sound fade in and out",()=>eachT(c=>c.vfin=c.vfout=.4));
+  addAI(G,"Freeze the last picture 2 seconds",async()=>{const c=proj.clips.at(-1);if(!c||c.type!=="video")return;const v=await loadVideo(c.aid);await seekTo(v,Math.max(c.in,c.out-.08));const k=document.createElement("canvas");k.width=v.videoWidth;k.height=v.videoHeight;k.getContext("2d").drawImage(v,0,0);const aid=await asset(await toBlob(k),"Last picture","image");if(aid)proj.clips.push({...c,id:uid(),aid,type:"image",name:"Last picture",dur:2,trans:"none",fin:0})})}
+/* Titles and words: made after the length is known */
+{const G="9 Titles and words",end=()=>total(),head=d=>words()[0]||d;
+  addAI(G,"Intro title card",()=>proj.clips.unshift(newClip({type:"title",name:head("Right IAS Academy"),text:head("Right IAS Academy"),sub:"TNPSC 2027 batch",dur:2.5,bg:"#10264a",fg:"#ffffff",accent:"#e0a526",logo:true,fin:.4,fout:.4})));
+  addAI(G,"Thank you end card",()=>proj.clips.push(newClip({type:"title",name:"Thank you",text:"Thank you",sub:"Like · Share · Subscribe",dur:3,bg:"#10264a",fg:"#ffffff",accent:"#e0a526",logo:true,fin:.4})));
+  addAI(G,"Hook title at the start",()=>txt(head("Watch till the end 👀"),0,3,"hook",{y:.2}),"hook");addAI(G,"Question hook",()=>txt("Do you know this? 🤔",0,3,"hook",{y:.2}),"hook");addAI(G,"Exam tip hook",()=>txt("TNPSC Tip 🎯",0,3,"hook",{y:.2}),"hook");
+  addAI(G,"Topic heading all the way",()=>txt(head("Today's topic"),0,end(),"gold",{y:.1,anim:"none"}));addAI(G,"Teacher name strip",()=>txt(words()[1]||"Faculty · Right IAS Academy",1,4,"sub",{y:.88}));
+  addAI(G,"Lesson points from my lines",()=>{const l=words().slice(1),n=l.length;l.forEach((v,i)=>txt("✔ "+v,i*end()/n,end()/n-.1,"gold",{y:.7}))});
+  addAI(G,"Count down 3 2 1",()=>["3","2","1"].forEach((v,i)=>txt(v,i*.7,.7,"hook",{size:22,y:.45})));addAI(G,"Follow reminder at the end",()=>txt("Follow for more 👉",Math.max(0,end()-3),3,"yellow",{y:.6}),"foll");addAI(G,"Subscribe reminder at the end",()=>txt("Like · Share · Subscribe 🔔",Math.max(0,end()-3),3,"yellow",{y:.6}),"foll");
+  addAI(G,"Save this reel reminder",()=>txt("📌 Save this reel",end()/2,3,"sub",{y:.14}));addAI(G,"Today's date",()=>txt(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}),0,4,"sub",{y:.06,size:4}));
+  addAI(G,"Reaction emojis",()=>["👍","🔥","👏","💡","⭐"].forEach((v,i)=>txt(v,end()*(i+1)/6,1.5,"yellow",{x:i%2?.84:.16,y:.4,size:13})));addAI(G,"Big keyword pops from my lines",()=>words().slice(1).forEach((v,i,l)=>txt(v.split(" ")[0].toUpperCase(),end()*(i+.5)/l.length,1.2,"hook",{y:.35,size:13})));
+  addAI(G,"Captions from my lines",()=>{const l=words(),n=l.length;l.forEach((v,i)=>txt(v,i*end()/n,end()/n-.05,$("vecapst").value,{caption:true}))},"cap");
+  addAI(G,"Listen and write captions (AI)",()=>autoCaptions(),"cap")}
+/* Sound */
+{const G="a Music and sounds";for(const[m,n]of[["Happy","Happy music"],["Calm","Calm music"],["Study","Study music"],["News","News music"],["Epic","Epic music"]])addAI(G,n,()=>sound(m,0),"music");
+  addAI(G,"Whoosh on every cut",async()=>{for(const s of cuts())await sound("Whoosh",s-.25,.5)},"cut");addAI(G,"Click on every cut",async()=>{for(const s of cuts())await sound("Click",s,.6)},"cut");
+  addAI(G,"Ding at the start",()=>sound("Ding",0),"open");addAI(G,"Drum intro",()=>sound("Drum beat",0,.6),"open");addAI(G,"Fanfare at the start",()=>sound("Fanfare",0,.6),"open");
+  addAI(G,"Pop when words appear",async()=>{for(const o of proj.texts.filter(o=>!o.caption).slice(0,20))await sound("Bubble pops",o.start,.4)});addAI(G,"Rise before the end",()=>sound("Riser",total()-2,.5));addAI(G,"Applause at the end",()=>sound("Applause",total()-1.8,.6),"clap")}
+/* Branding */
+{const G="b Frame and brand";addAI(G,"Progress line",()=>proj.frame={...FRAME,...proj.frame,bar:true});addAI(G,"Logo top right",()=>{proj.logo=true;proj.logopos="tr"},"logo");addAI(G,"Logo top left",()=>{proj.logo=true;proj.logopos="tl"},"logo");
+  addAI(G,"Academy name on top",()=>proj.frame={...FRAME,...proj.frame,header:"Right IAS Academy"});addAI(G,"Follow line at the bottom",()=>proj.frame={...FRAME,...proj.frame,footer:"TNPSC 2027 · Follow for more"});
+  for(const[s,n]of[["border","Simple frame"],["corners","Corner frame"],["x:neon|#4cc9f0","Neon frame"],["x:film|#e0a526","Film frame"],["x:bulbs|#ffd400","Party light frame"],["x:polaroid|#ffffff","Photo card frame"]])addAI(G,n,()=>proj.frame={...FRAME,...proj.frame,style:s,color:s.split("|")[1]||"#e0a526"},"frame");
+  addAI(G,"Teacher avatar in the corner",()=>proj.overs.push({id:uid(),type:"avatar",name:"Teacher",av:0,start:0,dur:Math.max(3,total()),x:.82,y:.74,w:.24,op:1,layer:3}))}
+AI.sort((a,b)=>a.group<b.group?-1:a.group>b.group?1:0);
+const PRESETS={"Class reel":["Cut silent parts","Make 9:16 Reel","Blurred sides","Bright class look","Change zoom every 5 seconds","Exam tip hook","Academy name on top","Follow line at the bottom","Progress line","Fade out at the end","Follow reminder at the end"],
+  "YouTube lesson":["Cut silent parts","Even out the loudness","Clean voice filter","Make 16:9 YouTube","Auto fix brightness","Intro title card","Teacher name strip","Thank you end card","Logo top right","Cross fade transition"],
+  "Motivation":["Make 9:16 Reel","Fill the screen","Cinematic look","Slow zoom in","Epic music","Hook title at the start","Through black transition","Fade in at the start","Fade out at the end"],
+  "Current affairs":["Cut silent parts","Make 9:16 Reel","Three-part layout with academy bands","Crisp look","News music","Slide transition","Whoosh on every cut","Progress line","Today's date"],
+  "Quick clean":["Cut silent parts","Remove noise","Even out the loudness","Auto fix brightness","Fade out at the end"],
+  "Celebration":["Make 9:16 Reel","Blurred sides","Festival look","Confetti","Happy music","Mixed transitions","Party light frame","Applause at the end"]};
+const chosen=new Set();let report=[];
+function pickAI(a,on){if(on){if(a.excl)for(const b of AI)if(b!==a&&b.excl===a.excl)chosen.delete(b.id);chosen.add(a.id)}else chosen.delete(a.id)}
+function paintAI(){const q=$("veaiq").value.trim().toLowerCase();for(const l of $("veailist").querySelectorAll("label")){l.firstChild.checked=chosen.has(l.dataset.id);l.hidden=!!q&&!l.textContent.toLowerCase().includes(q)}for(const d of $("veailist").children){const n=[...d.querySelectorAll("input")].filter(i=>i.checked).length;d.querySelector("em").textContent=n?n+" ✔":"";if(q)d.open=[...d.querySelectorAll("label")].some(l=>!l.hidden)}
+  $("veaicount").textContent=`${chosen.size} of ${AI.length} tools selected`}
+function preset(names){chosen.clear();for(const n of names){const a=AI.find(a=>a.name===n);if(a)pickAI(a,true)}paintAI()}
+function surprise(){chosen.clear();const groups=["3 Colour","4 Zoom and movement","5 Effects","6 Transitions","9 Titles and words","a Music and sounds","b Frame and brand"];for(const g2 of groups){const l=AI.filter(a=>a.group===g2&&!/AI|my lines|card/.test(a.name));pickAI(l[Math.random()*l.length|0],true)}paintAI()}
+function clipTicks(){const h=$("veaiclips"),off=new Set([...h.querySelectorAll("input:not(:checked)")].map(i=>i.value));h.hidden=$("veaiwhere").value!=="ticked";h.replaceChildren(...proj.clips.map((c,i)=>{const l=document.createElement("label"),k=document.createElement("input");k.type="checkbox";k.value=c.id;k.checked=!off.has(c.id);l.append(k,` ${i+1}. ${c.name}`);return l}).filter((l,i)=>proj.clips[i].type!=="title"))}
+async function runAI(){if(!proj.clips.length)return toast("Add your video first");const list=AI.filter(a=>chosen.has(a.id));if(!list.length)return toast("Tick the tools you want, or press a ready set");if(busy||exporting)return toast("Please wait");
+  const where=$("veaiwhere").value,ids=where==="all"?proj.clips.map(c=>c.id):where==="one"?[sel&&sel.kind==="clip"?sel.id:clipAt(t)?.c.id]:[...$("veaiclips").querySelectorAll("input:checked")].map(i=>i.value);aiSet=new Set(ids);if(!targets().length)return toast("No clip is chosen");
+  pause();const before=JSON.stringify(proj),keep=[...undo];report=[];$("veairun").disabled=true;
+  for(let n=0;n<list.length;n++){const a=list[n];say(`${n+1}/${list.length}: ${a.name}`);const was=new Set(proj.clips.map(c=>c.id)),state=JSON.stringify(proj);
+    try{await a.run()}catch(e){console.warn(a.name,e)}for(const c of proj.clips)if(!was.has(c.id)&&c.type!=="title")aiSet.add(c.id);report.push([a.name,JSON.stringify(proj)!==state]);await new Promise(r=>setTimeout(r,0))}
+  undo=[...keep,before];redo=[];sel=null;t=0;say("");$("veairun").disabled=false;refresh();clipTicks();const done=report.filter(r=>r[1]).length,no=report.filter(r=>!r[1]).map(r=>r[0]);
+  $("veairep").textContent=`Applied ${done} of ${list.length}.`+(no.length?" No change from: "+no.join(", ")+".":"")+" Press Undo to go back.";toast(`Auto edit done: ${done} tools applied`)}
+{const d=document.querySelector('#vepanes [data-pane="ai"]'),old=d.querySelector(".veai"),h=old.previousElementSibling,btn=old.nextElementSibling;const box2=document.createElement("div");
+  box2.innerHTML=`<h4>Auto Edit Studio</h4><small id="veaicount"></small><div class="vegrid" id="veaisets"></div>
+  <div class="veform"><label><span>Edit which clips</span><select id="veaiwhere"><option value="all">All clips</option><option value="one">Selected clip</option><option value="ticked">Ticked clips</option></select></label></div><div id="veaiclips" class="veai" hidden></div>
+  <textarea id="veaitext" rows="3" placeholder="Optional. Line 1: your topic. Next lines: lesson points."></textarea>
+  <div class="vebar"><input type="search" id="veaiq" placeholder="Search tools…"></div><div id="veailist"></div>
+  <div class="vegrid veairunbox"><button id="veairun" class="main wide">✨ Auto edit with selected tools</button></div><small id="veairep"></small>`;
+  h.replaceWith(box2);old.remove();btn.remove();
+  const groups=[...new Set(AI.map(a=>a.group))];for(const g2 of groups){const det=document.createElement("details"),sm=document.createElement("summary"),em=document.createElement("em"),list=AI.filter(a=>a.group===g2);det.className="vesec";sm.append(`${g2.slice(2)} (${list.length})`,em);det.append(sm);
+    for(const a of list){const l=document.createElement("label"),k=document.createElement("input");k.type="checkbox";l.dataset.id=a.id;l.className="veaiop";l.append(k," "+a.name);k.onchange=()=>{pickAI(a,k.checked);paintAI()};det.append(l)}$("veailist").append(det)}
+  const set=(n,f,main)=>{const b=document.createElement("button");b.textContent=n;if(main)b.className="main";b.onclick=f;$("veaisets").append(b)};
+  for(const[n,l]of Object.entries(PRESETS))set(n,()=>preset(l));set("🎲 Surprise me",surprise);set("Clear all",()=>{chosen.clear();paintAI()});
+  set("💾 Save my set",()=>{try{localStorage.setItem("veai",JSON.stringify([...chosen]));toast("Your set is saved")}catch(e){toast("Could not save")}});
+  set("⭐ My set",()=>{let l=[];try{l=JSON.parse(localStorage.getItem("veai"))||[]}catch(e){}if(!l.length)return toast("Tick tools, then press Save my set");chosen.clear();for(const id of l)chosen.add(id);paintAI()});
+  $("veaiq").oninput=paintAI;$("veaiwhere").onchange=clipTicks;$("veairun").onclick=runAI;paintAI();lazy.ai=()=>{clipTicks();paintAI()}}
+/* AI comes early in the tool bar */
+document.querySelector('#verail [data-rail="media"]').after(document.querySelector('#verail [data-rail="ai"]'),document.querySelector('#verail [data-rail="layout"]'));
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
