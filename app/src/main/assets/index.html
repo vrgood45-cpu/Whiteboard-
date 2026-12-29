@@ -242,6 +242,36 @@ body.cls #ref{top:56px}
 #live.clean{left:0!important;top:0!important;right:0;width:100vw;height:100vh;max-height:none;border:0;border-radius:0;padding:0;background:#000;overflow:hidden;z-index:39}#live.clean>:not(canvas){display:none}#live.clean canvas{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
 #veruler em{position:absolute;top:0;font-style:normal;font-size:11px;transform:translateX(-50%);pointer-events:none}
 #velib{display:flex;flex-wrap:wrap;gap:6px}.velibitem{width:84px;background:#0b1730;border-radius:8px;padding:4px;text-align:center}.velibitem img,.velibitem video,.velibitem>span{width:76px;height:46px;object-fit:cover;display:block;font-size:26px}.velibitem small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ved .velibitem button{padding:1px 6px;margin:1px}
+
+/* editor layout for every screen */
+#ved.v46{overflow:hidden;--tlh:clamp(200px,32vh,330px)}
+#ved.v46 header{flex:none}#ved.v46 main{display:flex;flex:1;min-height:0;position:relative}
+#ved.v46 #vestage{flex:1;min-width:0;min-height:0;order:0}#ved.v46 #veview{flex:1;height:auto;min-height:60px}
+#ved.v46 footer{order:0;flex:none;height:var(--tlh);min-height:0;position:relative}#ved.v46 #vescroll{flex:1;min-height:0;max-height:none}
+#ved.v46 #vestudio:not([hidden])~footer{height:min(var(--tlh),22vh)}
+#vedrag{flex:none;height:12px;margin:-6px 0 0;cursor:ns-resize;touch-action:none;position:relative}#vedrag:after{content:"";position:absolute;left:50%;top:4px;width:56px;height:4px;margin-left:-28px;border-radius:3px;background:#5a6f9e}
+#ved #vemodes{align-items:stretch;flex:none;overflow-x:auto}#ved #vemodes button{white-space:nowrap}#ved #vemodes [data-w]{flex:none;display:flex;gap:5px;align-items:center;justify-content:center;font-weight:500;padding:6px 10px}#vemodes em{font-style:normal;font-size:12px}#ved #vemodes [data-w].on{border-color:#e0a526;background:#263b6b}.vesplit{width:1px;background:#2c4374;flex:none;margin:0 3px}
+#ved.no-tools #vepanes,#ved.no-props aside,#ved.no-time footer{display:none}
+.vesheet{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;background:#0f1b35;padding:4px 0;flex:none}#ved .vesheet button{padding:4px 10px;font-size:12px}#ved.ph header [data-v="export2"],#ved.ph header [data-v="close"]{position:sticky;z-index:2}#ved.ph header [data-v="export2"]{right:44px}#ved.ph header [data-v="close"]{right:0}#ved.ph .vebrand,#ved.ph .vegap{display:none}#vepanes>.vesheet{top:-8px}
+#ved #veback{display:none;position:absolute;left:8px;top:8px;z-index:6;background:rgba(224,165,38,.95);border-color:#e0a526;color:#101a30;font-weight:700}#ved.big #veback{display:block}#ved.big #vemodes{display:none}
+#veguides{position:absolute;pointer-events:none;z-index:3}#veguides>*{display:none;position:absolute;box-sizing:border-box}#veguides.grid-on .g{display:block;background:rgba(255,255,255,.5)}#veguides .v{top:0;bottom:0;width:1px;left:33.33%}#veguides .v.b{left:66.66%}#veguides .h{left:0;right:0;height:1px;top:33.33%}#veguides .h.b{top:66.66%}#veguides.safe-on .safe{display:block;left:6%;right:12%;top:13%;bottom:20%;border:2px dashed #ffd400}#veguides .safe span{position:absolute;left:4px;top:2px;font-size:10px;color:#ffd400;text-shadow:0 0 3px #000}
+#veset,#vekeys{position:absolute;inset:0;z-index:30;background:rgba(5,10,22,.85);display:flex;overflow:auto;padding:12px}#veset[hidden],#vekeys[hidden]{display:none}#veset h4{margin:10px 0 6px;color:#e0a526}#ved #veset button.danger{background:#8e1f1f;border-color:#c62828}#ved #veset button.wide.main{width:100%;margin-top:12px}#ved #vekeys button{width:100%;margin-top:10px}#vekeys table{width:100%;border-collapse:collapse}#vekeys th,#vekeys td{text-align:left;padding:4px 6px;border-bottom:1px solid #243a68;font-weight:400}#vekeys th{color:#ffd400;white-space:nowrap}
+#ved.size-s{font-size:12px}#ved.size-s button,#ved.size-s .vebtn{padding:4px 7px}#ved.size-l{font-size:16px}#ved.size-l button,#ved.size-l .vebtn{padding:11px 13px;min-height:44px}#ved.size-l #verail{width:92px}#ved.size-l #verail button{font-size:14px}#ved.size-l #veplayer button{font-size:14px;padding:9px 11px}
+#ved.theme-black,#ved.theme-black header,#ved.theme-black #verail,#ved.theme-black #vepanes,#ved.theme-black aside,#ved.theme-black footer,#ved.theme-black #vemodes,#ved.theme-black #vestudio,#ved.theme-black .vesheet{background:#000}
+#ved.theme-grey,#ved.theme-grey header,#ved.theme-grey #verail,#ved.theme-grey #vepanes,#ved.theme-grey aside,#ved.theme-grey footer,#ved.theme-grey #vemodes,#ved.theme-grey #vestudio,#ved.theme-grey .vesheet{background:#23262d}
+#ved #vebig{display:none}
+/* tablets */
+#ved.tab header,#ved.ph header{flex-wrap:nowrap;overflow-x:auto}#ved.tab header>*,#ved.ph header>*{flex:none;white-space:nowrap}
+#ved.tab #vepanes{width:230px}#ved.tab aside{width:260px}#ved.tab #vemodes em{display:none}
+/* phones */
+#ved.ph{padding-bottom:58px}#ved.ph main{flex-direction:column}
+#ved.ph #vestage{order:1;flex:1;padding:4px;gap:3px}#ved.ph #vestage .verow{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;flex:none;max-width:100%}#ved.ph #vestage .verow>*{flex:none;white-space:nowrap}
+#ved.ph #verail{position:fixed;left:0;right:0;bottom:0;height:58px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;z-index:16;border-right:0;border-top:1px solid #243a68;order:3}#ved.ph #verail button{min-width:62px}
+#ved.ph #vepanes,#ved.ph aside{position:fixed;left:0;right:0;bottom:58px;width:auto;height:52vh;max-height:calc(100% - 110px);z-index:15;overflow:auto;border:0;border-top:2px solid #e0a526;box-shadow:0 -8px 24px rgba(0,0,0,.6);box-sizing:border-box;background:#0f1b35;padding:8px}
+#ved.ph{--tlh:clamp(150px,26vh,240px)}#ved.ph footer{padding:4px 6px}#ved.ph.land #vemodes{flex-wrap:nowrap}#ved.ph.land #vemodes [data-m],#ved.ph.land #vemodes [data-w]{flex:1 0 auto}#ved.ph footer .verow{flex-wrap:nowrap;overflow-x:auto;flex:none}#ved.ph footer .verow>*{flex:none;white-space:nowrap}
+#ved.ph #vemodes{padding:4px 6px;gap:4px;flex-wrap:wrap}#ved.ph #vemodes [data-m]{flex:1 1 30%;padding:7px 2px;font-size:12px}#ved.ph #vemodes [data-w]{flex:1 1 17%;padding:5px 2px}#ved.ph .vesplit{display:none}#ved.ph #vemodes em{font-size:11px}#ved.ph.land #vemodes em{display:none}
+#ved.ph #vestudio{padding:3px 6px}#ved.ph #vestudio .verow{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}#ved.ph #vestudio .verow>*{flex:none;white-space:nowrap}#ved.ph #vslist img{height:32px}#ved.ph #vslist small{display:none}#ved.ph #vslist button{width:52px}
+#ved.ph.big{padding-bottom:0}#ved.ph.big #veview{flex:1;height:auto}
 </style></head><body>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div class="dock" id="dock">
@@ -3193,7 +3223,7 @@ box.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation()});
 box.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();if(!exporting)addFiles([...e.dataTransfer.files],"")});
 addEventListener("keydown",e=>{if(box.hidden||covered()||!$("ped").hidden||!$("live").hidden)return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&!/range|checkbox/.test(e.target.type));
   e.stopImmediatePropagation();if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-  if(!mod&&!e.shiftKey&&/^[pbn]$/.test(k)){e.preventDefault();return void viewKey(k)}if(mod&&/^[cxv]$/.test(k)){e.preventDefault();return void clipKey(k)}const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
+  if(!mod&&!e.shiftKey&&/^[pbngh123\/]$/.test(k)){e.preventDefault();return void viewKey(k)}if(mod&&/^[cxv]$/.test(k)){e.preventDefault();return void clipKey(k)}const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
   if(!name)return;e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(exporting&&name!=="close")return;
   if(e.shiftKey&&(name==="prev"||name==="next"))return seek(t+(name==="prev"?-1:1));act[name]()},true);
 addEventListener("paste",e=>{if(!box.hidden)e.stopImmediatePropagation()},true);
@@ -4065,8 +4095,71 @@ function playerBar(on){const bar=$("veplayer");on=on??bar.hidden;bar.hidden=!on;
 function bigView(){const on=box.classList.toggle("big");studio.querySelector('[data-s="big"]').textContent=on?"⛶ Small view":"⛶ Big view";$("vebig").textContent=on?"⛶ Small view (B)":"⛶ Big view (B)";if(on&&series?.list.length)showStudio();dispatchEvent(new Event("resize"))}
 {const row=$("veplay").parentElement;row.insertAdjacentHTML("beforeend",`<button id="vepshow"></button><button id="vebig">⛶ Big view (B)</button><button id="venew" title="A new design each time">🔄 New AI design (N)</button>`);$("vepshow").onclick=()=>playerBar();$("vebig").onclick=bigView;$("venew").onclick=()=>{if(!exporting)newDesign()};
   let on=true;try{on=localStorage.getItem("veplayer")!=="0"}catch(e){}playerBar(on)}
-const viewKey=k=>{if(exporting)return;if(k==="p")playerBar();else if(k==="b")bigView();else newDesign()};
+let viewKey=k=>{if(exporting)return;if(k==="p")playerBar();else if(k==="b")bigView();else newDesign()};
 new MutationObserver(()=>{if(box.hidden)studio.hidden=true}).observe(box,{attributes:true,attributeFilter:["hidden"]});
+/* ---- layout for computers, tablets and phones ---- */
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const PREF0={size:"m",theme:"navy",tlh:0,safe:false,grid:false,bigOpen:true,repeat:true};
+let pref={...PREF0,...(LS("ve46pref")||{})},mode="",view={tools:true,props:true,time:true};
+box.classList.add("v46");
+const viewDef=()=>mode==="desk"?{tools:true,props:true,time:true}:mode==="tab"?{tools:true,props:false,time:true}:{tools:false,props:false,time:innerHeight>560};
+function device(){const land=innerHeight<501&&innerWidth>innerHeight;if(box.classList.contains("land")!==land){box.classList.toggle("land",land);$("veplayer").hidden=land||LS("veplayer")===0;$("vepshow").textContent=$("veplayer").hidden?"▸ Player tools":"▾ Player tools"}const m=innerWidth<761||innerHeight<501?"ph":innerWidth<1101?"tab":"desk";if(m!==mode){mode=m;box.classList.remove("ph","tab","desk");box.classList.add(m);view={...viewDef(),...(LS("ve46view_"+m)||{})};applyView()}placeGuides()}
+function applyView(){for(const k of["tools","props","time"]){box.classList.toggle("no-"+k,!view[k]);const b=box.querySelector(`[data-w="${k}"]`);if(b)b.classList.toggle("on",view[k])}requestAnimationFrame(()=>{placeGuides();dispatchEvent(new Event("vefit"))})}
+function setView(k,on){view[k]=on??!view[k];if(mode==="ph"&&view[k]){if(k==="tools")view.props=false;if(k==="props")view.tools=false}LS("ve46view_"+mode,view);applyView()}
+function openPart(k){if(box.classList.contains("big"))bigView();setView(k,true)}
+/* a tool button opens its panel; pressing the open one again hides it */
+$("verail").addEventListener("click",e=>{const b=e.target.closest("[data-rail]");if(!b)return;setView("tools",!(view.tools&&pane===b.dataset.rail))},true);
+box.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b&&/^(manual|tools)$/.test(b.dataset.m))openPart("tools")});
+{const bar=$("vemodes");bar.insertAdjacentHTML("beforeend",`<span class="vesplit"></span><button data-w="tools" title="Show or hide tools (1)">🧰<em>Tools</em></button><button data-w="props" title="Show or hide edit settings (2)">🎚<em>Edit</em></button><button data-w="time" title="Show or hide timeline (3)">🎞<em>Timeline</em></button><button data-w="big" title="Big video (B)">⛶<em>Big video</em></button><button data-w="set" title="Settings">⚙<em>Settings</em></button>`);
+  bar.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b||exporting)return;const k=b.dataset.w;if(k==="big")bigView();else if(k==="set")openSet();else{if(box.classList.contains("big")){bigView();setView(k,true)}else setView(k)}})}
+for(const[host,k,title]of[[$("vepanes"),"tools","Tools"],[box.querySelector("aside"),"props","Edit settings"]]){const h=document.createElement("div");h.className="vesheet";h.innerHTML=`<b>${title}</b><button title="Hide">✕ Hide</button>`;h.querySelector("button").onclick=()=>setView(k,false);host.prepend(h)}
+/* ---- big video ---- */
+const back46=document.createElement("button");back46.id="veback";back46.textContent="← Back to editing";back46.onclick=()=>{if(box.classList.contains("big"))bigView()};$("veview").append(back46);
+$("veview").addEventListener("dblclick",e=>{if(e.target!==back46&&!exporting)bigView()});
+const bigView0=bigView;
+bigView=function(){bigView0();requestAnimationFrame(placeGuides)};
+playerBar=function(on){const bar=$("veplayer");on=on??bar.hidden;bar.hidden=!on;$("vepshow").textContent=on?"▾ Player tools":"▸ Player tools";LS("veplayer",on?1:0)};
+playerBar(LS("veplayer")!==0);$("vebig").textContent="⛶ Big view (B)";$("venew").textContent="🔄 New design (N)";
+const present0=present;
+present=function(){const big=box.classList.contains("big");present0();if(!pref.bigOpen&&!big&&box.classList.contains("big"))bigView();if(!pref.repeat&&looping)player.loop()};
+/* ---- guides: seen only while editing, never saved in the video ---- */
+const guides=document.createElement("div");guides.id="veguides";guides.innerHTML=`<i class="g v a"></i><i class="g v b"></i><i class="g h a"></i><i class="g h b"></i><i class="safe"><span>Keep words inside this box</span></i>`;$("veview").append(guides);
+function placeGuides(){if(box.hidden)return;const v=$("veview"),W=v.clientWidth,H=v.clientHeight,r=cvs.width/cvs.height;if(!W||!H||!r)return;const w=Math.min(W,H*r),h=w/r;Object.assign(guides.style,{left:(W-w)/2+"px",top:(H-h)/2+"px",width:w+"px",height:h+"px"});guides.classList.toggle("safe-on",pref.safe);guides.classList.toggle("grid-on",pref.grid)}
+new ResizeObserver(placeGuides).observe($("veview"));
+const refresh4=refresh;
+refresh=function(){refresh4();placeGuides()};
+/* ---- timeline height ---- */
+const drag46=document.createElement("div");drag46.id="vedrag";drag46.title="Drag to make the timeline taller or shorter";box.querySelector("footer").prepend(drag46);
+function lookPref(){for(const s of["s","m","l"])box.classList.toggle("size-"+s,pref.size===s);for(const t of["navy","black","grey"])box.classList.toggle("theme-"+t,pref.theme===t);if(pref.tlh)box.style.setProperty("--tlh",pref.tlh+"px");else box.style.removeProperty("--tlh");placeGuides()}
+const savePref=()=>{LS("ve46pref",pref);lookPref()};
+drag46.onpointerdown=e=>{e.preventDefault();drag46.setPointerCapture(e.pointerId);const foot=drag46.parentElement,h0=foot.offsetHeight,y0=e.clientY;drag46.onpointermove=m=>{pref.tlh=Math.round(clamp(h0+y0-m.clientY,110,innerHeight*.65));lookPref()};drag46.onpointerup=drag46.onpointercancel=()=>{drag46.onpointermove=null;savePref()}};
+/* ---- settings and reset ---- */
+const set46=document.createElement("div");set46.id="veset";set46.hidden=true;
+const opt=(id,label,list)=>`<label><span>${label}</span><select id="vs_${id}">${list.map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select></label>`;
+const tickbox=(id,label)=>`<label class="vecheck"><input type="checkbox" id="vs_${id}"> ${label}</label>`;
+const rb=(k,n,cls="")=>`<button data-r="${k}" class="${cls}">${n}</button>`;
+set46.innerHTML=`<div class="vehbox"><h3>⚙ Settings</h3><div class="veform">${opt("size","Button size",[["s","Small"],["m","Normal"],["l","Large (easy to tap)"]])}${opt("theme","Screen colour",[["navy","Navy blue"],["black","Black"],["grey","Dark grey"]])}<label><span>Timeline height</span><input type="range" id="vs_tlh" min="110" max="480" step="10"></label></div>
+<div class="vechecks">${tickbox("safe","Reels safe zone")}${tickbox("grid","Grid lines")}${tickbox("bigOpen","Show new designs big")}${tickbox("repeat","Repeat new designs")}</div>
+<h4>Screen</h4><div class="vegrid">${rb("showall","Show all parts")}${rb("hideall","Video only")}${rb("full","⛶ Full screen app")}${rb("keys","⌨ Shortcut keys")}</div>
+<h4>Reset</h4><div class="vegrid">${rb("layout","Reset screen settings")}${rb("item","Reset selected item")}${rb("picture","Reset picture settings")}${rb("sound","Reset sound settings")}${rb("effects","Remove effects and transitions")}${rb("frame","Reset frame and logo")}${rb("choices","Reset AI choices and ticks")}${rb("all","Start fresh (clear video)","danger")}</div>
+<button data-r="close" class="main wide">Done</button></div>`;
+const keys46=document.createElement("div");keys46.id="vekeys";keys46.hidden=true;
+keys46.innerHTML=`<div class="vehbox"><h3>⌨ Shortcut keys</h3><table>${[["Space or K","Play or pause"],["← →","One step back or forward"],["Home / End","Start or end"],["S","Split clip"],["Ctrl+C / X / V","Copy, cut, paste"],["Ctrl+D","Add a copy"],["Delete","Delete"],["Ctrl+Z / Y","Undo, redo"],["1 / 2 / 3","Tools, edit settings, timeline"],["H","Hide or show all parts"],["B or double tap","Big video"],["P","Player tools"],["G","Safe zone guide"],["N","New AI design"],["/","This list"],["Esc","Close editor"]].map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</table><button class="main wide">Close</button></div>`;
+box.append(set46,keys46);keys46.onclick=e=>{if(e.target===keys46||e.target.closest("button"))keys46.hidden=true};
+function paintSet(){for(const k of["size","theme"])$("vs_"+k).value=pref[k];$("vs_tlh").value=pref.tlh||box.querySelector("footer").offsetHeight||260;for(const k of["safe","grid","bigOpen","repeat"])$("vs_"+k).checked=pref[k]}
+function openSet(){pause();hideAll();paintSet();set46.hidden=false}
+for(const k of["size","theme","tlh","safe","grid","bigOpen","repeat"])$("vs_"+k).addEventListener(k==="tlh"?"input":"change",e=>{const el2=e.target;pref[k]=el2.type==="checkbox"?el2.checked:k==="tlh"?+el2.value:el2.value;savePref()});
+const allParts=on=>{for(const k of["tools","props","time"])view[k]=on;if(mode==="ph"&&on)view.props=view.tools=false;LS("ve46view_"+mode,view);applyView()};
+function resetScreen(){pref={...PREF0};for(const m of["ph","tab","desk"])try{localStorage.removeItem("ve46view_"+m)}catch(e){}view=viewDef();applyView();playerBar(true);if(box.classList.contains("big"))bigView();savePref();paintSet()}
+function resetChoices(){chosen.clear();for(const k of["style","shape","music","pace","max"])$("vc_"+k).selectedIndex=0;$("vc_topic").value="";$("vc_own").value="";$("vc_only").checked=false;$("veaitext").value="";for(const k of["cut","beat","trans","effects","colour","captions","text","brand","stab"])$("vc_"+k).checked=DEF[k];paintTools()}
+set46.onclick=e=>{if(e.target===set46){set46.hidden=true;return}const b=e.target.closest("[data-r]");if(!b||exporting||autoRunning)return;const k=b.dataset.r;
+  if(k==="close")set46.hidden=true;else if(k==="showall"){allParts(true);toast("All parts shown")}else if(k==="hideall"){set46.hidden=true;allParts(false)}else if(k==="full"){if(document.fullscreenElement)document.exitFullscreen();else if(box.requestFullscreen)box.requestFullscreen().catch(()=>toast("Full screen is not available here"));else toast("Full screen is not available here")}
+  else if(k==="keys"){set46.hidden=true;keys46.hidden=false}else if(k==="layout"){resetScreen();toast("Screen settings are back to normal")}else if(k==="choices"){resetChoices();toast("AI choices and ticks cleared")}else{set46.hidden=true;resetAll(k)}};
+const viewKey0=viewKey;
+viewKey=function(k){if(exporting)return;const part={1:"tools",2:"props",3:"time"}[k];
+  if(part){if(box.classList.contains("big"))bigView();setView(part)}else if(k==="h"){const any=view.tools||view.props||view.time;allParts(!any)}else if(k==="g"){pref.safe=!pref.safe;savePref();toast(pref.safe?"Safe zone guide on":"Safe zone guide off")}else if(k==="/"){keys46.hidden=!keys46.hidden}else viewKey0(k)};
+new MutationObserver(()=>{if(box.hidden){set46.hidden=keys46.hidden=true}else requestAnimationFrame(device)}).observe(box,{attributes:true,attributeFilter:["hidden"]});
+addEventListener("resize",device);lookPref();device();
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
