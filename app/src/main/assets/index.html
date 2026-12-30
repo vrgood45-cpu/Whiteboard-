@@ -3227,7 +3227,7 @@ cvs.onpointerdown=e=>{if(exporting||!sel||(sel.kind!=="text"&&sel.kind!=="over")
   const to=ev=>{const r=cvs.getBoundingClientRect();o.place="";o.x=clamp((ev.clientX-r.left)/r.width,0,1);o.y=clamp((ev.clientY-r.top)/r.height,0,1);show()};to(e);cvs.onpointermove=to;cvs.onpointerup=cvs.onpointercancel=()=>{cvs.onpointermove=null;undo.push(before);redo=[];panel()}};
 box.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation()});
 box.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();if(!exporting)addFiles([...e.dataTransfer.files],"")});
-addEventListener("keydown",e=>{if(!box.hidden&&$("pm_dialog"))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||!$("ped").hidden||!$("live").hidden)return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&!/range|checkbox/.test(e.target.type));
+addEventListener("keydown",e=>{if(!box.hidden&&($("pm_dialog")||$("fm")&&!$("fm").hidden))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyO"){e.preventDefault();e.stopImmediatePropagation();act.open19?.();return}if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||!$("ped").hidden||!$("live").hidden)return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&!/range|checkbox/.test(e.target.type));
   e.stopImmediatePropagation();if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(!mod&&!e.shiftKey&&/^[pbngh123\/]$/.test(k)){e.preventDefault();return void viewKey(k)}if(mod&&/^[cxv]$/.test(k)){e.preventDefault();return void clipKey(k)}const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
   if(!name)return;e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(exporting&&name!=="close")return;
@@ -5417,6 +5417,71 @@ navigator.storage?.persist?.().catch(()=>{});
 {const st=document.createElement("style");st.textContent=`.pm3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:5px 0}.pm3 .vebtn{padding:7px 3px;font-size:12px;min-width:0;white-space:normal}.pm3 .red{background:#b3262e}.h19{margin:14px 0 4px;color:#f6b81f}.pmcard{border:1px solid #2c4374;border-radius:8px;padding:7px;margin:6px 0}.pmcard div:first-child{font-weight:700;word-break:break-word}.pmcard small{opacity:.7}.pmrow{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.pmrow .vebtn{padding:4px 7px;min-width:0}#pm_pickrow[hidden]{display:none!important}#pm_set{margin-top:12px}#pm_set .rsrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
 #pm_dialog{position:fixed;inset:0;z-index:999;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}#pm_dialog>div{background:#0f1b35;border:1px solid #e0a526;border-radius:12px;padding:18px;width:min(360px,100%);max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:8px;color:#fff}#pm_dialog p{margin:0;opacity:.8}#pm_dialog p:empty{display:none}`;document.head.append(st)}
 setTimeout(()=>{VE.__pm={pmDo,dirty:dirty19}},0);
+/* ---- v58: one easy File menu, and real files in a folder on the computer ---- */
+const dirDb20=()=>new Promise((ok,no)=>{const r=indexedDB.open("vepmdir",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+let dir20=null;
+dirDb20().then(d=>{const r=d.transaction("k").objectStore("k").get("dir");r.onsuccess=()=>{dir20=r.result||null}}).catch(()=>{});
+const keepDir20=h=>{dir20=h;dirDb20().then(d=>{const s=d.transaction("k","readwrite").objectStore("k");h?s.put(h,"dir"):s.delete("dir")}).catch(()=>{})};
+async function pickDir20(){if(!window.showDirectoryPicker)return toast(window.Android?"On phones and tablets files go to Downloads / Right IAS Academy":"This browser cannot write into a folder. Use Edge or Chrome on a computer.");
+  try{const h=await window.showDirectoryPicker({mode:"readwrite",id:"rightias"});keepDir20(h);toast("Files will also be saved in: "+h.name)}catch(e){if(e.name!=="AbortError")toast("That folder cannot be used. Choose or make another one.")}}
+/* must be called straight from a click, so the browser may ask for permission */
+async function allowed20(ask){if(!dir20)return false;try{const o={mode:"readwrite"};if(await dir20.queryPermission(o)==="granted")return true;return ask&&await dir20.requestPermission(o)==="granted"}catch(e){return false}}
+async function write20(folder,name,blob){if(!dir20||!await allowed20(false))return false;
+  try{const sub=await dir20.getDirectoryHandle(safe19(folder)||"Videos",{create:true}),file=await sub.getFileHandle(name,{create:true}),w=await file.createWritable();await w.write(blob);await w.close();return true}catch(e){console.warn(e);toast("Could not write into the folder "+dir20.name);return false}}
+const save20=save19;
+save19=async function(asNew,quiet){if(dir20&&!quiet)await allowed20(true);const ok=await save20(asNew,quiet);if(!ok)return ok;
+  const it=await pmDo("readonly",s=>s.get(P19.id)),file=(safe19(P19.name)||"project")+".zip";
+  if(dir20){if(await write20(it.folder,file,it.blob))toast(`Saved on this computer: ${dir20.name} / ${it.folder} / ${file}`);else if(!quiet)toast("Saved inside the app. Choose the computer folder again to write files there.")}
+  else if(P19.disk&&window.Android&&!quiet)await saveBlob19(file,it.blob);
+  return ok};
+act.save19=save19;
+const saveBlob20=saveBlob;
+saveBlob=async function(name,blob,share){const video=isVideo19(name,blob)&&box.hidden===false,r=await saveBlob20(name,blob,share);if(video&&dir20&&!share&&last19&&await write20(P19.folder,last19.name,last19.blob))toast(`Also saved in ${dir20.name} / ${P19.folder}`);return r};
+/* ---- the menu ---- */
+const sheet20=document.createElement("div");sheet20.id="fm";sheet20.hidden=true;$("ved").append(sheet20);
+const hide20=()=>{sheet20.hidden=true};
+const newFolder20=async()=>{const n=await prompt19("New folder name","");if(!n)return;if(!P19.folders.includes(n))P19.folders.push(n);P19.folder=n;set19();draw19();toast(`Folder "${n}" created. Save now puts projects there.`)};
+async function open20(){let all=[];try{all=(await pmDo("readonly",s=>s.getAll())).filter(v=>v.kind==="project").sort((a,b)=>b.date-a.date)}catch(e){}
+  const r=await dialog19("Open a project",all.length?"Choose a saved project, or a file from this computer.":"No saved project yet. You can open a project file.",[...all.slice(0,40).map(v=>[`🎬 ${v.name}  ·  📁 ${v.folder}`,"p:"+v.id]),["📂 Open a file from this device…","file","main"],["Cancel","cancel"]]);
+  if(r.v==="file")return q19("pm_zip").click();if(!r.v.startsWith("p:"))return;const it=all.find(v=>v.id===+r.v.slice(2));
+  await ask19(`Open "${it.name}"?`,async()=>{await openProject(new File([it.blob],safe19(it.name)+".zip"),true);P19.id=it.id;P19.name=it.name;P19.folder=it.folder;set19();draw19()})}
+act.open19=open20;
+const panel20=()=>{hide20();showPane("vepm");draw19()};
+const exportThen20=fn=>()=>{if(last19&&!dirty19())return fn(last19);if(exporting)return toast("The export is still running");toast("Exporting first. Press this again when it finishes.");startExport()};
+const ITEMS20=[["Project",[["🆕","New","புதியது",newProject19],["📂","Open","திற",open20,"Ctrl+O"],["💾","Save","சேமி",()=>save19(false),"Ctrl+S"],["📝","Save as","வேறு பெயரில் சேமி",()=>save19(true),"Ctrl+Shift+S"],["➕","New folder","புதிய கோப்புறை",newFolder20],["🗂","My files","என் கோப்புகள்",panel20]]],
+  ["Video",[["🎬","Export video","வீடியோ எடு",()=>{if(!exporting)startExport()}],["📤","Share","பகிர்",exportThen20(v=>share19(v.name,v.blob))],["⬇","Download","பதிவிறக்கு",exportThen20(v=>saveBlob19(v.name,v.blob))],["📍","Choose location","இடம் தேர்வு",exportThen20(v=>location19(v.name,v.blob))],["💻","Computer folder","கணினி கோப்புறை",pickDir20],["✖","Cancel export","ஏற்றுமதி ரத்து",()=>q19("pm_cancel").click()]]],
+  ["Finish",[["📁","Close project","திட்டத்தை மூடு",closeProject19],["🚪","Close editor","எடிட்டரை மூடு",()=>act.close()],["⏻","Exit app","வெளியேறு",exit19]]]];
+function menu20(){sheet20.replaceChildren();const card=document.createElement("div");card.className="fmcard";card.setAttribute("role","menu");
+  const head=document.createElement("div");head.className="fmhead";head.innerHTML=`<b>📁 File</b><span></span><button class="vebtn" id="fm_x">✖ Cancel</button>`;head.querySelector("span").textContent=(P19.name?`${P19.name}${dirty19()?" · not saved":" · saved"}`:"Not saved yet")+` · folder: ${P19.folder}`;card.append(head);head.querySelector("#fm_x").onclick=hide20;
+  for(const[title,list]of ITEMS20){const h=document.createElement("h4"),g=document.createElement("div");h.textContent=title;g.className="fmgrid";
+    for(const[icon,en,ta,fn,key]of list){const b=document.createElement("button");b.dataset.fm=en;b.innerHTML=`<i>${icon}</i><b>${en}</b><small>${ta}</small>`;if(key)b.title=key;b.onclick=()=>{hide20();fn()};g.append(b)}card.append(h,g)}
+  const set=document.createElement("details");set.id="fm_set";set.innerHTML=`<summary>⚙ Settings · அமைப்புகள்</summary>
+<label>Save into folder<select class="vebtn" id="fm_folder"></select></label>
+<label>Auto save the project<select class="vebtn" id="fm_auto"><option value="0">Off</option><option value="1">Every 1 minute</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option></select></label>
+<label>Ask before closing<input type="checkbox" id="fm_ask"></label><label>Keep a copy of exports in My files<input type="checkbox" id="fm_keep"></label>
+<label id="fm_diskrow">Also put each saved project in Downloads<input type="checkbox" id="fm_disk"></label>
+<p id="fm_where"></p><div class="fmrow"><button class="vebtn" id="fm_dir">💻 Choose computer folder</button><button class="vebtn" id="fm_nodir">Stop using it</button><button class="vebtn" id="fm_back">🧰 Back up all</button><button class="vebtn" id="fm_rest">♻ Restore backup</button><button class="vebtn" id="fm_reset">↺ Reset settings</button></div>`;card.append(set);sheet20.append(card);
+  const g=id=>set.querySelector("#"+id);g("fm_folder").append(...P19.folders.map(n=>new Option(n,n)));g("fm_folder").value=P19.folder;g("fm_folder").onchange=e=>{P19.folder=e.target.value;set19();draw19()};
+  g("fm_auto").value=P19.auto;g("fm_auto").onchange=e=>{P19.auto=+e.target.value;set19();auto19();q19("pm_auto").value=P19.auto};
+  for(const[id,k,other]of[["fm_ask","ask","pm_ask"],["fm_keep","keep","pm_keep"],["fm_disk","disk"]]){g(id).checked=!!P19[k];g(id).onchange=e=>{P19[k]=+e.target.checked;set19();if(other)q19(other).checked=!!P19[k]}}
+  g("fm_diskrow").hidden=!window.Android;g("fm_dir").hidden=!!window.Android;g("fm_nodir").hidden=!dir20;
+  g("fm_where").textContent=window.Android?"Files you download are in Downloads / Right IAS Academy on this device.":dir20?`Saved projects and exports are also written as files in the folder "${dir20.name}".`:"Projects are kept inside the app. Choose a computer folder to also get them as files.";
+  g("fm_dir").onclick=async()=>{await pickDir20();menu20();sheet20.querySelector("#fm_set").open=true};g("fm_nodir").onclick=()=>{keepDir20(null);menu20();sheet20.querySelector("#fm_set").open=true};
+  g("fm_back").onclick=()=>{hide20();backup19()};g("fm_rest").onclick=()=>{hide20();q19("pm_bfile").click()};
+  g("fm_reset").onclick=()=>{Object.assign(P19,{auto:0,ask:1,keep:1,disk:0,pick:0});set19();auto19();for(const[id,k]of[["pm_ask","ask"],["pm_keep","keep"],["pm_pick","pick"]])q19(id).checked=!!P19[k];q19("pm_auto").value=0;menu20();toast("Settings reset")};
+  sheet20.hidden=false;card.querySelector("[data-fm]").focus()}
+sheet20.onclick=e=>{if(e.target===sheet20)hide20()};
+sheet20.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")hide20()};
+window.addEventListener("keydown",e=>{if(!sheet20.hidden&&!sheet20.contains(e.target)&&!$("pm_dialog")){e.stopImmediatePropagation();if(e.key==="Escape")hide20()}},true);
+/* one File button and one Save button in the top bar */
+{const file=document.createElement("button");file.className="vebtn main";file.id="fm_btn";file.textContent="📁 File";file.onclick=menu20;
+const quick=document.createElement("button");quick.className="vebtn";quick.id="fm_quick";quick.textContent="💾 Save";quick.onclick=()=>save19(false);
+const undo20=$("ved").querySelector('header [data-v="undo"]');undo20.before(file,quick);
+for(const e of[$("pm_head"),$("vesave"),$("veopen").parentElement,$("ved").querySelector('header [data-v="new"]')])if(e)e.classList.add("fmgone")}
+{const st=document.createElement("style");st.textContent=`#ved .fmgone{display:none!important}#fm{position:fixed;inset:0;z-index:900;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}#fm[hidden]{display:none}.fmcard{background:#0f1b35;border:1px solid #e0a526;border-radius:14px;padding:14px;width:min(640px,100%);color:#fff;margin:auto}
+.fmhead{display:flex;align-items:center;gap:10px}.fmhead b{font-size:18px}.fmhead span{flex:1;opacity:.75;font-size:13px;min-width:0}.fmcard h4{margin:12px 0 6px;color:#f6b81f}.fmgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.fmgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 3px;border-radius:10px;border:1px solid #2c4374;background:#1a2a4d;color:#fff;cursor:pointer;min-width:0}.fmgrid button:hover,.fmgrid button:focus-visible{border-color:#e0a526;background:#263b6b}.fmgrid i{font-style:normal;font-size:24px}.fmgrid b{font-size:12px}.fmgrid small{font-size:10px;opacity:.7;text-align:center}
+#fm_set{margin-top:12px}#fm_set label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}#fm_set label[hidden],#fm_set button[hidden]{display:none}#fm_set p{font-size:12px;opacity:.8}.fmrow{display:flex;flex-wrap:wrap;gap:6px}#ved #fm .fmgrid button{display:flex!important;flex-direction:column!important;justify-content:flex-start;white-space:normal;line-height:1.25;height:auto}#fm .fmgrid button>*{display:block;text-align:center;max-width:100%}@media(max-width:600px){.fmgrid{grid-template-columns:repeat(3,1fr)}#ved #fm_quick{display:none}}`;document.head.append(st)}
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
@@ -5505,7 +5570,7 @@ $("peframe").onchange=e=>{const v=e.target.value;e.target.value="";if(v&&base){b
 $("pefile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)load(f)};
 box.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation()});
 box.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image"))load(f)});
-addEventListener("keydown",e=>{if(!box.hidden&&$("pm_dialog"))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||!$("askbox").hidden)return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();act.close()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();act.undo()}},true);
+addEventListener("keydown",e=>{if(!box.hidden&&($("pm_dialog")||$("fm")&&!$("fm").hidden))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyO"){e.preventDefault();e.stopImmediatePropagation();act.open19?.();return}if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||!$("askbox").hidden)return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();act.close()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();act.undo()}},true);
 addEventListener("paste",e=>{if(box.hidden)return;e.stopImmediatePropagation();const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith("image"));if(f)load(f)},true);
 return{open,close,load,get size(){return base?[base.width,base.height]:null},get canvas(){return base}}})();
 $("photob").onclick=()=>PE.open();
@@ -5558,7 +5623,7 @@ box.querySelectorAll("[data-site]").forEach(b=>b.onclick=()=>site(b.dataset.site
 c.onclick=()=>{if(box.classList.contains("clean"))unclean()};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)box.classList.remove("clean")});
 drag($("livegrip"),box);
-addEventListener("keydown",e=>{if(!box.hidden&&$("pm_dialog"))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="checkbox")return;const k=e.key.toLowerCase(),full=box.classList.contains("clean");
+addEventListener("keydown",e=>{if(!box.hidden&&($("pm_dialog")||$("fm")&&!$("fm").hidden))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyO"){e.preventDefault();e.stopImmediatePropagation();act.open19?.();return}if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="checkbox")return;const k=e.key.toLowerCase(),full=box.classList.contains("clean");
   /* only while the live screen is full screen do the keys belong to it */
   if(e.ctrlKey||e.metaKey||e.altKey)return;const name=k==="escape"?full?"unclean":"close":full?{" ":"play",arrowleft:"prev",arrowright:"next"}[k]:null;if(!name)return;e.preventDefault();e.stopImmediatePropagation();name==="unclean"?unclean():act[name]()},true);
 return{open,close,get source(){return source},get canvas(){return c},get window(){return out}}})();
