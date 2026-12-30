@@ -2844,7 +2844,7 @@ function bgPic(aid){let i=bgPics.get(aid);if(!i){const a=assets.get(aid);if(!a)r
 function drawMediaClip(x,c,W,H,local){const e=el(c);if(!e)return;let[sw,sh]=dims(e);if(!sw||(e.readyState!==undefined&&e.readyState<2))return;
   const cl=c.cl||0,cr=c.cr||0,ct=c.ct||0,cb=c.cb||0,fw=sw,fh=sh;sw*=Math.max(.05,1-cl-cr);sh*=Math.max(.05,1-ct-cb);
   const look=adjust(c),turned=c.rot%180,rw=turned?sh:sw,rh=turned?sw:sh;
-  if(c.fit==="blur"){const k=Math.max(W/rw,H/rh);x.save();x.filter=`blur(${W/40}px) brightness(60%)`;x.translate(W/2,H/2);x.rotate(c.rot*Math.PI/180);x.drawImage(e,cl*fw,ct*fh,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k);x.restore()}
+  if(c.fit==="blur"){const k=Math.max(W/rw,H/rh);softBack(x,e,W,H,c.rot,cl*fw,ct*fh,sw,sh,k)}
   let k=(c.fit==="fill"?Math.max:Math.min)(W/rw,H/rh)*c.zoom;if(c.kb)k*=1+.12*(local/clipLen(c));let jx=0,jy=0;if(c.stab){const d=stabAt(c,e.currentTime);k*=c.stab.z;jx=d[0]*fw*k;jy=d[1]*fh*k}
   let src=e;if(c.green||c.ai){backdrop(x,W,H,c.behind,c.greenbg,c.bgaid&&bgPic(c.bgaid),[e,sw,sh]);src=c.ai?personCut(e,sw,sh)||e:keyed(e,sw,sh)}x.globalAlpha*=c.op??1;
   x.save();x.translate(W/2+c.px*W/2,H/2+c.py*H/2);x.rotate((+c.rot+(c.angle2||0))*Math.PI/180);x.scale(c.flip?-1:1,c.flipv?-1:1);x.filter=look;const rx=(src.videoWidth||src.naturalWidth||src.width)/fw,ry=(src.videoHeight||src.naturalHeight||src.height)/fh;x.drawImage(src,cl*fw*rx,ct*fh*ry,sw*rx,sh*ry,-sw*k/2+jx,-sh*k/2+jy,sw*k,sh*k);x.restore()}
@@ -2922,7 +2922,7 @@ function paintFrame(x,W,H,time){x.save();x.filter="none";x.globalAlpha=1;x.fillS
   drawFrame(x,W,H,time);
   const l=proj.logo&&logoImg();if(l){const s=Math.min(W,H)*proj.logosize/100,m=s*.25,p=proj.logopos;x.drawImage(l,p[1]==="r"?W-s-m:m,p[0]==="b"?H-s-m:m,s,s)}
   x.restore()}
-function show(){if(box.hidden&&!exporting&&!live)return;const[W,H]=exporting?[cvs.width,cvs.height]:size(540);if(cvs.width!==W||cvs.height!==H){cvs.width=W;cvs.height=H}paintFrame(g,W,H,t);
+function show(){if(box.hidden&&!exporting&&!live)return;const[W,H]=exporting?[cvs.width,cvs.height]:size(playing&&!live?prevQ24():540);if(cvs.width!==W||cvs.height!==H){cvs.width=W;cvs.height=H}paintFrame(g,W,H,t);
   $("vetime").textContent=fmt(t)+" / "+fmt(total());$("vehead").style.left=t*pps+"px"}
 /* ---- playing ---- */
 function run(item,want,rate,vol,voice){const e=el(item);if(!e||!e.play)return;wire(item,vol,voice);if(Math.abs(e.playbackRate-rate)>.001)e.playbackRate=rate;
@@ -3201,7 +3201,7 @@ const store2=(mode,fn)=>idb().then(d=>new Promise((ok,no)=>{const tx=d.transacti
 function autoSave(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{const list=used().map(id=>{const a=assets.get(id);return{id,name:a.name,type:a.type,dur:a.dur,blob:a.blob}});await store2("readwrite",st=>st.put({tabs,cur,list,nextId},"auto"));$("vesaved").textContent="✔ Auto saved"}catch(e){console.warn("autosave",e);$("vesaved").textContent="Not auto saved: use Save project"}},1500)}
 let restored=false;
 async function restore(){if(restored)return;restored=true;try{const d=await store2("readonly",st=>st.get("auto"));if(!d||assets.size||proj.clips.length||proj.texts.length)return;
-    for(const a of d.list)assets.set(a.id,{url:URL.createObjectURL(a.blob),type:a.type,dur:a.dur,name:a.name,blob:a.blob});tabs=d.tabs;cur=d.cur;nextId=d.nextId;proj=tabs[cur].proj||emptyProj();tabBar();refresh();if(total())toast("Your last video project is back")}catch(e){console.warn("restore",e)}}
+    for(const a of d.list){a.blob=a.blob||await store2("readonly",st=>st.get("b:"+a.id));if(a.blob)wrote24.set(a.id,a.blob)}for(const a of d.list)if(a.blob)assets.set(a.id,{url:URL.createObjectURL(a.blob),type:a.type,dur:a.dur,name:a.name,blob:a.blob});tabs=d.tabs;cur=d.cur;nextId=d.nextId;proj=tabs[cur].proj||emptyProj();tabBar();refresh();if(total())toast("Your last video project is back")}catch(e){console.warn("restore",e)}}
 async function exportSound(share){if(exporting)return;if(!total())return toast("Add something to the timeline first");pause();const ac=audioCtx(),dest=ac.createMediaStreamDestination();master.connect(dest);
   const type=["audio/mp4","audio/webm"].find(x=>MediaRecorder.isTypeSupported(x)),r=new MediaRecorder(dest.stream,{mimeType:type}),data=[];r.ondataavailable=e=>data.push(e.data);
   exporting={dest,parts:data,soundOnly:true,r,type,stream:dest.stream};t=0;seek0();r.start(500);$("veexport").textContent="✖ Cancel export";$("veprog").hidden=false;box.classList.add("busy");play()}
@@ -3792,7 +3792,7 @@ const AIS={
  clean:{name:"✨ Clean and simple",look:"none",trans:["none"],mood:"",cap:"sub",pace:0,move:"",fx:"",hook:"",flash:false}};
 const BIG=4e8;
 async function soundInfo(aid,from,to){const a=assets.get(aid);if(a.blob.size>BIG)return null;
-  try{const buf=await audioCtx().decodeAudioData(await a.blob.arrayBuffer()),d=buf.getChannelData(0),r=buf.sampleRate,step=Math.round(r*.05),v=[];
+  try{const buf=await decoded24(a.blob),d=buf.getChannelData(0),r=buf.sampleRate,step=Math.round(r*.05),v=[];
     for(let i=Math.floor(from*r);i<Math.min(d.length,to*r);i+=step){let s=0,n=0;for(let j=i;j<i+step&&j<d.length;j+=8){s+=d[j]*d[j];n++}v.push(Math.sqrt(s/(n||1)))}
     const peak=[...v].sort((p,q)=>p-q)[Math.floor(v.length*.95)]||0;if(peak<.008)return{sound:false,quiet:0};
     const lim=Math.max(.008,peak*.12);return{sound:true,quiet:v.filter(x=>x<lim).length*.05,peak}}catch(e){return{sound:false,quiet:0}}}
@@ -3809,7 +3809,7 @@ async function analyse(){const out={secs:total(),quiet:0,sound:false,motion:0,li
   out.kind=!out.videos?"photos":out.motion>14?"action":out.sound||out.big?"talk":"silent";return out}
 const pickStyle=i=>({photos:"vlog",action:"viral",talk:"class",silent:"cinema"})[i.kind];
 /* tempo of the person's own music: how strongly beats repeat */
-async function tempo(aid){try{const buf=await audioCtx().decodeAudioData(await assets.get(aid).blob.arrayBuffer()),d=buf.getChannelData(0),r=buf.sampleRate,hop=Math.round(r/100),env=[];
+async function tempo(aid){try{const buf=await decoded24(assets.get(aid).blob),d=buf.getChannelData(0),r=buf.sampleRate,hop=Math.round(r/100),env=[];
     for(let i=0;i+hop<d.length&&env.length<6000;i+=hop){let s=0;for(let j=i;j<i+hop;j+=4)s+=d[j]*d[j];env.push(Math.sqrt(s))}
     const on=env.map((v,i)=>Math.max(0,v-(env[i-1]||0)));let best=0,lag=50;for(let l=33;l<=100;l++){let s=0;for(let i=l;i<on.length;i++)s+=on[i]*on[i-l];s/=on.length-l;if(s>best*1.02){best=s;lag=l}}
     if(!best)return null;let ph=0,top=-1;for(let p=0;p<lag;p++){let s=0;for(let i=p;i<on.length;i+=lag)s+=on[i];if(s>top){top=s;ph=p}}return{beat:lag/100,phase:ph/100}}catch(e){return null}}
@@ -4060,7 +4060,7 @@ function dress(S){const nine=proj.aspect==="9:16"||proj.aspect==="4:5",title=ser
     if(S.frame){const[style,color,header,footer]=S.frame;proj.frame={...FRAME,...proj.frame,style,color,header:nine?header:"",footer:nine?footer:""}}}
   if(S.hookKey&&S.hook){const q=proj.texts.find(q=>!q.caption&&(q.text===S.hook||q.text===title));if(q)Object.assign(q,STYLES[S.hookKey][1],{y:S.hookY||.16})}}
 function addCaps(S){if(!series.caps?.length)return;const lane=Math.min(20,(proj.texts.length?lanes().T:0)+1);for(const m of series.caps)proj.texts.push({id:uid(),...m,x:.5,bg:"#10264a",lane,caption:true,...STYLES[S.cap][1]})}
-async function thumb(){seek(Math.min(total()*.4,2.5));await new Promise(r=>setTimeout(r,450));const c=document.createElement("canvas"),k=96/cvs.height;c.width=Math.max(1,Math.round(cvs.width*k));c.height=96;c.getContext("2d").drawImage(cvs,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)}
+async function thumb(){seek(Math.min(total()*.4,2.5));await new Promise(r=>setTimeout(r,200));const c=document.createElement("canvas"),k=96/cvs.height;c.width=Math.max(1,Math.round(cvs.width*k));c.height=96;c.getContext("2d").drawImage(cvs,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)}
 async function keep(name){series.list.push({name,json:JSON.stringify(proj),thumb:await thumb()});if(series.list.length>30)series.list.shift();series.at=series.list.length-1}
 /* remember hand changes inside the design they were made on */
 function holdCurrent(){if(!series)return;const v=series.list[series.at];if(v&&!showingBefore)v.json=JSON.stringify(proj)}
@@ -5742,6 +5742,46 @@ const open23=()=>{if(exporting||autoRunning||drawing)return;pause();draw23();she
 {const b=mk21("button",{id:"a23_mode",textContent:"⚙ AI settings",title:"AI Auto Edit settings",onclick:open23});box.querySelector('#vemodes [data-m="auto"]').after(b);
   home.querySelector(".vehbox").append(mk21("button",{className:"b21 main",id:"a23_home",textContent:"⚙ AI settings · ✨ 3 designs",onclick:e=>{e.stopPropagation();open23()}}));
   studio.querySelector(".verow").append(mk21("button",{id:"a23_like",textContent:"❤ Save this style",onclick:like23}),mk21("button",{id:"a23_studio",textContent:"⚙ AI settings",onclick:open23}))}
+
+/* ---- v63: speed. Light background blur, cached frames, smaller preview while playing, lighter auto save, remembered analysis ---- */
+const soft24a=document.createElement("canvas"),soft24b=document.createElement("canvas");
+function softBack(x,e,W,H,rot,sx,sy,sw,sh,k){const d=20,a=soft24a,b=soft24b,w=Math.max(8,Math.round(W/d)),h=Math.max(8,Math.round(H/d));if(a.width!==w||a.height!==h){a.width=w;a.height=h;b.width=w*4;b.height=h*4}
+  const g=a.getContext("2d");g.setTransform(1,0,0,1,0,0);g.translate(w/2,h/2);g.rotate(rot*Math.PI/180);g.drawImage(e,sx,sy,sw,sh,-sw*k/d/2,-sh*k/d/2,sw*k/d,sh*k/d);
+  const q=b.getContext("2d");q.filter="blur(3px)";q.drawImage(a,-6,-6,b.width+12,b.height+12);q.filter="none";
+  x.save();x.filter="none";x.imageSmoothingEnabled=true;x.drawImage(b,0,0,W,H);x.fillStyle="#0006";x.fillRect(0,0,W,H);x.restore()}
+/* a shaped frame is a still picture: draw it once, then copy it */
+const layer24=layer17,store24=new WeakMap();
+layer17=function(x,W,H,s,time){if(s.n<0)return layer24(x,W,H,s,time);const m=x.getTransform(),K=Math.min(3,Math.hypot(m.a,m.b)||1),w=Math.max(2,Math.round(W*K)),h=Math.max(2,Math.round(H*K)),now=performance.now();
+  let list=store24.get(s);if(!list)store24.set(s,list=[]);let c=list.find(q=>q.w===w&&q.h===h);if(!c){c={w,h,cv:document.createElement("canvas"),at:-1e9};c.cv.width=w;c.cv.height=h;list.push(c);if(list.length>3)list.shift()}
+  if(now-c.at>2500){const g=c.cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(K,0,0,K,0,0);layer24(g,W,H,s,time);c.at=now}
+  x.drawImage(c.cv,0,0,W,H)};
+/* preview quality while playing: full size when paused and always full quality in the exported video */
+const PQ24="prev24",STEPS24=[540,432,360,270];let mode24=(()=>{try{return localStorage.getItem(PQ24)||"auto"}catch(_){return"auto"}})(),step24=0,cost24=0,last24=0,good24=0;
+function prevQ24(){return mode24==="sharp"?540:mode24==="smooth"?360:STEPS24[step24]}
+const show24=show;
+show=function(){if(!playing||exporting){last24=0;return show24()}const a=performance.now();show24();const b=performance.now(),gap=last24?a-last24:33;last24=a;
+  cost24=cost24*.85+Math.max(b-a,gap-33)*.15;if(mode24!=="auto")return;
+  if(cost24>22&&step24<STEPS24.length-1){step24++;cost24=12;good24=0}else if(cost24<8&&step24>0){if(++good24>90){step24--;good24=0}}else good24=0};
+function setMode24(v){mode24=v;step24=0;cost24=0;try{localStorage.setItem(PQ24,v)}catch(_){}for(const s of box.querySelectorAll(".pq24"))s.value=v}
+const pqSel24=()=>{const s=sel21([["auto","Auto (no lag)"],["smooth","Smooth: lighter picture"],["sharp","Sharp: full picture"]],mode24);s.className="vebtn pq24";s.title="Preview while playing. The saved video is always full quality";s.onchange=()=>setMode24(s.value);return s};
+{const l=mk21("label",{className:"vecheck"},"⚡ Preview speed ",pqSel24());set46.querySelector(".vechecks").append(l)}
+const draw24=draw23;draw23=function(){draw24();const s=pqSel24();s.id="a23_prev";body23.querySelector("h4").before(mk21("label",{},mk21("span",{textContent:"⚡ Preview speed"}),s))};
+/* sound is decoded once per file */
+const dec24=new Map();
+function decoded24(blob){let p=dec24.get(blob);if(!p){p=blob.arrayBuffer().then(b=>audioCtx().decodeAudioData(b));p.catch(()=>dec24.delete(blob));dec24.set(blob,p);if(dec24.size>3)dec24.delete(dec24.keys().next().value)}return p}
+const heard24=new Map(),sound24=soundInfo;
+soundInfo=async function(aid,from,to){const k=assets.get(aid)?.url+"|"+from+"|"+to;if(heard24.has(k))return heard24.get(k);const r=await sound24(aid,from,to);heard24.set(k,r);return r};
+/* the same video is looked at only once */
+const seen24=new Map(),look24=analyse;
+analyse=async function(){const k=JSON.stringify(proj.clips.map(c=>[assets.get(c.aid)?.url,c.type,c.in,c.out,c.dur]));if(seen24.has(k))return{...seen24.get(k)};const r=await look24();seen24.set(k,r);if(seen24.size>20)seen24.delete(seen24.keys().next().value);return{...r}};
+const steady24=new Map(),stab24=stabilize;
+stabilize=async function(){const c=videoClip(),k=c&&[assets.get(c.aid)?.url,c.in,c.out].join("|");if(c&&steady24.has(k)){mark();c.stab=steady24.get(k);refresh();return}await stab24();if(c?.stab)steady24.set(k,c.stab)};
+/* auto save: each video file is written once, not after every change */
+const wrote24=new Map();
+autoSave=function(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{const ids=used();for(const id of ids){const a=assets.get(id);if(wrote24.get(id)!==a.blob){await store2("readwrite",st=>st.put(a.blob,"b:"+id));wrote24.set(id,a.blob)}}
+  const list=ids.map(id=>{const a=assets.get(id);return{id,name:a.name,type:a.type,dur:a.dur}});await store2("readwrite",st=>st.put({tabs,cur,list,nextId},"auto"));
+  const keys=await store2("readonly",st=>st.getAllKeys());for(const k of keys)if(String(k).startsWith("b:")&&!ids.includes(String(k).slice(2))&&!ids.map(String).includes(String(k).slice(2))){await store2("readwrite",st=>st.delete(k));wrote24.delete(String(k).slice(2))}
+  $("vesaved").textContent="✔ Auto saved"}catch(e){console.warn("autosave",e);$("vesaved").textContent="Not auto saved: use Save project"}},1500)};
 
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
