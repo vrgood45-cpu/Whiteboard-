@@ -5623,6 +5623,48 @@ function openAvatar21(){pause();pa_={mouth:{x:.5,y:.62,w:.2}};const cv=mk21("can
   pb.replaceChildren(mk21("h3",{textContent:"📷 Talking photo avatar"}),mk21("p",{textContent:"2. Tap on the mouth in the photo. Use only your own photo, or one you have permission to use."}),mk21("label",{},"Face photo",photo),cv,mk21("label",{},"Mouth width",size),mk21("h4",{textContent:"3. Voice"}),mk21("label",{},"Upload voice",voice),mk21("div",{className:"g21"},rec),mk21("label",{},"AI voice words",words),mk21("label",{},"Voice",vs2),mk21("div",{className:"g21"},speak),state,mk21("div",{className:"g21"},test,add,mk21("button",{textContent:"✖ Close",onclick:()=>{pa_.rec?.stop();pa.hidden=true}})));paintPa();pa.hidden=false}
 document.querySelector('[data-pane="avatar"]').querySelector("h4").after(mk21("button",{className:"b21 main",id:"pa_open",textContent:"📷 Talking photo avatar (my photo)",onclick:openAvatar21}));
 
+/* ---- v61: every AI Auto Edit is a different design; the history is remembered ---- */
+const HK22="hist61";let hist22=(()=>{try{return JSON.parse(localStorage.getItem(HK22)||"{}")||{}}catch(_){return{}}})();
+function fresh22(key,list){const h=(hist22[key]||[]).map(String);let left=list.filter(v=>!h.includes(String(v)));if(!left.length)left=list.filter(v=>String(v)!==h.at(-1));const v=left[Math.random()*left.length|0]??list[0];
+  hist22[key]=[...h,String(v)].slice(-Math.max(1,Math.floor(list.length*.7)));try{localStorage.setItem(HK22,JSON.stringify(hist22))}catch(_){}return v}
+const TYPES22={frame:"Shaped frame",bands:"Top and bottom bands",back:"Designed background",full:"Full screen"};
+const PALN22=["Red cream","Midnight gold","Cream red","Yellow maroon","Teal yellow","Blue yellow","Maroon gold","Navy orange","Green gold","Plum pink","Mint red","Black gold","Indigo orange","Sand maroon"];
+const have22=(list,keys)=>keys.filter(k=>list.some(a=>a[0]===k));
+const LOOK22=have22(LOOKN,["class","vivid","warm","cool","cine","teal","gold","crisp","soft","matte","sunny","rose"]);
+const TRAN22=["fade","black","slide","up","wipe","down","circle","zoom","push:up","slide:left","wipe:up","circle:centre","blur:24"];
+const ZOOM22=have22(ZOOMS,["zoomin","zoomout","punch","pulse","beat","z_inout","z_outin","z_breathe"]);
+const STYLE22=["hook","yellow","sub","neon","karaoke"].filter(k=>STYLES[k]);
+const TFX22=TEXTFX.filter(a=>/\|(none|pulse|float|glow|wave)$/.test(a[0])&&!a[0].startsWith("none|")).map(a=>a[0]);
+const whoosh22=SOUNDS.map((d,i)=>[i,d]).filter(([i,d])=>/whoosh|swoosh|swipe|pop|click|ding|chime|sparkle/i.test(d.name+" "+d.cat)).map(a=>a[0]);
+const ink22=c=>{const n=parseInt(String(c).slice(1,7),16);return(((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114)>150?"#111111":"#ffffff"};
+const HEAD22=["Today's class 📚","Exam tip 🎯","Important for TNPSC ⭐","TNPSC 2027 preparation","Note this point 📌","Study smart 💡","Aim for success 🏆"];
+const smart22=smartEdit;
+smartEdit=async function(o){if(oneClick21){o={...o,pace:o.pace==="auto"?fresh22("pace",["2.5","3","4","5","6"]):o.pace,music:o.music==="auto"?fresh22("music",["Happy","Calm","Study","News","Epic"]):o.music}}return smart22(o)};
+pickDesign=function(){return fresh22("design",BASE)};
+const dress22=dress;dress=function(S){if(!oneClick21)return dress22(S)};
+async function vary22(){const has=k=>picks[k]!==undefined&&picks[k]!=="",real=proj.clips.filter(c=>c.type!=="title");
+  const pi=fresh22("pal",PAL17.map((_,i)=>i)),[bg,acc]=PAL17[pi],type=fresh22("type",Object.keys(TYPES22)),topic=series?.prefs.topic||"",nine=proj.aspect==="9:16";
+  const look=fresh22("look",LOOK22),trans=fresh22("trans",TRAN22),trans2=fresh22("trans",TRAN22),zoom=fresh22("zoom",ZOOM22),zoom2=fresh22("zoom",ZOOM22),fx=fresh22("fx",["none","vignette","leak","none2","grain"]);
+  proj.overs=proj.overs.filter(q=>!q.slot);delete proj.layout;delete proj.rframe;delete proj.mix2;delete proj.bgfill;
+  for(const c of real){if(/^L\d/.test(c.area||"")){c.area="full";c.fit="blur"}c.look=look}
+  real.forEach((c,i)=>{if(i)c.trans=i%2?trans:trans2;const parts=String(c.fx||"none").split("+").filter(q=>q!=="none"&&!ZOOMS.some(z=>z[0]===q)&&!["vignette","leak","grain","cinema"].includes(q)&&!q.startsWith("p_"));c.fx=[i%2?zoom2:zoom,...parts,...(fx.startsWith("none")?[]:[fx])].join("+")});
+  proj.frame={...FRAME,bar:true,color:acc,style:"none"};
+  if(type==="frame"&&nine&&!has("frame")){const n=fresh22("frame",Array.from({length:360},(_,i)=>i+100));proj.rframe=enc17(n,{bg,acc,title:topic||fresh22("head",HEAD22),sub:"TNPSC 2027 batch",name:"Right IAS Academy"});
+    proj.texts=proj.texts.filter(q=>q.caption)}
+  else if(type==="bands"&&nine&&!has("layout")){const i=fresh22("layout",[0,2,3,4]);proj.layout=i;for(const c of real){c.area=`L${i}mid`;c.fit="fill"}
+    for(const[slot,text,col,n]of[["top",topic||"Right IAS Academy",bg,1],["bottom",fresh22("line",["TNPSC 2027 · Follow for more","Join the 2027 batch","Save this reel 📌","Share with your friends","Daily TNPSC classes"]),acc,2]])if(LAYOUTS[i][slot==="top"?1:3])proj.overs.push({id:uid(),...newOver(),slot,type:"band",name:text,text,bg:col,loop:true,layer:n,anim:"none"});fitSlots();for(const q of proj.overs)if(q.slot)q.color=ink22(q.bg);proj.texts=proj.texts.filter(q=>q.caption)}
+  else if(type==="back"){proj.bgfill=`${fresh22("bgk",["moving","rays","polka","slant","down"])}|${bg}|${acc}`;for(const c of real){c.fit="fit";c.zoom=.86}Object.assign(proj.frame,{style:"border",header:nine?"Right IAS Academy":"",headbg:bg,headfg:ink22(bg)})}
+  else{const s=fresh22("simple",["corners","border","double","x:neon|"+acc,"x:film|"+acc,"none"]);Object.assign(proj.frame,{style:s,footer:nine?"Right IAS Academy":"",headbg:bg,headfg:ink22(bg)})}
+  const style=fresh22("style",STYLE22),[en,loop]=fresh22("tfx",TFX22).split("|");
+  const head=fresh22("head",HEAD22);for(const q of proj.texts){if(q.caption){q.bg=bg;continue}
+    if(!String(q.text).startsWith("Follow")&&q.text!==topic)q.text=head;Object.assign(q,STYLES[style][1],{y:q.y,color:ink22(bg),bg,box:true,enter:en,loopfx:loop,anim:"none"})}
+  const used=[PALN22[pi],TYPES22[proj.rframe?"frame":proj.layout!=null?"bands":proj.bgfill?"back":"full"],(LOOKN.find(a=>a[0]===look)||[,look])[1]+" filter",(ZOOMS.find(a=>a[0]===zoom)||[,zoom])[1]];
+  if(!has("sticker")&&total()){const ch=fresh22("sticker",["⭐","📌","🎯","📚","🏆","💡","📢","✅"]);sticker(ch);const q=find(sel);if(q){Object.assign(q,{start:Math.min(1,total()*.2),dur:Math.min(3,total()*.6),x:.84,y:.18,size:10})}sel=null}
+  if(!has("sfx")&&whoosh22.length){const d=SOUNDS[fresh22("sfx",whoosh22)],aid=await soundAsset(d),at=starts().slice(1,9),dur=assets.get(aid).dur;for(const start of at.length?at:[0])proj.audio.push({id:uid(),aid,name:d.name,start,in:0,dur,vol:.35,loop:false,voice:false,fade:0})}
+  return used.join(" · ")}
+const keep22=keep;keep=async function(name){if(oneClick21){try{const tag=await vary22();name=tag}catch(e){console.warn("variety",e)}}sel=null;return keep22(name)};
+{const p=mk21("p",{id:"pk_note",textContent:"Anything you fix here stays the same in every edit. For a completely new design each time, press Clear all choices."});const d0=drawPicks;drawPicks=function(){d0();body21.querySelector("h3").after(p)}}
+
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
