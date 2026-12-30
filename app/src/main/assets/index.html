@@ -3227,7 +3227,7 @@ cvs.onpointerdown=e=>{if(exporting||!sel||(sel.kind!=="text"&&sel.kind!=="over")
   const to=ev=>{const r=cvs.getBoundingClientRect();o.place="";o.x=clamp((ev.clientX-r.left)/r.width,0,1);o.y=clamp((ev.clientY-r.top)/r.height,0,1);show()};to(e);cvs.onpointermove=to;cvs.onpointerup=cvs.onpointercancel=()=>{cvs.onpointermove=null;undo.push(before);redo=[];panel()}};
 box.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation()});
 box.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();if(!exporting)addFiles([...e.dataTransfer.files],"")});
-addEventListener("keydown",e=>{if(box.hidden||covered()||!$("ped").hidden||!$("live").hidden)return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&!/range|checkbox/.test(e.target.type));
+addEventListener("keydown",e=>{if(!box.hidden&&$("pm_dialog"))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||!$("ped").hidden||!$("live").hidden)return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&!/range|checkbox/.test(e.target.type));
   e.stopImmediatePropagation();if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(!mod&&!e.shiftKey&&/^[pbngh123\/]$/.test(k)){e.preventDefault();return void viewKey(k)}if(mod&&/^[cxv]$/.test(k)){e.preventDefault();return void clipKey(k)}const name=mod?{z:e.shiftKey?"redo":"undo",y:"redo",d:"dup"}[k]:e.shiftKey&&e.code==="KeyV"?"close":{" ":"play",k:"play",s:"split","[":"tstart","]":"tend",delete:"del",backspace:"del",arrowleft:"prev",arrowright:"next",home:"first",end:"end",t:"text",m:"marker",escape:"close"}[k];
   if(!name)return;e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(exporting&&name!=="close")return;
@@ -5282,6 +5282,141 @@ pane18.querySelectorAll("[data-s18]").forEach(b=>b.onclick=()=>{tab18=b.dataset.
 lazy.snd18=()=>{syncSet18();if(!body18.children.length)draw18()};
 {const st=document.createElement("style");st.textContent=".s18row{display:flex;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff14}.s18row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.s18row .vebtn{padding:4px 7px;min-width:0}.s18row .vebtn.on{background:#c1203f}.s18row.long{flex-wrap:wrap}.s18row.long span{flex-basis:100%;white-space:normal;line-height:1.5}#s18_set{margin:8px 0}#s18_set .rsrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}#s18_set input[type=range]{flex:1;max-width:60%}";document.head.append(st)}
 setTimeout(()=>{VE.__snd={TYPES18,gen18,lines18,COM18,len:v=>musicLen18=v}},0);
+/* ---- v57: Project Manager: folders, save, close, exit, save location, share, download, export. Kept on this device ---- */
+let pmP=null;
+const pmDb=()=>pmP||(pmP=new Promise((ok,no)=>{const r=indexedDB.open("vepm",1);r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const pmDo=(mode,fn)=>pmDb().then(d=>new Promise((ok,no)=>{const tx=d.transaction("items",mode),r=fn(tx.objectStore("items"));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)}));
+const P19={folders:["My Videos","Reels","Class videos"],folder:"My Videos",name:"",id:0,auto:0,ask:1,keep:1,pick:0,sort:"new"};
+try{Object.assign(P19,JSON.parse(localStorage.getItem("vepm")||"{}"))}catch(_){}
+const set19=()=>{try{localStorage.setItem("vepm",JSON.stringify(P19))}catch(_){}};
+const sig19=()=>{tabs[cur].proj=proj;return JSON.stringify(tabs.map(x=>[x.name,x.proj]))};
+const has19=()=>{tabs[cur].proj=proj;return tabs.length>1||!!(proj.clips.length||proj.texts.length||proj.audio.length||proj.overs.length||proj.rframe)};
+let saved19=null;
+const dirty19=()=>has19()&&sig19()!==saved19;
+const safe19=s=>(s||"").replace(/[^\p{L}\p{M}\p{N} _.-]/gu,"").trim().slice(0,60);
+const size19=n=>n>1e9?(n/1e9).toFixed(1)+" GB":n>1e6?(n/1e6).toFixed(1)+" MB":Math.max(1,Math.round(n/1e3))+" KB";
+/* photos and videos placed inside frames travel with the project */
+const frameKeys19=()=>{const s=new Set(),add=id=>{if(id&&id.startsWith("f|"))for(const m of spec17(id).med||[])if(m)s.add(m.k)};for(const x of tabs){add(x.proj?.rframe);for(const o of x.proj?.overs||[])add(o.set?.rframe)}return[...s]};
+const fmGet19=k=>fdb().then(d=>new Promise(ok=>{const r=d.transaction("m").objectStore("m").get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}));
+async function zip19(){tabs[cur].proj=proj;const zip=new JSZip(),list=[];for(const id of used()){const a=assets.get(id);zip.file("m/"+id,a.blob);list.push({id,name:a.name,type:a.type,dur:a.dur,mime:a.blob.type})}
+  const fm=[];for(const k of frameKeys19()){const b=await fmGet19(k).catch(()=>null);if(b){zip.file("fm/"+k,b);fm.push({k,mime:b.type})}}
+  zip.file("project.json",JSON.stringify({app:"rightias-video",proj,tabs,cur,list,nextId,fm}));return new Blob([await zip.generateAsync({type:"blob"})],{type:"application/zip"})}
+const openProject19=openProject;
+openProject=async function(file,keepName){try{const zip=await JSZip.loadAsync(file),data=JSON.parse(await zip.file("project.json").async("string"));
+    for(const m of data.fm||[]){const b=new Blob([await zip.file("fm/"+m.k).async("arraybuffer")],{type:m.mime});const d=await fdb();d.transaction("m","readwrite").objectStore("m").put(b,m.k);med17.delete(m.k)}}catch(_){}
+  await openProject19(file);if(!keepName){P19.id=0;P19.name=safe19((file.name||"").replace(/\.zip$/i,""));set19()}saved19=sig19();head19()};
+$("veopen").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ask19("Open this project file?",()=>openProject(f))};
+/* a dialog with Save, Don't save and Cancel */
+function dialog19(title,text,buttons,field){return new Promise(done=>{const back19=document.createElement("div"),card=document.createElement("div");back19.id="pm_dialog";card.setAttribute("role","dialog");
+  const h=document.createElement("b"),p=document.createElement("p");h.textContent=title;p.textContent=text||"";card.append(h,p);let input=null;
+  if(field!==undefined){input=document.createElement("input");input.type="text";input.className="vsin";input.value=field;input.maxLength=60;card.append(input)}
+  const close19=v=>{back19.remove();done({v,text:input?input.value.trim():""})};
+  for(const[label,v,cls]of buttons){const b=document.createElement("button");b.className="vebtn "+(cls||"");b.textContent=label;b.dataset.pm=v;b.onclick=()=>close19(v);card.append(b)}
+  back19.append(card);back19.onclick=e=>{if(e.target===back19)close19("cancel")};back19.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")close19("cancel");if(e.key==="Enter"&&input)close19("ok")};$("ved").append(back19);(input||card.querySelector("button")).focus()})}
+const prompt19=async(title,value)=>{const r=await dialog19(title,"",[["OK","ok","main"],["Cancel","cancel"]],value);return r.v==="ok"?safe19(r.text):""};
+const sure19=async(title,text,label)=>(await dialog19(title,text,[[label,"ok","main"],["Cancel","cancel"]])).v==="ok";
+async function save19(asNew,quiet){if(!has19()){if(!quiet)toast("Add something to the timeline first");return false}
+  let name=P19.name,id=asNew?0:P19.id;
+  if(!quiet&&(asNew||!id)){name=await prompt19("Project name",name||"Project "+new Date().toLocaleDateString("en-GB").replace(/\//g,"-"));if(!name)return false}
+  if(quiet&&!id)return false;
+  try{const sig=sig19(),blob=await zip19(),old=id?await pmDo("readonly",s=>s.get(id)):null;const item={kind:"project",folder:old?old.folder:P19.folder,name,date:Date.now(),size:blob.size,blob};if(old)item.id=id;
+    P19.id=await pmDo("readwrite",s=>s.put(item));P19.name=name;set19();saved19=sig;head19();if(!quiet)toast(`Saved "${name}" in ${item.folder}`);draw19();return true}
+  catch(e){console.warn(e);toast("Could not save. The device storage may be full.");return false}}
+/* if there are changes, offer to save them first; false means the person pressed Cancel */
+async function ask19(title,then){if(dirty19()){const r=await dialog19(title,"The current video has changes that are not saved in a project.",[["💾 Save first","save","main"],["Don't save","no"],["Cancel","cancel"]]);if(r.v==="cancel")return false;if(r.v==="save"&&!await save19(false))return false}if(then)await then();return true}
+async function blank19(){const zip=new JSZip();zip.file("project.json",JSON.stringify({app:"rightias-video",proj:emptyProj(),tabs:[{name:"Video 1"}],cur:0,list:[],nextId}));await openProject19(await zip.generateAsync({type:"blob"}));P19.id=0;P19.name="";set19();saved19=null;head19();draw19()}
+const newProject19=()=>ask19("Start a new project?",async()=>{await blank19();toast("New project")});
+const closeProject19=()=>ask19("Close this project?",async()=>{await blank19();toast("Project closed")});
+const close19=act.close;
+act.close=async()=>{if(exporting)return close19();if(P19.ask&&dirty19()){const r=await dialog19("Close the video editor?","Your work stays on the timeline. You can also save it as a project.",[["💾 Save project and close","save","main"],["Close","no"],["Cancel","cancel"]]);if(r.v==="cancel")return;if(r.v==="save"&&!await save19(false))return}close19()};
+$("ved").querySelectorAll('[data-v="close"]').forEach(b=>b.onclick=()=>act.close());
+async function exit19(){if(!await ask19("Exit the app?"))return;if(exporting&&!await sure19("Export is running","Exit and cancel the export?","Exit"))return;cancelExport();
+  if(!await sure19("Exit Right IAS Whiteboard?","The app will close. Saved projects stay on this device.","⏻ Exit"))return;
+  if(window.Android&&window.Android.exitApp)return window.Android.exitApp();window.close();setTimeout(()=>{if(!window.closed)toast("This browser does not let a page close itself. Close the tab or window.")},600)}
+/* files: remember the last export, ask for a location, keep a copy */
+const saveBlob19=saveBlob;let last19=null;
+const isVideo19=(name,blob)=>/\.(mp4|webm)$/i.test(name)||blob.type.startsWith("video/");
+async function location19(name,blob){
+  if(window.Android){if(!window.Android.endPick)return saveBlob19(name,blob);if(!Android.begin(name,blob.type.split(";")[0]||"application/octet-stream"))return toast("Could not save the file");
+    for(let i=0;i<blob.size;i+=524288)if(!Android.chunk(await b64(blob.slice(i,i+524288))))return toast("Could not save the file");Android.endPick();return}
+  if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:name}),w=await h.createWritable();await w.write(blob);await w.close();toast("Saved: "+h.name);return}catch(e){if(e.name==="AbortError")return toast("Cancelled")}}
+  await saveBlob19(name,blob);toast("This browser saves to its Downloads folder")}
+saveBlob=async function(name,blob,share){if(isVideo19(name,blob)&&box.hidden===false){const ext=name.slice(name.lastIndexOf(".")),nice=P19.name?P19.name+ext:name;last19={name:nice,blob};
+    if(P19.keep)pmDo("readwrite",s=>s.add({kind:"file",folder:P19.folder,name:nice,date:Date.now(),size:blob.size,blob})).then(draw19).catch(()=>toast("No space to keep a copy inside the app"));
+    draw19();if(P19.pick&&!share&&window.Android&&window.Android.endPick)return location19(nice,blob);return saveBlob19(nice,blob,share)}
+  return saveBlob19(name,blob,share)};
+async function share19(name,blob){if(window.Android)return saveBlob19(name,blob,true);const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(_){}return}await saveBlob19(name,blob);toast("Sharing is not available here. The file was downloaded.")}
+/* backup of everything in the manager */
+async function backup19(){const all=await pmDo("readonly",s=>s.getAll());if(!all.length)return toast("Nothing to back up yet");toast("Making the backup…");const zip=new JSZip();
+  zip.file("backup.json",JSON.stringify({app:"rightias-backup",folders:P19.folders,items:all.map((v,i)=>({kind:v.kind,folder:v.folder,name:v.name,date:v.date,size:v.size,mime:v.blob.type,i}))}));all.forEach((v,i)=>zip.file("f/"+i,v.blob));
+  await saveBlob19(`video-backup-${stamp()}.zip`,new Blob([await zip.generateAsync({type:"blob"})],{type:"application/zip"}))}
+async function restore19(file){try{const zip=await JSZip.loadAsync(file),data=JSON.parse(await zip.file("backup.json").async("string"));if(data.app!=="rightias-backup")throw 0;let n=0;
+    for(const v of data.items){const blob=new Blob([await zip.file("f/"+v.i).async("arraybuffer")],{type:v.mime});await pmDo("readwrite",s=>s.add({kind:v.kind,folder:v.folder,name:v.name,date:v.date,size:v.size,blob}));if(!P19.folders.includes(v.folder))P19.folders.push(v.folder);n++}
+    set19();draw19();toast(n+" items restored")}catch(e){toast("That is not a backup file")}}
+/* ---- the panel ---- */
+const pane19=panel2("vepm","🗂","Projects",`<p id="pm_now" class="rsnote"></p>
+<div class="pm3"><button class="vebtn main" id="pm_save">💾 Save</button><button class="vebtn" id="pm_saveas">Save as…</button><button class="vebtn" id="pm_new">🆕 New</button><button class="vebtn" id="pm_close">📁 Close project</button><button class="vebtn" id="pm_closeed">✖ Close editor</button><button class="vebtn red" id="pm_exit">⏻ Exit app</button></div>
+<h4 class="h19">⬆ Export, share, download</h4><div class="pm3"><button class="vebtn main" id="pm_export">🎬 Export video</button><button class="vebtn" id="pm_share">📤 Share video</button><button class="vebtn" id="pm_cancel">✖ Cancel export</button><button class="vebtn" id="pm_sound">🔊 Sound only</button><button class="vebtn" id="pm_photo">🖼 Photo of frame</button><button class="vebtn" id="pm_projfile">🧳 Project file</button></div>
+<div id="pm_last"></div>
+<h4 class="h19">📂 Folders</h4><select id="pm_folder" class="vebtn rsfull"></select><div class="pm3"><button class="vebtn" id="pm_mk">➕ New folder</button><button class="vebtn" id="pm_ren">✏ Rename</button><button class="vebtn" id="pm_del">🗑 Delete</button></div>
+<div class="pm3"><button class="vebtn" id="pm_add">📥 Add files</button><button class="vebtn" id="pm_import">📂 Open project file</button><input type="file" id="pm_files" multiple hidden><input type="file" id="pm_zip" accept=".zip,application/zip" hidden></div>
+<input type="search" id="pm_find" class="vsin" placeholder="Search saved items"><select id="pm_sort" class="vebtn rsfull"><option value="new">Newest first</option><option value="name">By name</option><option value="size">Biggest first</option></select><div id="pm_list"></div>
+<details id="pm_set"><summary>⚙ Settings and storage</summary>
+<label class="rsrow">Auto save project<select class="vebtn" id="pm_auto"><option value="0">Off</option><option value="1">Every 1 minute</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option></select></label>
+<label class="rsrow">Ask before closing<input type="checkbox" id="pm_ask"></label><label class="rsrow">Keep a copy of exports here<input type="checkbox" id="pm_keep"></label><label class="rsrow" id="pm_pickrow">Ask where to save exports<input type="checkbox" id="pm_pick"></label>
+<p class="rsnote" id="pm_space"></p><div class="pm3"><button class="vebtn" id="pm_backup">🧰 Back up all</button><button class="vebtn" id="pm_restore">♻ Restore backup</button><input type="file" id="pm_bfile" accept=".zip,application/zip" hidden></div></details>`,"media");
+const q19=id=>pane19.querySelector("#"+id);
+{const b=document.createElement("button");b.className="vebtn";b.id="pm_head";b.textContent="🗂 Projects";const s=$("vesave");s.before(b);b.onclick=()=>showPane("vepm")}
+function head19(){q19("pm_now").textContent=P19.name?`Project: ${P19.name}${dirty19()?" (changes not saved)":" (saved)"}`:"Project: not saved yet"}
+function lastBox19(){const d=q19("pm_last");d.replaceChildren();if(!last19)return;const p=document.createElement("p"),row=document.createElement("div");p.className="rsnote";p.textContent=`Last export: ${last19.name} (${size19(last19.blob.size)})`;row.className="pm3";
+  for(const[label,id,fn]of[["📍 Choose location","pm_loc",()=>location19(last19.name,last19.blob)],["📤 Share","pm_lshare",()=>share19(last19.name,last19.blob)],["⬇ Download","pm_ldown",()=>saveBlob19(last19.name,last19.blob)]]){const b=document.createElement("button");b.className="vebtn";b.id=id;b.textContent=label;b.onclick=fn;row.append(b)}d.append(p,row)}
+let drawing19=0;
+async function draw19(){head19();lastBox19();const f=q19("pm_folder");if(!P19.folders.includes(P19.folder))P19.folder=P19.folders[0];const turn=++drawing19;let all=[];try{all=await pmDo("readonly",s=>s.getAll())}catch(e){q19("pm_list").textContent="Storage is not available on this device.";return}if(turn!==drawing19)return;
+  for(const v of all)if(!P19.folders.includes(v.folder))P19.folders.push(v.folder);
+  f.replaceChildren(...P19.folders.map(n=>new Option(`📁 ${n} (${all.filter(v=>v.folder===n).length})`,n)));f.value=P19.folder;
+  const want=q19("pm_find").value.trim().toLowerCase(),list=all.filter(v=>want?v.name.toLowerCase().includes(want):v.folder===P19.folder).sort((a,b)=>P19.sort==="name"?a.name.localeCompare(b.name):P19.sort==="size"?b.size-a.size:b.date-a.date);
+  q19("pm_list").replaceChildren(...list.map(card19));if(!list.length){const p=document.createElement("p");p.className="rsnote";p.textContent=want?"Nothing found.":"This folder is empty. Press Save to put your project here.";q19("pm_list").append(p)}
+  navigator.storage?.estimate?.().then(e=>q19("pm_space").textContent=`Used on this device: ${size19(e.usage||0)} of about ${size19(e.quota||0)} allowed.`)}
+function card19(it){const d=document.createElement("div"),n=document.createElement("div"),i=document.createElement("small"),row=document.createElement("div");d.className="pmcard";d.dataset.id=it.id;
+  n.textContent=(it.kind==="project"?"🎬 ":it.blob.type.startsWith("video")?"🎞 ":it.blob.type.startsWith("audio")?"🎵 ":it.blob.type.startsWith("image")?"🖼 ":"📄 ")+it.name;i.textContent=`${size19(it.size)} · ${new Date(it.date).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}${q19("pm_find").value?" · "+it.folder:""}`;row.className="pmrow";
+  const fname=it.kind==="project"?(safe19(it.name)||"project")+".zip":it.name;
+  const add=(label,title,fn)=>{const b=document.createElement("button");b.className="vebtn";b.textContent=label;b.title=title;b.onclick=fn;row.append(b)};
+  if(it.kind==="project")add("📂 Open","Open",()=>ask19(`Open "${it.name}"?`,async()=>{await openProject(new File([it.blob],fname),true);P19.id=it.id;P19.name=it.name;set19();draw19()}));
+  else add("➕ Add","Add to the video",async()=>{const file=new File([it.blob],it.name,{type:it.blob.type});if(!kindOfFile(file))return toast("This file cannot go on the timeline");await addFiles([file]);head19()});
+  add("📤","Share",()=>share19(fname,it.blob));add("⬇","Download",()=>saveBlob19(fname,it.blob));add("📍","Save to a location you choose",()=>location19(fname,it.blob));
+  add("✏","Rename",async()=>{const name=await prompt19("New name",it.name);if(!name)return;await pmDo("readwrite",s=>s.put({...it,name}));if(P19.id===it.id){P19.name=name;set19()}draw19()});
+  add("📁","Move to folder",async()=>{const r=await dialog19(`Move "${it.name}" to`,"",[...P19.folders.filter(v=>v!==it.folder).map(v=>["📁 "+v,"f:"+v]),["Cancel","cancel"]]);if(!r.v.startsWith("f:"))return;await pmDo("readwrite",s=>s.put({...it,folder:r.v.slice(2)}));draw19()});
+  add("⧉","Make a copy",async()=>{const copy={...it,name:it.name+" copy",date:Date.now()};delete copy.id;await pmDo("readwrite",s=>s.add(copy));draw19()});
+  add("🗑","Delete",async()=>{if(!await sure19("Delete this?",`"${it.name}" will be removed from this device.`,"Delete"))return;await pmDo("readwrite",s=>s.delete(it.id));if(P19.id===it.id){P19.id=0;saved19=null;set19()}draw19()});
+  d.append(n,i,row);return d}
+q19("pm_save").onclick=()=>save19(false);q19("pm_saveas").onclick=()=>save19(true);q19("pm_new").onclick=newProject19;q19("pm_close").onclick=closeProject19;q19("pm_closeed").onclick=()=>act.close();q19("pm_exit").onclick=exit19;
+q19("pm_export").onclick=()=>{if(!exporting)startExport()};q19("pm_share").onclick=()=>{if(last19&&!dirty19())return share19(last19.name,last19.blob);if(!exporting){shareNext=true;startExport()}};
+q19("pm_cancel").onclick=async()=>{if(!exporting)return toast("No export is running");if(await sure19("Cancel the export?","The video made so far will be thrown away.","Cancel export"))cancelExport()};
+q19("pm_sound").onclick=()=>exportSound();q19("pm_photo").onclick=()=>frameShot();q19("pm_projfile").onclick=async()=>{if(!has19())return toast("Add something to the timeline first");toast("Making the project file…");await saveBlob19((P19.name||"video-project-"+stamp())+".zip",await zip19())};
+q19("pm_folder").onchange=e=>{P19.folder=e.target.value;set19();draw19()};
+q19("pm_mk").onclick=async()=>{const n=await prompt19("New folder name","");if(!n)return;if(!P19.folders.includes(n))P19.folders.push(n);P19.folder=n;set19();draw19()};
+q19("pm_ren").onclick=async()=>{const old=P19.folder,n=await prompt19("Rename folder",old);if(!n||n===old)return;if(P19.folders.includes(n))return toast("A folder with that name is already there");for(const v of await pmDo("readonly",s=>s.getAll()))if(v.folder===old)await pmDo("readwrite",s=>s.put({...v,folder:n}));P19.folders[P19.folders.indexOf(old)]=n;P19.folder=n;set19();draw19()};
+q19("pm_del").onclick=async()=>{const old=P19.folder;if(P19.folders.length<2)return toast("Keep at least one folder");const inside=(await pmDo("readonly",s=>s.getAll())).filter(v=>v.folder===old);
+  if(!await sure19(`Delete folder "${old}"?`,inside.length?`The ${inside.length} items inside will be deleted too.`:"The folder is empty.","Delete"))return;for(const v of inside){await pmDo("readwrite",s=>s.delete(v.id));if(v.id===P19.id){P19.id=0;saved19=null}}P19.folders=P19.folders.filter(v=>v!==old);P19.folder=P19.folders[0];set19();draw19()};
+q19("pm_add").onclick=()=>q19("pm_files").click();q19("pm_files").onchange=async e=>{let n=0;for(const file of e.target.files){try{await pmDo("readwrite",s=>s.add({kind:"file",folder:P19.folder,name:file.name,date:Date.now(),size:file.size,blob:file}));n++}catch(_){toast("Storage is full");break}}e.target.value="";toast(n+" files added");draw19()};
+q19("pm_import").onclick=()=>q19("pm_zip").click();q19("pm_zip").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)ask19("Open this project file?",async()=>{await openProject(f);draw19()})};
+q19("pm_backup").onclick=backup19;q19("pm_restore").onclick=()=>q19("pm_bfile").click();q19("pm_bfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)restore19(f)};
+{let w=0;q19("pm_find").oninput=()=>{clearTimeout(w);w=setTimeout(draw19,250)}}
+q19("pm_sort").value=P19.sort;q19("pm_sort").onchange=e=>{P19.sort=e.target.value;set19();draw19()};
+q19("pm_auto").value=P19.auto;q19("pm_auto").onchange=e=>{P19.auto=+e.target.value;set19();auto19()};
+for(const[id,k]of[["pm_ask","ask"],["pm_keep","keep"],["pm_pick","pick"]]){q19(id).checked=!!P19[k];q19(id).onchange=e=>{P19[k]=+e.target.checked;set19()}}
+q19("pm_pickrow").hidden=!(window.Android&&window.Android.endPick);
+let timer19=0;function auto19(){clearInterval(timer19);if(P19.auto)timer19=setInterval(()=>{if(!box.hidden&&!exporting&&!playing&&P19.id&&dirty19())save19(false,true)},P19.auto*60000)}
+auto19();
+act.save19=save19;
+window.addEventListener("keydown",e=>{if($("pm_dialog")&&!$("pm_dialog").contains(e.target)){e.stopImmediatePropagation();if(e.key==="Escape")$("pm_dialog").querySelector('[data-pm="cancel"]')?.click()}},true);
+lazy.vepm=()=>draw19();
+pane19.addEventListener("pointerenter",head19);setInterval(()=>{if(!box.hidden&&!pane19.hidden&&!exporting&&!playing)head19()},1500);
+navigator.storage?.persist?.().catch(()=>{});
+{const st=document.createElement("style");st.textContent=`.pm3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:5px 0}.pm3 .vebtn{padding:7px 3px;font-size:12px;min-width:0;white-space:normal}.pm3 .red{background:#b3262e}.h19{margin:14px 0 4px;color:#f6b81f}.pmcard{border:1px solid #2c4374;border-radius:8px;padding:7px;margin:6px 0}.pmcard div:first-child{font-weight:700;word-break:break-word}.pmcard small{opacity:.7}.pmrow{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.pmrow .vebtn{padding:4px 7px;min-width:0}#pm_pickrow[hidden]{display:none!important}#pm_set{margin-top:12px}#pm_set .rsrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+#pm_dialog{position:fixed;inset:0;z-index:999;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}#pm_dialog>div{background:#0f1b35;border:1px solid #e0a526;border-radius:12px;padding:18px;width:min(360px,100%);max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:8px;color:#fff}#pm_dialog p{margin:0;opacity:.8}#pm_dialog p:empty{display:none}`;document.head.append(st)}
+setTimeout(()=>{VE.__pm={pmDo,dirty:dirty19}},0);
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
@@ -5370,7 +5505,7 @@ $("peframe").onchange=e=>{const v=e.target.value;e.target.value="";if(v&&base){b
 $("pefile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)load(f)};
 box.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation()});
 box.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image"))load(f)});
-addEventListener("keydown",e=>{if(box.hidden||covered()||!$("askbox").hidden)return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();close()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();act.undo()}},true);
+addEventListener("keydown",e=>{if(!box.hidden&&$("pm_dialog"))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||!$("askbox").hidden)return;e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();act.close()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();act.undo()}},true);
 addEventListener("paste",e=>{if(box.hidden)return;e.stopImmediatePropagation();const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith("image"));if(f)load(f)},true);
 return{open,close,load,get size(){return base?[base.width,base.height]:null},get canvas(){return base}}})();
 $("photob").onclick=()=>PE.open();
@@ -5423,7 +5558,7 @@ box.querySelectorAll("[data-site]").forEach(b=>b.onclick=()=>site(b.dataset.site
 c.onclick=()=>{if(box.classList.contains("clean"))unclean()};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)box.classList.remove("clean")});
 drag($("livegrip"),box);
-addEventListener("keydown",e=>{if(box.hidden||covered()||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="checkbox")return;const k=e.key.toLowerCase(),full=box.classList.contains("clean");
+addEventListener("keydown",e=>{if(!box.hidden&&$("pm_dialog"))return;if(!box.hidden&&!covered()&&(e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();e.stopImmediatePropagation();act.save19?.(e.shiftKey);return}if(box.hidden||covered()||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="checkbox")return;const k=e.key.toLowerCase(),full=box.classList.contains("clean");
   /* only while the live screen is full screen do the keys belong to it */
   if(e.ctrlKey||e.metaKey||e.altKey)return;const name=k==="escape"?full?"unclean":"close":full?{" ":"play",arrowleft:"prev",arrowright:"next"}[k]:null;if(!name)return;e.preventDefault();e.stopImmediatePropagation();name==="unclean"?unclean():act[name]()},true);
 return{open,close,get source(){return source},get canvas(){return c},get window(){return out}}})();

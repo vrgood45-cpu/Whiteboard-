@@ -97,6 +97,27 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
+        if (request == 2 && pickedFrom != null) {
+            final Uri from = pickedFrom;
+            pickedFrom = null;
+            if (result != RESULT_OK || data == null || data.getData() == null) {
+                toast("Kept in Downloads/Right IAS Academy");
+                return;
+            }
+            final Uri to = data.getData();
+            new Thread(() -> {
+                try (java.io.InputStream in = getContentResolver().openInputStream(from);
+                     OutputStream copy = getContentResolver().openOutputStream(to)) {
+                    byte[] piece = new byte[65536];
+                    for (int n; (n = in.read(piece)) > 0; ) copy.write(piece, 0, n);
+                    getContentResolver().delete(from, null, null);
+                    runOnUiThread(() -> toast("Saved in the place you chose"));
+                } catch (Exception e) {
+                    runOnUiThread(() -> toast("Could not copy. The file is in Downloads/Right IAS Academy"));
+                }
+            }).start();
+            return;
+        }
         if (request == 1 && fileCallback != null) {
             Uri[] chosen = WebChromeClient.FileChooserParams.parseResult(result, data);
             if (result == RESULT_OK && data != null && data.getClipData() != null) {
@@ -108,6 +129,7 @@ public class MainActivity extends Activity {
         }
     }
 
+    private Uri pickedFrom;
     private FrameLayout root;
     private TextToSpeech speech;
 
@@ -268,7 +290,8 @@ public class MainActivity extends Activity {
                 String sub = mime.equals("application/pdf") ? "PDF"
                         : mime.startsWith("video/") ? "Videos"
                         : mime.startsWith("audio/") ? "Audio"
-                        : mime.startsWith("image/") ? "Images" : "Boards";
+                        : mime.startsWith("image/") ? "Images"
+                        : mime.equals("application/zip") ? "Projects" : "Boards";
                 values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Right IAS Academy/" + sub);
                 uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 out = getContentResolver().openOutputStream(uri);
@@ -305,6 +328,30 @@ public class MainActivity extends Activity {
             send.putExtra(Intent.EXTRA_STREAM, uri);
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             runOnUiThread(() -> startActivity(Intent.createChooser(send, "Share")));
+        }
+
+        /** Like end(), then lets the person choose where the file should go. */
+        @JavascriptInterface
+        public void endPick() {
+            try {
+                out.close();
+            } catch (Exception e) {
+                toast("Could not save the file");
+                return;
+            }
+            pickedFrom = uri;
+            Intent keep = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            keep.addCategory(Intent.CATEGORY_OPENABLE);
+            keep.setType(mime);
+            keep.putExtra(Intent.EXTRA_TITLE, name);
+            final String fileName = name;
+            runOnUiThread(() -> {
+                try {
+                    startActivityForResult(keep, 2);
+                } catch (Exception e) {
+                    toast("Saved in Downloads/Right IAS Academy: " + fileName);
+                }
+            });
         }
 
         @JavascriptInterface
