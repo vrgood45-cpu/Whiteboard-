@@ -5052,6 +5052,236 @@ vs.querySelectorAll("[data-vs]").forEach(b=>b.onclick=()=>{$("vs_hint").hidden=f
 $("g17_edit").onclick=()=>vsShow("edit");
 lazy.vframes=()=>{const on=vs.querySelector("[data-vs].on")?.dataset.vs;vsShow(on==="edit"?"edit":$("g17_grid").children.length?on||"acad":"acad")};
 {const st=document.createElement("style");st.textContent="#g17[hidden],#e17[hidden],#g17_shape[hidden],#vs_hint[hidden]{display:none!important}#g17 .rsgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}#g17 canvas{position:static!important;width:100%;height:auto;aspect-ratio:9/16}#e17 .h17{margin:14px 0 6px;color:#f6b81f}#e17 .rsrow{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0}#e17 .rsrow input[type=range]{flex:1;max-width:60%}#e17 .rsrow input.vsin,#e17 .rsrow select{width:60%;margin:0}#e17 input[type=color]{width:60px;height:32px}";document.head.append(st)}
+/* ---- v56: Sound Studio: 76 sound types x 50, voice styles, Tamil comedy lines to record, own folders ---- */
+const R18=seed=>{let a=(seed*2654435761)>>>0||1;return()=>{a^=a<<13;a>>>=0;a^=a>>>17;a^=a<<5;a>>>=0;return a/4294967296}};
+const env18=(k,a,d)=>k<0||k>d?0:k<a?k/a:Math.pow(1-(k-a)/(d-a),2);
+const buf18=d=>new Float32Array(Math.max(1,Math.round(d*SR)));
+/* add fn(time since start) into out at second "at" for "len" seconds */
+const put18=(out,at,len,fn,g=1)=>{const s=Math.round(at*SR),n=Math.round(len*SR);for(let i=0;i<n&&s+i<out.length;i++)if(s+i>=0)out[s+i]+=fn(i/SR)*g};
+/* biquad filter, frequency may move with time */
+function filt18(d,type,f,q=.8){let x1=0,x2=0,y1=0,y2=0,b0,b1,b2,a1,a2;const fn=typeof f==="function";
+  for(let i=0;i<d.length;i++){if(!i||fn&&!(i%32)){const fr=Math.min(SR*.45,Math.max(20,fn?f(i/SR):f)),w=TAU*fr/SR,al=Math.sin(w)/(2*q),c=Math.cos(w),a0=1+al;
+      if(type==="lp"){b0=(1-c)/2;b1=1-c;b2=b0}else if(type==="hp"){b0=(1+c)/2;b1=-1-c;b2=b0}else{b0=al;b1=0;b2=-al}b0/=a0;b1/=a0;b2/=a0;a1=-2*c/a0;a2=(1-al)/a0}
+    const x=d[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;d[i]=y}return d}
+const noise18=(d,r)=>{const b=buf18(d);for(let i=0;i<b.length;i++)b[i]=r()*2-1;return b};
+const nz18=(out,at,len,r,type,f,q,e,g)=>{const n=filt18(noise18(len,r),type,f,q);for(let i=0;i<n.length;i++)n[i]*=e(i/SR);put18(out,at,len,k=>n[Math.min(n.length-1,Math.round(k*SR))],g)};
+/* a tone whose pitch can slide */
+const tone18=(out,at,len,f,e,g,wave="sin",fm=0,fmr=0)=>{let p=0,m=0;put18(out,at,len,k=>{const hz=typeof f==="function"?f(k):f;m+=TAU*hz*fmr/SR;p+=TAU*hz/SR;const ph=p+(fm?fm*Math.sin(m):0);
+  const v=wave==="sin"?Math.sin(ph):wave==="sq"?Math.sign(Math.sin(ph))*.6:wave==="saw"?((ph/TAU)%1)*2-1:2*Math.abs(((ph/TAU)%1)*2-1)-1;return v*e(k)},g)};
+const kick18=(o,at,g=1,f=55,len=.45)=>tone18(o,at,len,k=>f+f*2.2*Math.exp(-28*k),k=>Math.exp(-7*k/len*.6)*(1-k/len),g);
+const snare18=(o,at,r,g=.7,tn=190)=>{nz18(o,at,.22,r,"hp",1400,.7,k=>Math.exp(-18*k),g);tone18(o,at,.12,tn,k=>Math.exp(-30*k),g*.6)};
+const hat18=(o,at,r,g=.25,len=.06)=>nz18(o,at,len,r,"hp",6500,.8,k=>Math.exp(-60*k),g);
+const clap18=(o,at,r,g=.8,f=1200)=>{for(const d of[0,.011,.023])nz18(o,at+d,.02,r,"bp",f,1.2,k=>Math.exp(-200*k),g);nz18(o,at+.03,.18,r,"bp",f,1,k=>Math.exp(-24*k),g*.7)};
+const boom18=(o,at,r,len,f,g=1)=>{tone18(o,at,len,k=>f*(1+1.4*Math.exp(-9*k)),k=>Math.exp(-3.2*k/len)*(1-k/len),g);nz18(o,at,len*.8,r,"lp",k=>900*Math.exp(-4*k)+70,.7,k=>Math.exp(-4*k),g*.7)};
+const whoosh18=(o,at,len,r,lo,hi,rev,g=1,q=1.4)=>nz18(o,at,len,r,"bp",k=>{const p=rev?1-k/len:k/len;return lo+(hi-lo)*Math.sin(Math.PI*p*.85)},q,k=>Math.pow(Math.sin(Math.PI*Math.min(1,rev?Math.pow(k/len,1.6):Math.pow(k/len,.65))),2),g*2.2);
+const rise18=(o,at,len,r,lo,hi,g=1)=>{tone18(o,at,len,k=>lo*Math.pow(hi/lo,k/len),k=>(k/len)**2,g*.4,"saw");nz18(o,at,len,r,"bp",k=>lo*3*Math.pow(hi/lo,k/len),2,k=>(k/len)**2,g*1.4)};
+const glitch18=(o,at,len,r,g=1)=>{let k=0;while(k<len){const d=.015+r()*.07,w=r();if(w<.35)tone18(o,at+k,d,100+r()*3000,()=>1,g*.5,"sq");else if(w<.6)nz18(o,at+k,d,r,"bp",400+r()*5000,3,()=>1,g*1.3);else if(w<.8)tone18(o,at+k,d,100+r()*900,()=>1,g*.6,"sin",8,3.1);k+=d+(r()<.3?.03:0)}};
+/* a voice made from two resonances: vowels for laughing, crying, cheering and crowds */
+const VOW18=[[730,1090],[530,1840],[270,2290],[570,840],[300,870],[660,1700]];
+const voice18=(o,at,len,r,f0,vow,e,g=1,breath=.08,vib=5)=>{const n=buf18(len);let p=0;for(let i=0;i<n.length;i++){const k=i/SR,hz=(typeof f0==="function"?f0(k):f0)*(1+.018*Math.sin(TAU*vib*k));p+=hz/SR;n[i]=(((p%1)*2-1)+breath*6*(r()-.5))*e(k)}
+  const[a,b]=VOW18[vow],x=filt18(n.slice(),"bp",a,6),y=filt18(n,"bp",b,8);put18(o,at,len,k=>{const i=Math.min(x.length-1,Math.round(k*SR));return x[i]*1.6+y[i]},g)};
+const bell18=(o,at,f,len,g=.5)=>{for(const[m,a]of[[1,1],[2.01,.5],[3.02,.25],[4.2,.12]])tone18(o,at,len,f*m,k=>Math.min(1,k*300)*Math.exp(-4.5*k*m/len*.8),g*a)};
+const HZ18=m=>440*Math.pow(2,(m-69)/12);
+/* ---- music: chords, melody, bass and drums per mood ---- */
+const MOOD18={Cinematic:{bpm:78,sc:[0,2,3,5,7,8,10],pr:[[0,5,2,6],[0,3,5,4],[0,5,3,4]],pad:"saw",lead:"sin",drum:"tom",lp:1800,oct:48},
+ Emotional:{bpm:68,sc:[0,2,3,5,7,8,10],pr:[[0,5,6,4],[5,6,0,0],[0,3,6,2]],pad:"tri",lead:"piano",drum:"",lp:2400,oct:48},
+ Sad:{bpm:58,sc:[0,2,3,5,7,8,11],pr:[[0,3,4,0],[0,5,3,4],[0,6,5,4]],pad:"tri",lead:"piano",drum:"",lp:1500,oct:45},
+ Happy:{bpm:122,sc:[0,2,4,5,7,9,11],pr:[[0,4,5,3],[0,3,4,3],[0,5,3,4]],pad:"tri",lead:"pluck",drum:"pop",lp:5000,oct:50},
+ Romantic:{bpm:82,sc:[0,2,4,5,7,9,11],pr:[[0,5,3,4],[0,2,3,4],[3,4,2,5]],pad:"sin",lead:"flute",drum:"soft",lp:3000,oct:50},
+ Motivational:{bpm:112,sc:[0,2,4,5,7,9,11],pr:[[0,4,5,3],[5,3,0,4],[0,2,3,4]],pad:"saw",lead:"pluck",drum:"drive",lp:3200,oct:48},
+ Horror:{bpm:52,sc:[0,1,3,4,6,7,10],pr:[[0,1,0,4],[0,4,1,0],[0,0,1,1]],pad:"saw",lead:"eerie",drum:"heart",lp:900,oct:41},
+ Suspense:{bpm:96,sc:[0,2,3,6,7,8,11],pr:[[0,0,1,0],[0,5,0,4],[0,1,3,1]],pad:"tri",lead:"tick",drum:"tick",lp:1300,oct:43},
+ "Lo-fi":{bpm:76,sc:[0,2,3,5,7,9,10],pr:[[1,4,0,5],[0,3,1,4],[3,2,1,0]],pad:"tri",lead:"piano",drum:"lofi",lp:1900,oct:48},
+ Travel:{bpm:104,sc:[0,2,4,5,7,9,11],pr:[[0,3,0,4],[0,6,3,0],[0,4,3,3]],pad:"sin",lead:"pluck",drum:"world",lp:4200,oct:52}};
+let musicLen18=12;
+function music18(name,i){const M=MOOD18[name],r=R18(i*31+name.length*977),d=musicLen18,o=buf18(d),root=M.oct+(i*5)%12,bpm=M.bpm+((i*7)%17)-8,beat=60/bpm,bar=beat*4,prog=M.pr[i%M.pr.length],arp=(i>>1)%3;
+  const note=(deg,oct=0)=>HZ18(root+12*(oct+Math.floor(deg/7))+M.sc[((deg%7)+7)%7]);
+  let last=4;const motif=Array.from({length:16},()=>{last=Math.max(0,Math.min(11,last+Math.floor(r()*5)-2));return r()<.22?null:last});
+  for(let b=0;b*bar<d;b++){const at=b*bar,deg=prog[b%prog.length];
+    for(const n of[0,2,4])tone18(o,at,bar+.25,note(deg+n),k=>Math.min(1,k/(M.pad==="saw"?.5:.25))*Math.min(1,(bar+.25-k)/.3),M.pad==="saw"?.07:.11,M.pad);
+    for(let s=0;s<(name==="Horror"?1:2);s++)tone18(o,at+s*bar/2,bar/2,note(deg,-1),k=>Math.min(1,k*60)*Math.exp(-1.6*k),.28,"tri");
+    for(let s=0;s<8;s++){const m=motif[(b%2)*8+s];if(m===null||(M.lead==="piano"||M.lead==="eerie")&&s%2)continue;const w=at+s*beat/2,f=note(deg+(arp===0?m:arp===1?[0,2,4,7,4,2,4,2][s]:m%3*2+(s%2)*2),1);
+      if(M.lead==="piano"){tone18(o,w,beat*1.6,f,k=>Math.min(1,k*200)*Math.exp(-2.6*k),.16);tone18(o,w,beat,f*2,k=>Math.exp(-6*k),.05)}
+      else if(M.lead==="pluck")tone18(o,w,beat*.7,f,k=>Math.min(1,k*300)*Math.exp(-7*k),.17,"tri",1.2,2);
+      else if(M.lead==="flute")tone18(o,w,beat*.55,k2=>f*(1+.006*Math.sin(TAU*5.5*k2)),k=>Math.min(1,k*12)*Math.min(1,(beat*.55-k)*12),.13);
+      else if(M.lead==="eerie")tone18(o,w,beat*2,k2=>f*(1+.03*Math.sin(TAU*3*k2))*(1-.02*k2),k=>Math.sin(Math.PI*k/(beat*2)),.1,"sin",2,1.41);
+      else if(M.lead==="tick")tone18(o,w,beat*.3,f/2,k=>Math.exp(-14*k),.22,"sq");
+      else tone18(o,w,beat*.9,f/2,k=>Math.min(1,k*8)*Math.exp(-2*k),.14)}
+    for(let s=0;s<4;s++){const w=at+s*beat;if(w>=d)break;const k=M.drum;
+      if(k==="pop"||k==="drive"){kick18(o,w,.55);if(s%2)clap18(o,w,r,.3);hat18(o,w+beat/2,r,.16);if(k==="drive")hat18(o,w,r,.1)}
+      else if(k==="soft"){if(s===0)kick18(o,w,.3);hat18(o,w+beat/2,r,.07)}
+      else if(k==="lofi"){if(s===0||s===2&&i%2)kick18(o,w,.5,48);if(s%2)snare18(o,w+.02,r,.22,170);hat18(o,w,r,.09);hat18(o,w+beat*.62,r,.07)}
+      else if(k==="tom"){if(s===0)boom18(o,w,r,.9,45,.5);if(b%2&&s>1){kick18(o,w,.4,80);kick18(o,w+beat/2,.3,70)}}
+      else if(k==="heart"){if(s%2===0){kick18(o,w,.6,42,.3);kick18(o,w+.22,.4,40,.3)}}
+      else if(k==="tick"){tone18(o,w,.03,s%2?1700:2300,x=>Math.exp(-150*x),.2,"sq");if(s===0)kick18(o,w,.45,45)}
+      else if(k==="world"){kick18(o,w,.35,70);tone18(o,w+beat/2,.12,260+(s%2)*90,x=>Math.exp(-28*x),.25);tone18(o,w+beat*.75,.1,330,x=>Math.exp(-35*x),.18);hat18(o,w+beat*.25,r,.08)}}}
+  if(M.drum==="lofi")for(let k=0;k<o.length;k++)if(r()<.0006)o[k]+=(r()-.5)*.5;
+  filt18(o,"lp",M.lp*(1+(i%5)*.12),.7);for(let k=0;k<o.length;k++)o[k]*=Math.min(1,k/(SR*.4),(o.length-k)/(SR*1.2));return o}
+/* ---- every sound type: (random, number) -> samples. a, b spread the 50 apart ---- */
+const G18=(d,fn)=>{const o=buf18(d);fn(o);return o};
+const A18=(i,lo,hi)=>lo+(hi-lo)*((i*13)%50)/49,B18=(i,lo,hi)=>lo+(hi-lo)*((i*29)%50)/49;
+const TYPES18=[];const cat18=(c,list)=>list.forEach(([n,f])=>TYPES18.push({cat:c,name:n,gen:f}));
+cat18("Background music",Object.keys(MOOD18).map(n=>[n+" music",(r,i)=>music18(n,i)]));
+cat18("Sound effects",[
+ ["Whoosh",(r,i)=>G18(A18(i,.25,1.1),o=>whoosh18(o,0,o.length/SR,r,B18(i,150,900),B18(i,1800,7000),i%5===4,1,.8+i%4*.5))],
+ ["Boom",(r,i)=>G18(A18(i,.9,3),o=>boom18(o,0,r,o.length/SR,B18(i,32,75)))],
+ ["Explosion",(r,i)=>G18(A18(i,1.4,3.6),o=>{const d=o.length/SR;boom18(o,0,r,d*.8,B18(i,28,60),.8);nz18(o,0,d,r,"lp",k=>B18(i,2500,7000)*Math.exp(-2.2*k)+120,.6,k=>Math.min(1,k*80)*Math.exp(-3*k/d*1.4),1.6);for(let k=0;k<6+i%8;k++)nz18(o,.2+r()*d*.6,.08,r,"bp",300+r()*2500,1,x=>Math.exp(-40*x),.5)})],
+ ["Impact hit",(r,i)=>G18(A18(i,.4,1.4),o=>{kick18(o,0,1,B18(i,45,110),o.length/SR);nz18(o,0,.15,r,"bp",B18(i,300,3000),1,k=>Math.exp(-30*k),1.4);if(i%3===0)bell18(o,0,200+i*7,o.length/SR,.25)})],
+ ["Camera shutter",(r,i)=>G18(A18(i,.18,.45),o=>{const gap=B18(i,.05,.16),f=2500+i*90;nz18(o,0,.04,r,"bp",f,1.5,k=>Math.exp(-120*k),2);nz18(o,gap,.07,r,"bp",f*.6,1.2,k=>Math.exp(-70*k),1.6);if(i%4===0)whoosh18(o,gap+.02,.1,r,800,3000,0,.3)})],
+ ["Glitch",(r,i)=>G18(A18(i,.3,1.2),o=>glitch18(o,0,o.length/SR,r))],
+ ["Swipe",(r,i)=>G18(A18(i,.15,.45),o=>whoosh18(o,0,o.length/SR,r,B18(i,1200,3000),B18(i,4500,9000),i%2,1,1.8))],
+ ["Pop",(r,i)=>G18(.22,o=>tone18(o,0,A18(i,.05,.2),k=>B18(i,220,900)*(1+(i%2?6:-3)*k),k=>Math.min(1,k*500)*Math.exp(-22*k),1))],
+ ["Click",(r,i)=>G18(.09,o=>{nz18(o,0,.012,r,"bp",A18(i,1200,7000),2,k=>Math.exp(-300*k),2);tone18(o,0,.03,B18(i,500,3500),k=>Math.exp(-180*k),.6,i%2?"sq":"sin");if(i%5>2)nz18(o,.045,.01,r,"bp",A18(i,2000,5000),2,k=>Math.exp(-300*k),1.4)})],
+ ["Risers",(r,i)=>G18(A18(i,1.2,4),o=>rise18(o,0,o.length/SR,r,B18(i,70,260),B18(i,900,3200)))],
+ ["Drops",(r,i)=>G18(A18(i,.8,2.6),o=>{const d=o.length/SR;tone18(o,0,d,k=>B18(i,200,1200)*Math.pow(.06,k/d)+30,k=>Math.min(1,k*40)*(1-k/d),.9,i%3?"sin":"tri");if(i%2)whoosh18(o,0,d*.6,r,200,2500,0,.4)})],
+ ["Transition sounds",(r,i)=>G18(A18(i,.7,1.6),o=>{const d=o.length/SR;whoosh18(o,0,d*.7,r,B18(i,200,800),B18(i,2500,7000),0,.9);i%3===0?bell18(o,d*.45,HZ18(72+i%12),d*.5,.3):i%3===1?kick18(o,d*.55,.8,50,d*.45):glitch18(o,d*.5,d*.25,r,.6)})]]);
+cat18("Transition sounds",[
+ ["Whoosh transition",(r,i)=>G18(A18(i,.6,1.4),o=>{const d=o.length/SR;whoosh18(o,0,d,r,B18(i,150,700),B18(i,2000,8000),0);tone18(o,d*.3,d*.5,k=>B18(i,60,140)*(1+k),k=>Math.sin(Math.PI*k/(d*.5)),.3)})],
+ ["Reverse whoosh",(r,i)=>G18(A18(i,.6,1.8),o=>{const d=o.length/SR;whoosh18(o,0,d,r,B18(i,200,900),B18(i,2500,7500),1);if(i%2)rise18(o,0,d,r,100,B18(i,500,1500),.4)})],
+ ["Swipe transition",(r,i)=>G18(A18(i,.3,.8),o=>{const d=o.length/SR;whoosh18(o,0,d*.55,r,1500,B18(i,5000,9000),0,.8,2);whoosh18(o,d*.4,d*.6,r,900,B18(i,3000,6000),i%2,.7,2)})],
+ ["Glitch transition",(r,i)=>G18(A18(i,.5,1.3),o=>{const d=o.length/SR;whoosh18(o,0,d,r,300,B18(i,2000,6000),1,.5);glitch18(o,d*.25,d*.65,r,.8)})],
+ ["Bass drop",(r,i)=>G18(A18(i,1.2,3),o=>{const d=o.length/SR,lead=.15+i%4*.12;rise18(o,0,lead,r,200,900,.6);tone18(o,lead,d-lead,k=>B18(i,90,220)*Math.exp(-2.4*k)+28,k=>Math.min(1,k*100)*(1-k/(d-lead)),1,"sin",i%3,.5);nz18(o,lead,.3,r,"lp",800,.7,k=>Math.exp(-14*k),1)})],
+ ["Cinematic hit",(r,i)=>G18(A18(i,1.5,3.2),o=>{const d=o.length/SR;boom18(o,0,r,d,B18(i,34,62));for(const n of[0,7,12])tone18(o,0,d*.8,HZ18(36+i%12+n),k=>Math.min(1,k*60)*Math.exp(-2.5*k/d*1.5),.14,"saw")})]]);
+cat18("Cinematic audio",[
+ ["Deep cinematic boom",(r,i)=>G18(A18(i,2.2,4.5),o=>{boom18(o,0,r,o.length/SR,B18(i,24,44));if(i%2)nz18(o,0,o.length/SR,r,"lp",220,.8,k=>Math.exp(-1.6*k),1.4)})],
+ ["Dramatic rise",(r,i)=>G18(A18(i,2.5,5),o=>{const d=o.length/SR;for(const n of[0,7,i%2?3:4])tone18(o,0,d,k=>HZ18(36+i%12+n)*Math.pow(2,k/d*(1+i%3*.5)),k=>(k/d)**1.6,.16,"saw");rise18(o,0,d,r,90,B18(i,900,2400),.6)})],
+ ["Trailer impact",(r,i)=>G18(A18(i,2,3.8),o=>{const d=o.length/SR,pre=.3+i%5*.1;whoosh18(o,0,pre,r,200,4000,1,.7);boom18(o,pre,r,d-pre,B18(i,30,55));for(const n of[0,1,12])tone18(o,pre,(d-pre)*.6,HZ18(31+i%9+n),k=>Math.exp(-2.6*k),.16,"saw",2,1.01)})],
+ ["Tension builder",(r,i)=>G18(A18(i,3.5,6),o=>{const d=o.length/SR;for(let k=0,w=0;w<d;k++){tone18(o,w,.14,HZ18(43+i%12+(k%2)),x=>Math.exp(-22*x),.25+.5*w/d,"saw");w+=Math.max(.09,B18(i,.35,.55)*(1-w/d*.75))}tone18(o,0,d,HZ18(31+i%12),x=>x/d,.25,"tri");rise18(o,d*.6,d*.4,r,100,700,.5)})],
+ ["Epic orchestral hit",(r,i)=>G18(A18(i,1.6,3),o=>{const d=o.length/SR,base=36+i%12;for(const n of[0,7,12,i%2?15:16,19,24])for(const det of[.996,1.004])tone18(o,0,d,HZ18(base+n)*det,k=>Math.min(1,k*40)*Math.exp(-2.4*k/d*1.6),.07,"saw");boom18(o,0,r,d*.7,50,.6);nz18(o,0,.9,r,"hp",4000,.7,k=>Math.exp(-5*k),.5);filt18(o,"lp",B18(i,2200,5500))})],
+ ["Dark atmosphere",(r,i)=>G18(A18(i,6,9),o=>{const d=o.length/SR,f=HZ18(26+i%12);for(const[m,g]of[[1,.4],[1.007,.3],[1.5,.12],[B18(i,2.02,2.12),.08]])tone18(o,0,d,f*m,k=>Math.sin(Math.PI*k/d)*(.7+.3*Math.sin(TAU*k*(.15+m*.07))),g,"tri");nz18(o,0,d,r,"bp",k=>B18(i,200,700)*(1+.4*Math.sin(k*.9)),4,k=>Math.sin(Math.PI*k/d),1.2)})]]);
+const amb18=(r,i)=>A18(i,6,10);
+cat18("Nature sounds",[
+ ["Rain",(r,i)=>G18(amb18(r,i),o=>{const d=o.length/SR;nz18(o,0,d,r,"lp",B18(i,2500,8000),.6,()=>1,.5);nz18(o,0,d,r,"hp",1500,.6,()=>1,.2);for(let k=0,n=d*(20+i%5*30);k<n;k++)nz18(o,r()*d,.02,r,"bp",1500+r()*4500,6,x=>Math.exp(-200*x),.6+r())})],
+ ["Thunder",(r,i)=>G18(A18(i,3.5,7),o=>{const d=o.length/SR,at=.1+i%4*.25;nz18(o,at,.25,r,"hp",900,.6,k=>Math.exp(-14*k),i%3?1:.3);for(let k=0;k<5+i%6;k++)nz18(o,at+r()*d*.45,d*.45,r,"lp",90+r()*B18(i,150,450),.9,x=>Math.min(1,x*8)*Math.exp(-2*x),1.6)})],
+ ["Wind",(r,i)=>G18(amb18(r,i),o=>{const d=o.length/SR,sp=B18(i,.4,1.6);nz18(o,0,d,r,"bp",k=>B18(i,300,900)*(1+.55*Math.sin(k*sp)+.25*Math.sin(k*sp*2.7+i)),1.5+i%4,k=>(.6+.4*Math.sin(k*sp*.8+1))*Math.min(1,k,d-k),2)})],
+ ["Ocean waves",(r,i)=>G18(A18(i,8,12),o=>{const d=o.length/SR,p=B18(i,3,6);nz18(o,0,d,r,"lp",k=>350+2600*Math.max(0,Math.sin(Math.PI*((k+i)%p)/p))**3,.7,k=>(.18+Math.max(0,Math.sin(Math.PI*((k+i)%p)/p))**2)*Math.min(1,k*2,(d-k)*2),1.5)})],
+ ["Birds chirping",(r,i)=>G18(amb18(r,i),o=>{const d=o.length/SR,kinds=1+i%3;for(let c=0;c<6+i%9;c++){const at=r()*(d-.8),k0=Math.floor(r()*kinds),f=2200+k0*900+(i%7)*180,n=2+Math.floor(r()*5),g=.2+r()*.4;for(let k=0;k<n;k++)tone18(o,at+k*(.09+k0*.03),.07+k0*.02,x=>f*(1+(k0===1?-2.5:3.5)*x)+250*Math.sin(TAU*30*x)*(k0===2),x=>Math.sin(Math.PI*x/(.07+k0*.02)),g)}nz18(o,0,d,r,"lp",1200,.7,()=>1,.03)})],
+ ["Forest ambience",(r,i)=>G18(amb18(r,i),o=>{const d=o.length/SR;nz18(o,0,d,r,"bp",k=>600+300*Math.sin(k*.7),.8,k=>.6+.4*Math.sin(k*.5+i),.25);for(const f of[4200+i*40,5100+i*25])tone18(o,0,d,f,k=>(Math.sin(TAU*k*(14+i%9))>.3?1:0)*(.5+.5*Math.sin(k*1.3+f)),.04);for(let c=0;c<3+i%5;c++){const at=r()*(d-1),f=1400+r()*2200;for(let k=0;k<2+i%3;k++)tone18(o,at+k*.18,.12,x=>f*(1+1.8*x),x=>Math.sin(Math.PI*x/.12),.25)}})],
+ ["Water flowing",(r,i)=>G18(amb18(r,i),o=>{const d=o.length/SR;nz18(o,0,d,r,"bp",B18(i,500,1500),.7,()=>1,.4);for(let k=0,n=d*(25+i%6*18);k<n;k++){const f=300+r()*B18(i,900,2400),len=.02+r()*.05;tone18(o,r()*d,len,x=>f*(1+9*x),x=>Math.sin(Math.PI*x/len),.08+r()*.14)}})]]);
+cat18("Human sounds",[
+ ["Laughing",(r,i)=>G18(A18(i,1.2,2.8),o=>{const d=o.length/SR,f=B18(i,100,340),gap=.14+i%5*.025;for(let k=0,w=.05;w<d-.2;k++,w+=gap*(1+r()*.2))voice18(o,w,gap*.75,r,x=>f*(1.35-k*.025)*(1-.8*x),[0,1,2,0,3][i%5],x=>env18(x,.02,gap*.75),1-k*.04,.35)})],
+ ["Crying",(r,i)=>G18(A18(i,2,3.5),o=>{const d=o.length/SR,f=B18(i,220,430);for(let w=.05;w<d-.5;){const l=.3+r()*.45;voice18(o,w,l,r,x=>f*(1.15-.35*x/l),[3,4,0][i%3],x=>env18(x,l*.25,l)*(.75+.25*Math.sin(TAU*9*x)),1,.15,7);nz18(o,w+l+.04,.12,r,"bp",1500,1,x=>env18(x,.05,.12),.4);w+=l+.22}})],
+ ["Clapping",(r,i)=>G18(A18(i,1.5,4),o=>{const d=o.length/SR,people=1+i%10*3;for(let p=0;p<people;p++){const gap=.18+r()*.14,f=700+r()*1600;for(let w=r()*gap;w<d-.2;w+=gap*(.9+r()*.2))clap18(o,w,r,(.5+r()*.5)/Math.sqrt(people),f)}})],
+ ["Cheering",(r,i)=>G18(A18(i,2.2,4),o=>{const d=o.length/SR;for(let p=0;p<9+i%8;p++){const f=B18(i,130,230)+r()*230,at=r()*.5,l=d-at-r()*.4;voice18(o,at,l,r,x=>f*(1+.35*Math.min(1,x*3)+.05*Math.sin(x*4+p)),[0,1,5][Math.floor(r()*3)],x=>env18(x,.3,l),.45,.2,3+r()*5)}for(let k=0;k<30+i*2;k++)clap18(o,.3+r()*(d-.6),r,.14,800+r()*1500);nz18(o,0,d,r,"bp",1200,.5,x=>env18(x,.5,d),.2)})],
+ ["Footsteps",(r,i)=>G18(A18(i,2,4),o=>{const d=o.length/SR,gap=B18(i,.28,.7),floor=i%4;for(let k=0,w=.05;w<d-.2;k++,w+=gap*(.95+r()*.1)){const g=k%2?.75:1;nz18(o,w,.12,r,floor===2?"hp":"lp",[500,1500,2500,900][floor],.8,x=>Math.exp(-(floor===2?25:45)*x),g*1.6);if(floor!==2)kick18(o,w,g*.35,60+floor*15,.1);if(floor===1)tone18(o,w,.05,900+r()*200,x=>Math.exp(-90*x),.2);nz18(o,w+.09,.06,r,"bp",2000,1,x=>Math.exp(-60*x),g*.35)}})],
+ ["Breathing",(r,i)=>G18(A18(i,4,7),o=>{const d=o.length/SR,p=B18(i,1.3,3.2),f=600+i%8*130;for(let w=0;w<d-p*.8;w+=p){nz18(o,w,p*.4,r,"bp",f*1.5,1.2,x=>Math.sin(Math.PI*x/(p*.4))**2,.7);nz18(o,w+p*.45,p*.48,r,"bp",f,1,x=>env18(x,p*.1,p*.48),1)}})],
+ ["Screaming",(r,i)=>G18(A18(i,.9,2.2),o=>{const d=o.length/SR,f=B18(i,400,900);voice18(o,0,d,r,x=>f*(1+.4*Math.min(1,x*6)-(i%3)*.12*x),[0,5,1][i%3],x=>env18(x,.05,d),1,.6,9)})],
+ ["Whispering",(r,i)=>G18(A18(i,1.8,3.5),o=>{const d=o.length/SR;for(let w=.05;w<d-.3;){const l=.07+r()*.2,v=VOW18[Math.floor(r()*6)],m=.85+i%9*.05;nz18(o,w,l,r,"bp",v[0]*m,3,x=>Math.sin(Math.PI*x/l),1.2);nz18(o,w,l,r,"bp",v[1]*m,5,x=>Math.sin(Math.PI*x/l),.9);if(r()<.3)nz18(o,w+l,.06,r,"hp",5000,1,x=>Math.sin(Math.PI*x/.06),.3);w+=l+.03+(r()<.2?.2:0)}})]]);
+const seq18=(o,notes,gap,len,wave="sin",g=.6)=>notes.forEach((n,k)=>tone18(o,k*gap,len,HZ18(n),x=>Math.min(1,x*300)*Math.exp(-3*x/len),g,wave));
+cat18("UI and notification sounds",[
+ ["Notification pop",(r,i)=>G18(.7,o=>{const n=64+i%17,up=[4,7,12,5,9][i%5];seq18(o,i%2?[n,n+up]:[n+up,n,n+up+3].slice(0,2+i%3%2),.06+i%4*.025,.22+i%3*.1,i%7>4?"tri":"sin")})],
+ ["Message send",(r,i)=>G18(A18(i,.25,.6),o=>{const d=o.length/SR;tone18(o,0,d*.6,k=>B18(i,300,900)*(1+k/d*3),k=>Math.sin(Math.PI*k/(d*.6)),.6);whoosh18(o,0,d*.7,r,1000,B18(i,3000,8000),0,.35);if(i%3===0)seq18(o,[84+i%8],0,d*.4,"sin",.3)})],
+ ["Keyboard typing",(r,i)=>G18(A18(i,1.2,4),o=>{const d=o.length/SR,sp=B18(i,.07,.2),f=1500+i%8*450;for(let w=.02;w<d-.1;w+=sp*(.6+r()*.9)){nz18(o,w,.025,r,"bp",f*(.8+r()*.4),1.5,x=>Math.exp(-160*x),1.6);tone18(o,w,.03,160+r()*120,x=>Math.exp(-120*x),.3)}})],
+ ["Digital beep",(r,i)=>G18(1,o=>{const n=1+i%4,f=A18(i,500,2600),l=B18(i,.05,.16);for(let k=0;k<n;k++)tone18(o,k*(l+.05),l,f*(i%6===5?1+k*.25:1),x=>Math.min(1,x*200,(l-x)*200),.5,i%3===2?"sq":"sin")})],
+ ["Error sound",(r,i)=>G18(1,o=>{const n=42+i%20,l=.12+i%5*.03;seq18(o,i%2?[n+7,n]:[n,n,n-(i%4)].slice(0,2+i%2),l+.03,l,i%3?"sq":"saw",.35);filt18(o,"lp",B18(i,1200,4000))})],
+ ["Success sound",(r,i)=>G18(1.3,o=>{const n=60+i%13,pat=[[0,4,7,12],[0,7,12],[0,5,9,12,16],[7,12,16,19],[0,2,4,7,12]][i%5];seq18(o,pat.map(v=>n+v),B18(i,.05,.13),.5,i%4>2?"tri":"sin",.35);if(i%3===0)bell18(o,pat.length*.08,HZ18(n+24),.7,.2)})]]);
+cat18("Voice audio",[["Crowd voice",(r,i)=>G18(amb18(r,i),o=>{const d=o.length/SR,people=6+i%12*2;for(let p=0;p<people;p++){const f=95+r()*200,g=1.5/Math.sqrt(people);for(let w=r()*.6;w<d-.5;){const l=.08+r()*.24;voice18(o,w,l,r,x=>f*(1+.2*Math.sin(x*12+p)),Math.floor(r()*6),x=>env18(x,.03,l),g*(.4+r()*.6),.2);w+=l+.02+(r()<.12?.5:0)}}nz18(o,0,d,r,"bp",500,.6,x=>Math.min(1,x,d-x),.25);if(i%2)filt18(o,"lp",B18(i,1500,4000))})]]);
+cat18("Beat and rhythm sounds",[
+ ["Bass beat",(r,i)=>G18(8*60/(80+i*1.6),o=>{const beat=60/(80+i*1.6),root=28+i%12;for(let k=0;k<16;k++){const w=k*beat/2;if([0,3,6,8,11,14].includes(k)||(k+i)%7===0)tone18(o,w,beat*.45,HZ18(root+[0,0,7,0,10,5,3][(k+i)%7]),x=>Math.min(1,x*200)*Math.exp(-3*x),.8,i%3?"sin":"tri",i%4?0:1,2);if(k%4===0)kick18(o,w,.7);if(k%8===4)clap18(o,w,r,.35)}})],
+ ["Drum hit",(r,i)=>G18(A18(i,.3,.9),o=>{const d=o.length/SR,f=B18(i,70,260);tone18(o,0,d,k=>f*(1+.6*Math.exp(-20*k)),k=>Math.exp(-6*k/d),1,i%4===3?"tri":"sin");nz18(o,0,.05,r,"bp",800+i*60,1,k=>Math.exp(-90*k),.9)})],
+ ["Snare",(r,i)=>G18(A18(i,.18,.5),o=>{snare18(o,0,r,1,B18(i,150,330));nz18(o,0,o.length/SR,r,"bp",A18(i,1500,5000),.8,k=>Math.exp(-6*k/(o.length/SR)),.5)})],
+ ["Kick",(r,i)=>G18(A18(i,.25,.8),o=>{kick18(o,0,1,B18(i,35,85),o.length/SR);if(i%3)nz18(o,0,.012,r,"hp",2000+i*60,1,k=>Math.exp(-200*k),.8);if(i%5===4)for(let k=0;k<o.length;k++)o[k]=Math.tanh(o[k]*4)*.7})],
+ ["Clap beat",(r,i)=>G18(8*60/(90+i*1.5),o=>{const b=60/(90+i*1.5),pats=[[2,6],[2,6,7],[1,3,5,7],[2,5,6],[0,3,4,7]][i%5];for(let k=0;k<16;k++){if(pats.includes(k%8))clap18(o,k*b/2,r,.9,900+i*30);if(k%4===0)kick18(o,k*b/2,.5);if(i%2)hat18(o,k*b/2,r,.14)}})],
+ ["EDM drop",(r,i)=>{const bpm=122+i%14,b=60/bpm;return G18(b*12,o=>{const root=30+i%12;for(let k=0;k<16;k++)snare18(o,k*b/4,r,.15+k*.035,200+k*14);rise18(o,0,b*4,r,200,2000,.6);for(let k=0;k<8;k++){const w=b*4+k*b;kick18(o,w,.9);clap18(o,w+(k%2?0:99),r,.4);hat18(o,w+b/2,r,.3,.1);for(const det of[.99,1,1.01])tone18(o,w+b/2,b*.48,HZ18(root+12+[0,0,3,5][(k+i)%4])*det,x=>Math.min(1,x*40)*Math.min(1,(b*.48-x)*30),.13,"saw")}})}],
+ ["Vinyl scratch",(r,i)=>G18(A18(i,.4,1.2),o=>{const d=o.length/SR,n=2+i%5,f=B18(i,250,800);tone18(o,0,d,k=>f*(.3+Math.abs(Math.sin(Math.PI*n*k/d))*1.8),k=>Math.abs(Math.sin(Math.PI*n*k/d))**.5,.35,"saw",2,.5);nz18(o,0,d,r,"bp",k=>500+2800*Math.abs(Math.sin(Math.PI*n*k/d)),2.5,k=>Math.abs(Math.sin(Math.PI*n*k/d)),1.4)})]]);
+cat18("Special editing sounds",[
+ ["Cartoon boing",(r,i)=>G18(A18(i,.4,1.2),o=>{const d=o.length/SR,f=B18(i,110,420),w=9+i%9;tone18(o,0,d,k=>f*(1+.55*Math.sin(TAU*w*k)*Math.exp(-3*k))+(i%3===1?k*200:0),k=>Math.min(1,k*200)*(1-k/d),.8,i%4===3?"tri":"sin")})],
+ ["Record scratch",(r,i)=>G18(A18(i,.3,.9),o=>{const d=o.length/SR,f=B18(i,500,1400);tone18(o,0,d,k=>f*(k<d*.35?1+2*k/d:1.7-1.6*(k-d*.35)/(d*.65)),k=>Math.min(1,k*80)*(1-k/d),.3,"saw",3,.31);nz18(o,0,d,r,"bp",k=>k<d*.4?f*2+4000*k/d:f*3.6-3000*(k-d*.4)/d,3,k=>1-k/d,2)})],
+ ["Camera flash",(r,i)=>G18(A18(i,.8,1.8),o=>{const d=o.length/SR;nz18(o,0,.04,r,"bp",3000,1,k=>Math.exp(-100*k),1.6);tone18(o,.03,d*.8,k=>B18(i,1500,3500)+A18(i,2000,5500)*(1-Math.exp(-4*k)),k=>Math.min(1,k*20)*(1-k/(d*.8)),.22);if(i%2)nz18(o,.03,.4,r,"hp",5000,1,k=>Math.exp(-8*k),.5)})],
+ ["Time rewind",(r,i)=>G18(A18(i,.9,2.4),o=>{const d=o.length/SR,sp=12+i%14;tone18(o,0,d,k=>B18(i,300,900)*(1+2*k/d)*(1+.4*Math.sin(TAU*sp*k*(1+k/d))),k=>Math.min(1,k*20,(d-k)*20),.35,i%2?"saw":"tri");nz18(o,0,d,r,"bp",k=>1500+1200*Math.sin(TAU*sp*k),3,k=>.6,.7)})],
+ ["Heartbeat",(r,i)=>G18(A18(i,3,6),o=>{const d=o.length/SR,p=B18(i,.45,1.15);for(let w=.05;w<d-.35;w+=p){kick18(o,w,1,38+i%9*2,.22);kick18(o,w+.2+i%4*.02,.7,45+i%7*2,.2)}filt18(o,"lp",200+i*5)})],
+ ["Magic sparkle",(r,i)=>G18(A18(i,1,2.4),o=>{const d=o.length/SR,base=72+i%12,sc=[0,2,4,7,9,12,14,16,19,21,24];for(let k=0;k<10+i%14;k++){const n=i%3===0?sc[k%11]:i%3===1?sc[10-k%11]:sc[Math.floor(r()*11)];bell18(o,k*d/30+r()*.03,HZ18(base+n),.5+r()*.4,.18)}nz18(o,0,d,r,"hp",7000,1,k=>env18(k,d*.3,d),.15)})],
+ ["Cartoon punch",(r,i)=>G18(A18(i,.3,.7),o=>{const at=i%3===0?.14:0;if(at)whoosh18(o,0,at,r,500,4000,0,.6);nz18(o,at,.12,r,"lp",B18(i,900,3500),.8,k=>Math.exp(-35*k),2.4);kick18(o,at,.9,B18(i,60,130),.2);if(i%4===2)tone18(o,at+.1,.25,k=>500+900*k,k=>Math.exp(-9*k),.25)})],
+ ["Transition glitch",(r,i)=>G18(A18(i,.4,1),o=>{const d=o.length/SR,cell=buf18(.04+i%5*.012);glitch18(cell,0,cell.length/SR,r);for(let k=0;k<d;k+=cell.length/SR)put18(o,k,cell.length/SR,x=>cell[Math.min(cell.length-1,Math.round(x*SR))],r()<.2?0:.7);whoosh18(o,0,d,r,400,B18(i,3000,7000),i%2,.6);glitch18(o,d*.6,d*.3,r,.5)})]]);
+const gen18=(k,i)=>{const d=TYPES18[k].gen(R18(k*1000+i*7+3),i);for(let j=0;j<d.length;j++)if(!isFinite(d[j]))d[j]=0;return d};
+/* ---- settings applied to every sound ---- */
+const S18={vol:90,speed:100,fadeIn:0,fadeOut:0,echo:0,rev:0,len:12,loop:0,at:"now"};
+try{Object.assign(S18,JSON.parse(localStorage.getItem("snd18set")||"{}"))}catch(_){}
+function shape18(d){let o=d;const sp=S18.speed/100;if(sp!==1){o=new Float32Array(Math.round(d.length/sp));for(let i=0;i<o.length;i++){const x=i*sp,j=x|0;o[i]=(d[j]||0)+((d[j+1]||0)-(d[j]||0))*(x-j)}}
+  if(+S18.rev)o=o.slice().reverse();
+  if(+S18.echo){const gap=Math.round(.18*SR),n=new Float32Array(o.length+gap*4);n.set(o);for(let i=gap;i<n.length;i++)n[i]+=n[i-gap]*S18.echo/140;o=n}
+  let max=0;for(const v of o)max=Math.max(max,Math.abs(v));const g=max>0?.85/max:1,a=S18.fadeIn*SR,b=S18.fadeOut*SR;o=o===d?d.slice():o;for(let i=0;i<o.length;i++)o[i]*=g*(a?Math.min(1,i/a):1)*(b?Math.min(1,(o.length-i)/b):1);return o}
+const key18=(k,i)=>[k,i,S18.speed,S18.rev,S18.echo,S18.fadeIn,S18.fadeOut,TYPES18[k].cat==="Background music"?S18.len:0].join();
+const made18=new Map();
+const name18=(k,i)=>`${TYPES18[k].name} ${i+1}`;
+function blob18(k,i){musicLen18=+S18.len;return wav(shape18(gen18(k,i)),SR)}
+async function asset18(k,i){const key=key18(k,i);if(made18.has(key)&&assets.has(made18.get(key)))return made18.get(key);const aid=await asset(blob18(k,i),name18(k,i),"audio");made18.set(key,aid);return aid}
+function place18(aid,name,music){const a=assets.get(aid),where=S18.at==="start"?0:t;mark();const o={id:uid(),aid,name,start:where,in:0,dur:a.dur,vol:S18.vol/100*(music?.45:1),loop:!!+S18.loop||music,voice:false,fade:music?1:0};proj.audio.push(o);sel={kind:"audio",id:o.id};refresh();toast("Added: "+name)}
+let play18=null;
+const stop18=()=>{if(play18){play18.pause();play18=null}try{speechSynthesis.cancel()}catch(_){}};
+const hear18=url=>{stop18();play18=new Audio(url);play18.volume=Math.min(1,S18.vol/100);play18.play().catch(()=>{})};
+const down18=(blob,name)=>{const t=blob.type;saveBlob(name.replace(/[^\p{L}\p{M}\p{N} _.-]/gu,"").slice(0,60)+(t.includes("wav")?".wav":t.includes("mp4")?".m4a":t.includes("mpeg")?".mp3":".webm"),blob)};
+const speak18=line=>{stop18();if(window.Android&&window.Android.tts){const id="s"+Date.now();ttsWait.set(id,(d,err)=>{if(err||!d)return toast("Add a Tamil voice in the phone's Text-to-speech settings");hear18("data:audio/wav;base64,"+d)});window.Android.tts(id,line,"ta-IN",1,1);return}try{const u=new SpeechSynthesisUtterance(line);u.lang="ta-IN";const v=speechSynthesis.getVoices().find(a=>a.lang.startsWith("ta"));if(!v)return toast("This computer has no Tamil voice to read aloud");u.voice=v;speechSynthesis.speak(u)}catch(_){toast("This device has no read-aloud voice")}};
+/* ---- saved sounds, kept in folders the user names ---- */
+const mySnd18=async()=>(await uDo("readonly",s=>s.getAll())).filter(v=>v.cat==="snd18");
+const keep18=async(name,blob,folder)=>{const ok=await uSave("snd18",name,blob,{folder});if(ok)toast(`Saved in "${folder}"`);return ok};
+/* ---- voice styles: 10 tones x 5 spaces for each kind of speech ---- */
+const VKIND18={"Voice-over":[["highpass",90],["peaking",3200,1,4]],"Narration":[["highpass",70],["lowshelf",180,null,4]],"Dialogue":[["highpass",120],["peaking",1800,1,3]],"Podcast audio":[["highpass",80],["lowshelf",140,null,5],["peaking",4500,1,3]],"AI voice":[["highpass",150],["peaking",2600,2,6]]};
+const TONE18=[["Clean",[],1],["Warm",[["lowshelf",250,null,6],["highshelf",6000,null,-4]],1],["Bright",[["highshelf",3500,null,7]],1],["Deep",[["lowshelf",200,null,8]],.9],["Very deep",[["lowshelf",200,null,9],["lowpass",5000]],.8],["Light",[["highpass",220]],1.12],["Radio",[["highpass",350],["lowpass",3400],["peaking",1600,1,6]],1],["Telephone",[["highpass",600],["lowpass",2600]],1],["Crisp",[["peaking",5000,1,8]],1],["Soft",[["lowpass",4200],["peaking",300,1,3]],1]];
+const SPACE18=[["Studio",0,0],["Small room",.045,.28],["Hall",.11,.42],["Echo",.3,.4],["Double",.028,.7]];
+const STYLE18=TONE18.flatMap(([tn,f,rate])=>SPACE18.map(([sn,gap,fb])=>({name:`${tn} · ${sn}`,f,rate,gap,fb})));
+async function style18(blob,kind,n){const st=STYLE18[n],src=await audioCtx().decodeAudioData(await blob.arrayBuffer()),len=Math.ceil(src.length/st.rate+(st.gap?st.gap*6*src.sampleRate:0)),off=new OfflineAudioContext(1,len,src.sampleRate),s=off.createBufferSource();s.buffer=src;s.playbackRate.value=st.rate;let node=s;
+  for(const[type,f,q,g]of VKIND18[kind].concat(st.f)){const x=off.createBiquadFilter();x.type=type;x.frequency.value=f;if(q!=null)x.Q.value=q;if(g!=null)x.gain.value=g;node.connect(x);node=x}
+  const c=off.createDynamicsCompressor();c.threshold.value=-24;c.ratio.value=kind==="Podcast audio"?6:3;node.connect(c);node=c;
+  if(kind==="AI voice"){const am=off.createGain();am.gain.value=.55;const o=off.createOscillator(),d=off.createGain();o.frequency.value=55+n%5*14;d.gain.value=.45;o.connect(d).connect(am.gain);o.start();node.connect(am);node=am}
+  node.connect(off.destination);if(st.gap){const d=off.createDelay(1),g=off.createGain();d.delayTime.value=st.gap;g.gain.value=st.fb;node.connect(d);d.connect(g);g.connect(d);g.connect(off.destination)}
+  s.start();const out=(await off.startRendering()).getChannelData(0);let max=0;for(const v of out)max=Math.max(max,Math.abs(v));if(max>0)for(let i=0;i<out.length;i++)out[i]*=.85/max;return wav(out,src.sampleRate)}
+let rec18=null;
+async function record18(done,button){if(rec18){rec18.stop();return}let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return toast("Microphone is not available. Allow the mic and try again.")}
+  const mr=new MediaRecorder(stream),parts=[],old=button.textContent;rec18=mr;button.textContent="⏹ Stop recording";button.classList.add("on");
+  mr.ondataavailable=e=>e.data.size&&parts.push(e.data);mr.onstop=()=>{stream.getTracks().forEach(v=>v.stop());rec18=null;button.textContent=old;button.classList.remove("on");if(parts.length)done(new Blob(parts,{type:mr.mimeType||"audio/webm"}))};mr.start()}
+/* ---- original Tamil comedy lines: 10 openings x 5 punchlines for each character ---- */
+const COM18={"காமெடி வாத்தியார்":[["அடேய் தம்பி,","ஐயா சாமி,","பாருங்கப்பா,","டேய் அறிவாளி,","கண்ணா,","என் செல்லமே,","ஓ மகானே,","ஏம்பா ராசா,","சொல்லுங்க தலைவரே,","நில்லு நில்லு,"],["சிலபஸ் முடிக்கச் சொன்னா சீரியல் முடிச்சிட்டு வர்றியா?","உன் நோட்டுல பாடத்தைவிட படம்தான் அதிகமா இருக்கு!","கேள்வி புரியலன்னா பரவாயில்ல, பேராவது சரியா எழுது!","புத்தகத்தைத் தலைக்கு வச்சுத் தூங்கினா அறிவு ஏறாது!","நீ படிக்கிற வேகத்துக்கு தேர்வே ஓய்வு வாங்கிடும்!"]],
+ "லாஸ்ட் பெஞ்ச் நண்பன்":[["மச்சான்,","டேய் பங்காளி,","நண்பா,","ஏய் தலைவா,","அண்ணாத்த,","மாப்ள,","தோழா,","ஓய் பாஸ்,","சகோ,","குருவே,"],["நான் படிக்க ஆரம்பிச்சா கரண்ட் போயிடுது, இது யார் சதி?","ஒன் வேர்டுக்கு ஒரு பக்கம் எழுதினேன், மார்க் மட்டும் ஒன் வேர்டுதான்!","அலாரம் வச்சது நான், அதை அணைச்சதும் நான்தான்!","டைம் டேபிள் போட்டதுலயே டயர்ட் ஆயிட்டேன்!","பாஸ் ஆகிற வரைக்கும் நாம ஃபிரண்ட்ஸ், அப்புறம் நீ ஆபீசர்!"]],
+ "அன்பான அம்மா":[["ஏண்டா,","கண்ணு,","ராசா,","அடியே செல்லம்,","தங்கம்,","பாப்பா,","டேய் பெரியவனே,","என் புள்ள,","அப்பனே,","சாமி,"],["போன் சார்ஜ் ஏத்துற அக்கறையை படிப்புலயும் காட்டு!","சாப்பிட வான்னா அஞ்சு நிமிஷம், படிக்க உட்காருன்னா அஞ்சு நாள்!","பக்கத்து வீட்டுப் பொண்ணு ஆபீசர் ஆயிடுச்சு, நீ அலாரத்துக்கே எழுந்திரிக்கல!","புத்தகம் திறந்தா தூக்கம் வருதுன்னா, புத்தகத்தை நின்னுக்கிட்டுப் படி!","காபி போட்டுத் தர்றேன், கனவு காணாம படி!"]],
+ "டாப்பர் அக்கா":[["தம்பி,","தங்கச்சி,","ஃபிரண்ட்ஸ்,","ஹலோ பாஸ்,","என்னப்பா,","கவனிங்க,","ஒரு நிமிஷம்,","சிம்பிள் டிப்ஸ்,","உண்மையைச் சொல்லவா,","ரகசியம் சொல்றேன்,"],["ஹைலைட்டர் தீர்ந்தா போதாது, பாடமும் தீரணும்!","பத்து புத்தகம் வாங்காதே, ஒண்ணைப் பத்து தடவை படி!","ரிவிஷன் பண்ணாத படிப்பு ஓட்டைப் பானை தண்ணி!","ஸ்டோரி போடுற நேரத்துல ஒரு குறள் படிச்சிடலாம்!","மாக் டெஸ்ட்ல அழுதா, மெயின் தேர்வுல சிரிக்கலாம்!"]],
+ "தேர்வு டென்ஷன் பார்ட்டி":[["ஐயையோ,","அம்மாடி,","கடவுளே,","போச்சு போச்சு,","அடடா,","என்ன கொடுமை,","ஹால் டிக்கெட் வந்துருச்சு,","நாளைக்கே தேர்வாம்,","வயித்தைக் கலக்குது,","யாராவது காப்பாத்துங்க,"],["படிச்சது எல்லாம் கேள்வித்தாளைப் பார்த்ததும் லீவு போட்டுடுச்சு!","நாலு ஆப்ஷனும் என்னைப் பார்த்து சிரிக்குதே!","ஓ.எம்.ஆர் ஷீட்ல கோலம் போடலாம் போல இருக்கே!","பக்கத்துல இருக்கிறவன் கூடுதல் பேப்பர் கேக்குறானே!","பேனா எழுதுது, ஆனா மூளை எழுத மாட்டேங்குது!"]],
+ "ஊக்கம் தரும் அண்ணன்":[["எழுந்திரு சிங்கமே,","கவலைப்படாத,","நம்பிக்கை வை,","விடாதே தம்பி,","தைரியமா இரு,","கேளு ராசா,","இன்னைக்கே ஆரம்பி,","தோத்தா என்ன,","சிரிச்சுக்கிட்டே படி,","ஒண்ணு சொல்றேன்,"],["இன்னைக்கு ஒரு பக்கம், நாளைக்கு ஒரு பதவி!","சோம்பலுக்கு டாட்டா, சர்வீஸுக்கு வணக்கம்!","உன் பேருக்கு முன்னால பதவி வரும், பேனாவை மட்டும் விடாதே!","போன தடவை கட்-ஆஃப், இந்த தடவை கெட்-இன்!","தூக்கம் நாளைக்கும் வரும், தேர்வு வருஷத்துக்கு ஒரு தடவைதான்!"]]};
+const lines18=who=>{const[a,b]=COM18[who];return Array.from({length:50},(_,i)=>`${a[i%10]} ${b[(i+Math.floor(i/10))%5]}`)};
+/* ---- the panel ---- */
+const pane18=panel2("snd18","🎧","Sound Studio",`<div class="rstabs"><button data-s18="lib" class="on">🎵 Sounds</button><button data-s18="voice">🎙 Voice</button><button data-s18="com">😂 Tamil comedy</button><button data-s18="mine">💾 My sounds</button></div>
+<details id="s18_set"><summary>⚙ Sound settings</summary>
+<label class="rsrow">Volume<input type="range" data-k="vol" min="10" max="100"></label><label class="rsrow">Speed / pitch<input type="range" data-k="speed" min="50" max="200"></label>
+<label class="rsrow">Fade in (s)<input type="range" data-k="fadeIn" min="0" max="3" step=".1"></label><label class="rsrow">Fade out (s)<input type="range" data-k="fadeOut" min="0" max="3" step=".1"></label><label class="rsrow">Echo<input type="range" data-k="echo" min="0" max="100"></label>
+<label class="rsrow">Play backwards<input type="checkbox" data-k="rev"></label><label class="rsrow">Repeat (loop)<input type="checkbox" data-k="loop"></label>
+<label class="rsrow">Music length<select class="vebtn" data-k="len"><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+<label class="rsrow">Add at<select class="vebtn" data-k="at"><option value="now">Play position</option><option value="start">Start of video</option></select></label><button class="vebtn rsfull" id="s18_reset">↺ Reset settings</button></details>
+<button class="vebtn rsfull" id="s18_stop">⏹ Stop sound</button><div id="s18_body"></div>`,"audio");
+const body18=pane18.querySelector("#s18_body");let tab18="lib",type18=0,cat18v="Background music",kind18="Voice-over",who18=Object.keys(COM18)[0],src18=null,folder18="";
+function syncSet18(){pane18.querySelectorAll("[data-k]").forEach(e=>{if(e.type==="checkbox")e.checked=!!+S18[e.dataset.k];else e.value=S18[e.dataset.k]})}
+pane18.querySelectorAll("[data-k]").forEach(e=>e.onchange=()=>{S18[e.dataset.k]=e.type==="checkbox"?+e.checked:e.value;localStorage.setItem("snd18set",JSON.stringify(S18))});
+pane18.querySelector("#s18_reset").onclick=()=>{Object.assign(S18,{vol:90,speed:100,fadeIn:0,fadeOut:0,echo:0,rev:0,len:12,loop:0,at:"now"});localStorage.removeItem("snd18set");syncSet18()};
+pane18.querySelector("#s18_stop").onclick=stop18;
+const el18=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const sel18=(values,cur,on)=>{const e=el18("select","vebtn rsfull");e.append(...values.map(v=>Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v)));e.value=cur;e.onchange=()=>on(e.value);return e};
+const row18=(label,buttons)=>{const d=el18("div","s18row");d.append(el18("span","",label));for(const[txt,title,fn]of buttons){const b=el18("button","vebtn",txt);b.title=title;b.onclick=()=>fn(b);d.append(b)}return d};
+async function draw18(){stop18();body18.replaceChildren();const add=(...a)=>body18.append(...a);
+  if(tab18==="lib"){const cats=[...new Set(TYPES18.map(v=>v.cat))],types=TYPES18.map((v,k)=>[k,v]).filter(([,v])=>v.cat===cat18v);if(!types.some(([k])=>k===type18))type18=types[0][0];
+    add(sel18(cats,cat18v,v=>{cat18v=v;draw18()}),sel18(types.map(([k,v])=>[k,v.name+" (50)"]),type18,v=>{type18=+v;draw18()}));
+    if(cat18v==="Voice audio")add(el18("p","rsnote","Crowd voice is here. For voice-over, narration, dialogue, podcast and AI voice, open the 🎙 Voice tab."));
+    for(let i=0;i<50;i++){const k=type18;add(row18(name18(k,i),[["▶","Listen",async()=>hear18(assets.get(await asset18(k,i)).url)],["➕","Add to video",async()=>place18(await asset18(k,i),name18(k,i),TYPES18[k].cat==="Background music")],["★","Save",()=>keep18(name18(k,i),blob18(k,i),TYPES18[k].name)],["⬇","Download",()=>down18(blob18(k,i),name18(k,i))]]))}}
+  else if(tab18==="voice"){add(sel18(Object.keys(VKIND18),kind18,v=>{kind18=v;draw18()}));
+    const rb=el18("button","vebtn rsfull main","🎙 Record my voice");rb.onclick=()=>record18(b=>{src18={blob:b,name:"My recording"};draw18()},rb);
+    const f=el18("input");f.type="file";f.accept="audio/*";f.hidden=true;f.id="s18_vfile";f.onchange=()=>{if(f.files[0]){src18={blob:f.files[0],name:f.files[0].name};draw18()}};const ub=el18("button","vebtn rsfull","📤 Upload a voice clip");ub.onclick=()=>f.click();
+    add(rb,ub,f,el18("p","rsnote",src18?`Ready: ${src18.name}. Choose one of 50 styles.`:"First record or upload a voice, then choose one of 50 styles."));
+    STYLE18.forEach((st,n)=>{const kind=kind18,make=async()=>{if(!src18){toast("Record or upload a voice first");return null}try{return await style18(src18.blob,kind,n)}catch(e){toast("Could not read this sound file");return null}},label=`${n+1}. ${st.name}`;
+      add(row18(label,[["▶","Listen",async()=>{const b=await make();if(b)hear18(URL.createObjectURL(b))}],["➕","Add to video",async()=>{const b=await make();if(!b)return;const aid=await asset(b,`${kind} ${label}`,"audio");if(aid)place18(aid,`${kind} ${st.name}`,false)}],["★","Save",async()=>{const b=await make();if(b)keep18(`${kind} ${st.name}`,b,kind)}]]))})}
+  else if(tab18==="com"){add(el18("p","rsnote","New comedy lines written for this app, 50 for each character. Record them in your own voice or your team's."),sel18(Object.keys(COM18),who18,v=>{who18=v;draw18()}));const who=who18;
+    lines18(who).forEach((line,i)=>{const d=row18(`${i+1}. ${line}`,[["🔊","Read aloud (device voice)",()=>speak18(line)],
+      ["🎙","Record this line",b=>record18(async v=>{if(await keep18(`${i+1}. ${line}`,v,who)){const aid=await asset(v,line.slice(0,30),"audio");if(aid)place18(aid,line.slice(0,30),false)}},b)],["💬","Show as text on video",()=>{addText(line);toast("Text added to the video")}]]);d.classList.add("long");add(d)})}
+  else{let items=[];try{items=await mySnd18()}catch(e){add(el18("p","rsnote","Saved sounds are not available on this device."));return}if(tab18!=="mine")return;body18.replaceChildren();
+    const folders=[...new Set(items.map(v=>v.data?.folder||"My clips"))].sort();if(folder18&&!folders.includes(folder18))folder18="";
+    const name=el18("input","vsin");name.type="text";name.id="s18_folder";name.maxLength=40;name.placeholder="Folder name for upload";name.value=folder18||"My clips";
+    const f=el18("input");f.type="file";f.accept="audio/*,video/*";f.multiple=true;f.hidden=true;f.id="s18_file";f.onchange=async()=>{const into=name.value.trim()||"My clips";let n=0;for(const file of f.files)if(await uSave("snd18",file.name.replace(/\.[^.]+$/,""),file,{folder:into}))n++;folder18=into;toast(`${n} clips saved in "${into}"`);draw18()};
+    const up=el18("button","vebtn rsfull main","📤 Upload audio clips and save");up.onclick=()=>f.click();add(name,up,f,el18("p","rsnote","Upload only clips you have the right to use. They stay on this device."));
+    add(sel18([["","All folders ("+items.length+")"],...folders.map(v=>[v,v])],folder18,v=>{folder18=v;draw18()}));
+    for(const it of items.filter(v=>!folder18||(v.data?.folder||"My clips")===folder18).reverse()){const get=async()=>asset(it.blob,it.name,"audio");
+      add(row18(it.name,[["▶","Listen",()=>hear18(URL.createObjectURL(it.blob))],["➕","Add to video",async()=>{const aid=await get();if(aid)place18(aid,it.name,false)}],["⬇","Download",()=>down18(it.blob,it.name)],["🗑","Delete",async()=>{if(!confirm(`Delete "${it.name}"?`))return;await uDo("readwrite",s=>s.delete(it.id));draw18()}]]))}
+    if(!items.length)add(el18("p","rsnote","Nothing saved yet. Upload clips, or press ★ on any sound."))}}
+pane18.querySelectorAll("[data-s18]").forEach(b=>b.onclick=()=>{tab18=b.dataset.s18;pane18.querySelectorAll("[data-s18]").forEach(v=>v.classList.toggle("on",v===b));if(tab18==="mine")folder18="";draw18()});
+lazy.snd18=()=>{syncSet18();if(!body18.children.length)draw18()};
+{const st=document.createElement("style");st.textContent=".s18row{display:flex;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff14}.s18row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.s18row .vebtn{padding:4px 7px;min-width:0}.s18row .vebtn.on{background:#c1203f}.s18row.long{flex-wrap:wrap}.s18row.long span{flex-basis:100%;white-space:normal;line-height:1.5}#s18_set{margin:8px 0}#s18_set .rsrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}#s18_set input[type=range]{flex:1;max-width:60%}";document.head.append(st)}
+setTimeout(()=>{VE.__snd={TYPES18,gen18,lines18,COM18,len:v=>musicLen18=v}},0);
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
