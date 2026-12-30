@@ -4575,6 +4575,123 @@ const make=(id,list,pre,key,label)=>{const d=document.createElement("div");d.hid
 const views={styles,frames:make("rs_tframes",TF,"t","rframe","frame styles"),effects:make("rs_teffects",TE,"x","refx","effects")};
 host.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{host.querySelectorAll("[data-tr]").forEach(o=>o.classList.toggle("on",o===b));for(const[k,v]of Object.entries(views))v.hidden=k!==b.dataset.tr;views[b.dataset.tr].fill?.()})}
 {const st=document.createElement("style");st.textContent="#ved .rsfull{width:100%}#ved .rstabs.sub button{font-size:11px}";document.head.append(st)}
+/* ---- v52: Video Frames: 100 types, 100 trending, premium, start and end frames with your own words_15 ---- */
+const R5=Math.PI*2;
+/* keeps words readable on light and dark colours */
+const lit5=c=>{const n=parseInt(c.slice(1,7),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))>140};
+const on5=c=>lit5(c)?"#111827":"#ffffff",bright5=c=>lit5(c)?c:"#ffffff",dark5=c=>lit5(c)?"#111827":c;
+const grad5=(x,W,H,a,b)=>{if(typeof a!=="string")a="#111827";if(typeof b!=="string")b="#ffffff";const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,a);return g};
+/* 25 frame designs for videos of any shape */
+const VF=[
+["Corner Brackets",(x,W,H,u,a,b)=>{x.lineCap="round";for(const[col,w]of[[b,u*4],[a,u*2]]){x.strokeStyle=col;x.lineWidth=w;for(const[p,q,dx,dy]of[[u*4,u*4,1,1],[W-u*4,u*4,-1,1],[u*4,H-u*4,1,-1],[W-u*4,H-u*4,-1,-1]]){x.beginPath();x.moveTo(p+dx*u*18,q);x.lineTo(p,q);x.lineTo(p,q+dy*u*14);x.stroke()}}}],
+["Double Border",(x,W,H,u,a,b)=>{ring14(x,u*1.6,u*1.6,W-u*3.2,H-u*3.2,0,u*3.2,b);ring14(x,u*5,u*5,W-u*10,H-u*10,0,u*.8,a)}],
+["Rounded Window",(x,W,H,u,a,b)=>{x.fillStyle=b;hole14(x,W,H,u*4,u*4,u*4,u*4,u*9);ring14(x,u*4,u*4,W-u*8,H-u*8,u*9,u*.9,a)}],
+["Lower Third",(x,W,H,u,a,b)=>{x.fillStyle=b;x.fillRect(u*5,H-u*22,W*.55,u*10);x.fillStyle=a;x.fillRect(u*5,H-u*12,W*.4,u*5);x.fillRect(u*5,H-u*22,u*2,u*15);x.fillStyle=a;box14(x,u*10,H-u*18.5,W*.3,u*3,u*1.5);x.fillStyle=b;box14(x,u*10,H-u*10.5,W*.2,u*2,u)}],
+["News Ticker",(x,W,H,u,a,b,t)=>{x.fillStyle=b;x.fillRect(0,H-u*11,W,u*11);x.fillStyle=a;x.fillRect(0,H-u*12,W,u*1.2);x.fillRect(0,H-u*11,u*24,u*11);x.fillStyle=b;box14(x,u*4,H-u*7,u*16,u*3,u);x.fillStyle=a;for(let i=0,p=u*30-(t*u*16)%(u*30);p<W;p+=u*30,i++){box14(x,Math.max(u*27,p),H-u*6.5,u*18,u*2,u);dot13(x,p+u*25,H-u*5.5,u*.9)}}],
+["Top Header",(x,W,H,u,a,b)=>{x.fillStyle=b;x.fillRect(0,0,W,u*12);x.fillStyle=a;x.fillRect(0,u*12,W,u*1.2);dot13(x,u*8,u*6,u*4);x.fillStyle=a;box14(x,u*15,u*4,W*.3,u*4,u*2);ring14(x,u*.6,u*.6,W-u*1.2,H-u*1.2,0,u*1.2,b)}],
+["Side Panel",(x,W,H,u,a,b)=>{x.fillStyle=b;x.beginPath();x.moveTo(0,0);x.lineTo(u*22,0);x.lineTo(u*11,H);x.lineTo(0,H);x.fill();x.strokeStyle=a;x.lineWidth=u*1.4;x.beginPath();x.moveTo(u*24,0);x.lineTo(u*13,H);x.stroke();x.fillStyle=a;for(let i=0;i<3;i++)dot13(x,u*6,u*(12+i*9),u*2.2)}],
+["Slant Corners",(x,W,H,u,a,b)=>{for(const[col,s]of[[b,u*34],[a,u*24]]){x.fillStyle=col;poly13(x,[[0,0],[s,0],[0,s]]);poly13(x,[[W,H],[W-s,H],[W,H-s]])}ring14(x,u*1,u*1,W-u*2,H-u*2,0,u*.8,a)}],
+["Ribbon Corner",(x,W,H,u,a,b)=>{ring14(x,u*1.4,u*1.4,W-u*2.8,H-u*2.8,0,u*2.8,b);at14(x,W-u*14,u*14,Math.PI/4,()=>{x.fillStyle=a;x.fillRect(-u*24,-u*4.5,u*48,u*9);x.fillStyle=b;box14(x,-u*10,-u*1.3,u*20,u*2.6,u)})}],
+["Cinema Bars",(x,W,H,u,a,b)=>{x.fillStyle=b;x.fillRect(0,0,W,H*.11);x.fillRect(0,H*.89,W,H*.11);x.fillStyle=a;x.fillRect(0,H*.11,W,u*.6);x.fillRect(0,H*.89-u*.6,W,u*.6)}],
+["Film Roll",(x,W,H,u,a,b,t)=>{x.fillStyle=b;x.fillRect(0,0,W,u*9);x.fillRect(0,H-u*9,W,u*9);x.fillStyle=a;for(let p=-u*8+(t*u*9)%(u*8);p<W;p+=u*8){box14(x,p,u*2.5,u*4.5,u*4,u*.8);box14(x,p,H-u*6.5,u*4.5,u*4,u*.8)}}],
+["Dotted Line",(x,W,H,u,a,b,t)=>{ring14(x,u*3,u*3,W-u*6,H-u*6,u*4,u*5,b);x.setLineDash([.1,u*4]);x.lineCap="round";x.lineDashOffset=-t*u*4;ring14(x,u*3,u*3,W-u*6,H-u*6,u*4,u*1.8,a)}],
+["Dashed Stitch",(x,W,H,u,a,b)=>{x.fillStyle=b;hole14(x,W,H,u*7,u*7,u*7,u*7,u*3);x.setLineDash([u*3,u*2]);ring14(x,u*3.5,u*3.5,W-u*7,H-u*7,u*3,u*.9,a)}],
+["Gradient Glow",(x,W,H,u,a,b,t)=>{const k=Math.hypot(x.getTransform().a,x.getTransform().b);x.shadowColor=a;x.shadowBlur=u*(5+Math.sin(t*3))*k;ring14(x,u*2.5,u*2.5,W-u*5,H-u*5,u*5,u*2.2,grad5(x,W,H,a,b))}],
+["Browser Window",(x,W,H,u,a,b)=>{x.fillStyle=b;hole14(x,W,H,u*2,u*13,u*2,u*2,u*2);["#ff5f57","#febc2e","#28c840"].forEach((c,i)=>{x.fillStyle=c;dot13(x,u*(6+i*6),u*6.5,u*2)});x.fillStyle=a;box14(x,u*26,u*3.5,W-u*34,u*6,u*3)}],
+["Television",(x,W,H,u,a,b)=>{x.fillStyle=b;hole14(x,W,H,u*7,u*7,u*7,u*14,u*11);ring14(x,u*7,u*7,W-u*14,H-u*21,u*11,u*1.6,a);x.fillStyle=a;for(let i=0;i<3;i++)dot13(x,W-u*(12+i*9),H-u*7,u*2.6);for(let i=0;i<6;i++)x.fillRect(u*(10+i*3),H-u*10,u*1.2,u*6)}],
+["Wooden Board",(x,W,H,u,a,b)=>{const w=u*7;x.fillStyle="#8a5a2b";hole14(x,W,H,w,w,w,w,u);x.strokeStyle="#6b421c";x.lineWidth=u*.5;for(let i=1;i<4;i++){x.beginPath();x.rect(i*u*1.6,i*u*1.6,W-i*u*3.2,H-i*u*3.2);x.stroke()}ring14(x,w,w,W-w*2,H-w*2,0,u*.9,a);x.fillStyle=b;for(const p of[u*3.5,W-u*3.5])for(const q of[u*3.5,H-u*3.5])dot13(x,p,q,u*1.4)}],
+["Certificate",(x,W,H,u,a,b)=>{ring14(x,u*2.5,u*2.5,W-u*5,H-u*5,0,u*5,b);ring14(x,u*2.5,u*2.5,W-u*5,H-u*5,0,u*1,a);ring14(x,u*7,u*7,W-u*14,H-u*14,0,u*.6,a);x.fillStyle=a;for(const p of[u*7,W-u*7])for(const q of[u*7,H-u*7])at14(x,p,q,0,()=>ngon(x,8,u*4,.6))}],
+["Tech HUD",(x,W,H,u,a,b,t)=>{x.strokeStyle=a;x.lineWidth=u*.8;const c=u*10;x.beginPath();x.moveTo(c,u*2);x.lineTo(W*.34,u*2);x.lineTo(W*.38,u*6);x.lineTo(W*.62,u*6);x.lineTo(W*.66,u*2);x.lineTo(W-c,u*2);x.lineTo(W-u*2,c);x.lineTo(W-u*2,H-c);x.lineTo(W-c,H-u*2);x.lineTo(c,H-u*2);x.lineTo(u*2,H-c);x.lineTo(u*2,c);x.closePath();x.stroke();x.fillStyle=a;for(let i=0;i<8;i++){x.globalAlpha=(Math.floor(t*6)%8)===i?1:.35;x.fillRect(u*(8+i*3),H-u*8,u*2,u*4)}}],
+["Striped Edge",(x,W,H,u,a,b,t)=>{x.save();x.beginPath();x.rect(0,0,W,H);x.rect(u*5,u*5,W-u*10,H-u*10);x.clip("evenodd");x.fillStyle=b;x.fillRect(0,0,W,H);x.strokeStyle=a;x.lineWidth=u*3;for(let p=-H+(t*u*6)%(u*9);p<W+H;p+=u*9){x.beginPath();x.moveTo(p,0);x.lineTo(p-H,H);x.stroke()}x.restore()}],
+["Scalloped",(x,W,H,u,a,b)=>{x.fillStyle=b;for(let p=0;p<=W;p+=u*8){dot13(x,p,0,u*5);dot13(x,p,H,u*5)}for(let q=0;q<=H;q+=u*8){dot13(x,0,q,u*5);dot13(x,W,q,u*5)}ring14(x,u*7,u*7,W-u*14,H-u*14,u*4,u*.8,a)}],
+["Picture in Frame",(x,W,H,u,a,b)=>{x.fillStyle=grad5(x,W,H,b,a);hole14(x,W,H,u*9,u*9,u*9,u*9,u*2);ring14(x,u*9,u*9,W-u*18,H-u*18,u*2,u*1.2,"#ffffff")}],
+["Name Plate",(x,W,H,u,a,b)=>{ring14(x,u*1.5,u*1.5,W-u*3,H-u*3,u*3,u*3,b);x.fillStyle=a;box14(x,W*.25,H-u*13,W*.5,u*11,u*5.5);x.fillStyle=b;box14(x,W*.33,H-u*9,W*.34,u*3,u*1.5)}],
+["Flower Corners",(x,W,H,u,a,b)=>{ring14(x,u*3,u*3,W-u*6,H-u*6,u*3,u*1,a);for(const p of[u*6,W-u*6])for(const q of[u*6,H-u*6]){x.fillStyle=a;at14(x,p,q,0,()=>MOTIFS[2][1](x,u*7));x.fillStyle=b;at14(x,p,q,.5,()=>MOTIFS[2][1](x,u*3.5))}}],
+["Star Lights",(x,W,H,u,a,b,t)=>{ring14(x,u*3,u*3,W-u*6,H-u*6,u*2,u*6,b);let i=0;const bulb=(p,q)=>{x.fillStyle=a;x.globalAlpha=(Math.floor(t*4)+i++)%2?1:.35;at14(x,p,q,0,()=>ngon(x,5,u*2.6,.45));x.globalAlpha=1};for(let p=u*3;p<W-u;p+=u*9){bulb(p,u*3);bulb(p,H-u*3)}for(let q=u*12;q<H-u*8;q+=u*9){bulb(u*3,q);bulb(W-u*3,q)}}]];
+const VSTYLE=["Classic","Gradient","Glow","Ornament"];
+/* 10 trending video layouts */
+const VT=[["Podcast",(x,W,H,u,a,b,t)=>{shade(x,W,H,0,H*.3);x.fillStyle=a;for(let i=0;i<28;i++){const h=u*(2+Math.abs(Math.sin(t*5+i*.7))*9*hash(i+2));box14(x,W*.3+i*W*.4/28,H-u*9-h/2,u*1.2,h,u*.6)}dot13(x,u*10,H-u*10,u*5);x.fillStyle=b;box14(x,u*8.6,H-u*13,u*2.8,u*5,u*1.4);ring14(x,u*1.5,u*1.5,W-u*3,H-u*3,u*5,u*.8,a)}],
+["Live Stream",(x,W,H,u,a,b,t)=>{x.fillStyle="#e11d48";box14(x,u*5,u*5,u*22,u*9,u*2);x.fillStyle="#fff";x.globalAlpha=.4+.6*Math.abs(Math.sin(t*4));dot13(x,u*9.5,u*9.5,u*1.8);x.globalAlpha=1;say13(x,"LIVE",u*18.5,u*9.8,u*5,"#fff",u*14);x.fillStyle=b+"cc";box14(x,u*29,u*5,u*20,u*9,u*2);say13(x,"👁 2027",u*39,u*9.8,u*4,a,u*18);x.fillStyle=a;x.fillRect(0,H-u*2,W,u*2)}],
+["Reaction Cam",(x,W,H,u,a,b)=>{const s=Math.min(W,H)*.34;ring14(x,W-s-u*5,H-s-u*5,s,s,u*4,u*1.6,a);x.fillStyle=b+"d9";box14(x,u*5,u*5,W*.36,u*9,u*4.5);x.fillStyle=a;box14(x,u*10,u*8,W*.26,u*3,u*1.5);ring14(x,u*1.5,u*1.5,W-u*3,H-u*3,0,u*3,b)}],
+["Gaming HUD",(x,W,H,u,a,b,t)=>{x.fillStyle=b;poly13(x,[[0,0],[W*.34,0],[W*.29,u*11],[0,u*11]]);x.fillStyle=a;x.fillRect(u*4,u*4,W*.2,u*3);x.fillStyle="#fff";x.fillRect(u*4,u*4,W*.2*(.5+.5*Math.abs(Math.sin(t*.7))),u*3);x.strokeStyle=a;x.lineWidth=u;for(const[p,q,dx,dy]of[[W-u*3,u*3,-1,1],[u*3,H-u*3,1,-1],[W-u*3,H-u*3,-1,-1]]){x.beginPath();x.moveTo(p+dx*u*14,q);x.lineTo(p,q);x.lineTo(p,q+dy*u*14);x.stroke()}}],
+["Webinar",(x,W,H,u,a,b)=>{x.fillStyle=b;x.fillRect(0,0,W,u*9);x.fillRect(0,H-u*9,W,u*9);x.fillStyle=a;box14(x,u*4,u*3,W*.28,u*3,u*1.5);box14(x,W-u*22,u*2,u*18,u*5,u*2.5);for(let i=0;i<4;i++)dot13(x,W/2+(i-1.5)*u*9,H-u*4.5,u*2.4)}],
+["Tutorial Steps",(x,W,H,u,a,b,t)=>{const n=Math.floor(t/2)%4;for(let i=0;i<4;i++){x.fillStyle=i<=n?a:b+"cc";dot13(x,u*8,H/2+(i-1.5)*u*13,u*4.6);say13(x,String(i+1),u*8,H/2+(i-1.5)*u*13+u*.4,u*5,i<=n?b:a,u*8)}x.fillStyle=a;x.fillRect(0,0,W*((t/8)%1),u*1.6)}],
+["Quote Card",(x,W,H,u,a,b)=>{x.fillStyle=b+"b3";hole14(x,W,H,u*6,u*6,u*6,u*6,u*4);say13(x,"“",u*14,u*16,u*30,a,u*20,"900");say13(x,"”",W-u*14,H-u*6,u*30,a,u*20,"900");ring14(x,u*6,u*6,W-u*12,H-u*12,u*4,u*.7,a)}],
+["Vlog Stamp",(x,W,H,u,a,b,t)=>{ring14(x,u*3,u*3,W-u*6,H-u*6,u*6,u*2,"#fff");at14(x,W-u*14,u*14,Math.sin(t*2)*.15,()=>{x.fillStyle=a;ngon(x,14,u*10,.86);say13(x,"VLOG",0,u*.5,u*5.4,b,u*15,"900")});x.fillStyle=a;at14(x,u*11,H-u*11,t,()=>MOTIFS[6][1](x,u*7))}],
+["Spotlight",(x,W,H,u,a,b,t)=>{const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,b+"00");g.addColorStop(1,b+"f2");x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle=a;for(let i=0;i<14;i++){x.globalAlpha=Math.abs(Math.sin(t*2+i));const p=hash(i)<.5?hash(i+4)*W*.18:W-hash(i+4)*W*.18;at14(x,p,H*hash(i+9),0,()=>ngon(x,4,u*2.5,.25))}}],
+["Modern Split",(x,W,H,u,a,b,t)=>{const k=u*(1+Math.sin(t*2)*.4);x.fillStyle=b;poly13(x,[[0,H],[0,H*.55],[W*.09+k,H]]);poly13(x,[[W,0],[W,H*.45],[W*.91-k,0]]);x.strokeStyle=a;x.lineWidth=u*1.4;x.beginPath();x.moveTo(0,H*.47);x.lineTo(W*.13+k,H);x.moveTo(W,H*.53);x.lineTo(W*.87-k,0);x.stroke()}]];
+/* cards with the person's own words_15: premium frames, start frames, end frames */
+const bar5=(x,cx,cy,w,h,col,r)=>{x.fillStyle=col;box14(x,cx-w/2,cy-h/2,w,h,r??h/2)};
+const VB=[["Title lower third",(x,W,H,u,a,b,T,S)=>{x.fillStyle=b+"e6";x.fillRect(u*5,H-u*27,W*.72,u*14);x.fillStyle=a;x.fillRect(u*5,H-u*27,u*2,u*21);x.fillRect(u*7,H-u*13,W*.55,u*7);x.textAlign="left";x.textBaseline="middle";x.fillStyle=on5(b);x.font=`800 ${u*7}px sans-serif`;x.fillText(T,u*11,H-u*20,W*.64);x.fillStyle=b;x.font=`700 ${u*4}px sans-serif`;x.fillText(S,u*11,H-u*9.4,W*.5)}],
+["News headline",(x,W,H,u,a,b,T,S)=>{x.fillStyle=b;x.fillRect(0,H-u*22,W,u*14);x.fillStyle=a;x.fillRect(0,H-u*8,W,u*8);say13(x,T,W/2,H-u*15,u*7.5,on5(b),W*.94);say13(x,S,W/2,H-u*4,u*4.4,b,W*.94)}],
+["Top and bottom titles",(x,W,H,u,a,b,T,S)=>{shade(x,W,H,H*.25,H*.25);say13(x,T,W/2,u*10,u*8,bright5(a),W*.92);say13(x,S,W/2,H-u*9,u*5,"#fff",W*.92);ring14(x,u*2,u*2,W-u*4,H-u*4,u*3,u*.8,a)}],
+["Badge corner",(x,W,H,u,a,b,T,S)=>{bar5(x,u*5+W*.21,u*11,W*.42,u*12,b,u*3);say13(x,T,u*5+W*.21,u*11,u*5,a,W*.38);bar5(x,W/2,H-u*9,W*.6,u*9,a);say13(x,S,W/2,H-u*9,u*4.4,b,W*.54)}],
+["Gold certificate",(x,W,H,u,a,b,T,S)=>{VF[17][1](x,W,H,u,a,b,0);bar5(x,W/2,u*7,W*.6,u*10,b,u*2);say13(x,T,W/2,u*7,u*5.4,a,W*.56);bar5(x,W/2,H-u*7,W*.56,u*9,b,u*2);say13(x,S,W/2,H-u*7,u*4.2,a,W*.52)}],
+["Exam alert",(x,W,H,u,a,b,T,S,t)=>{const p=1+.03*Math.sin(t*5);ring14(x,u*1.8,u*1.8,W-u*3.6,H-u*3.6,0,u*3.6,a);bar5(x,W/2,u*9,W*.66*p,u*11,a,u*2);say13(x,T,W/2,u*9,u*6,b,W*.6);x.fillStyle=b;x.fillRect(u*3.6,H-u*14,W-u*7.2,u*10.4);say13(x,S,W/2,H-u*8.8,u*4.8,a,W*.86)}]];
+const card5=(fn)=>(x,W,H,u,a,b,T,S,t,end)=>{const k=Math.min(1,(t||0)/.6),e=1-(1-k)**3;fn(x,W,H,u,a,b,T,S,t||0,e,end)};
+const words5=(x,W,H,u,T,S,c1,c2,e,y=.45)=>{x.save();x.translate(0,(1-e)*u*14);x.globalAlpha*=e;say13(x,T,W/2,H*y,u*11,c1,W*.84,"900");x.fillStyle=c2;x.fillRect(W/2-u*16*e,H*y+u*9,u*32*e,u*1.2);say13(x,S,W/2,H*y+u*17,u*5.4,c2,W*.84,"600");x.restore()};
+const VC=[["Solid classic",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=b;x.fillRect(0,0,W,H);ring14(x,u*4,u*4,W-u*8,H-u*8,0,u*.8,a);words5(x,W,H,u,T,S,on5(b),lit5(b)===lit5(a)?on5(b):a,e)})],
+["Gradient wave",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=grad5(x,W,H,b,"#000000");x.fillRect(0,0,W,H);x.fillStyle=a+"55";x.beginPath();x.moveTo(0,H);for(let i=0;i<=20;i++)x.lineTo(W*i/20,H*.82+Math.sin(i*.6+t*2)*u*4);x.lineTo(W,H);x.fill();words5(x,W,H,u,T,S,"#ffffff",bright5(a),e)})],
+["Split reveal",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=b;x.fillRect(-W*(1-e),0,W,H/2);x.fillRect(W*(1-e),H/2,W,H/2);x.fillStyle=a;x.fillRect(0,H/2-u*.5,W*e,u);words5(x,W,H,u,T,S,on5(b),lit5(b)===lit5(a)?on5(b):a,e,.38)})],
+["Circle focus",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=b;x.fillRect(0,0,W,H);x.strokeStyle=a;x.lineWidth=u*1.4;for(const[r,s]of[[.42,1],[.48,-1]]){x.beginPath();x.arc(W/2,H/2,Math.min(W,H)*r*e+1,t*s,t*s+R5*.72);x.stroke()}words5(x,W,H,u,T,S,on5(b),lit5(b)===lit5(a)?on5(b):a,e)})],
+["Spark burst",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=b;x.fillRect(0,0,W,H);x.fillStyle=a;for(let i=0;i<50;i++){const an=hash(i)*R5,r=Math.hypot(W,H)*.5*hash(i+4)*e;x.globalAlpha=.25+.55*Math.abs(Math.sin(t*3+i));at14(x,W/2+Math.cos(an)*r,H/2+Math.sin(an)*r,0,()=>ngon(x,4,u*(1+hash(i+2)*2.5),.2))}x.globalAlpha=1;words5(x,W,H,u,T,S,on5(b),lit5(b)===lit5(a)?on5(b):a,e)})],
+["Glass over video",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=b+"a6";x.fillRect(0,0,W,H);x.fillStyle="#ffffff22";box14(x,W*.07,H*.28,W*.86,H*.46,u*6);ring14(x,W*.07,H*.28,W*.86,H*.46,u*6,u*.7,"#ffffffaa");words5(x,W,H,u,T,S,on5(b),lit5(b)===lit5(a)?on5(b):a,e)})],
+["Big stripe",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=b;x.fillRect(0,0,W,H);at14(x,W/2,H*.47,-.08,()=>{x.fillStyle=a;x.fillRect(-W,-u*11,W*2*e,u*22)});say13(x,T,W/2,H*.47,u*10,b,W*.86,"900");say13(x,S,W/2,H*.68,u*5.4,on5(b),W*.84,"600")})],
+["Cinema",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle="#000";x.fillRect(0,0,W,H);glow14(x,W,H,W/2,H/2,Math.max(W,H)*.5,b,"cc");x.fillStyle="#000";x.fillRect(0,0,W,H*.12);x.fillRect(0,H*.88,W,H*.12);words5(x,W,H,u,T,S,bright5(a),"#ffffff",e)})],
+["Paper white",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle="#fdfbf5";x.fillRect(0,0,W,H);x.fillStyle=b;x.fillRect(0,0,u*5,H);x.fillStyle=a;x.fillRect(u*5,0,u*2,H);words5(x,W,H,u,T,S,dark5(b),"#374151",e)})],
+["Follow buttons",card5((x,W,H,u,a,b,T,S,t,e)=>{x.fillStyle=b;x.fillRect(0,0,W,H);words5(x,W,H,u,T,S,on5(b),lit5(b)===lit5(a)?on5(b):a,e,.3);const p=1+.05*Math.sin(t*6);["👍 Like","↗ Share","🔔 Follow"].forEach((s,i)=>{const cx=W/2+(i-1)*Math.min(u*32,W*.31),w=Math.min(u*29,W*.29);bar5(x,cx,H*.72,w*(i===2?p:1),u*12,i===2?a:"#ffffff");say13(x,s,cx,H*.72,u*4.4,i===2?on5(a):"#111827",w*.86)})})]];
+const esc5=encodeURIComponent,paintF15=paintF;
+paintF=function(x,W,H,id,time){const q=id.split("|"),p=q[0];if(!["v","w","b","c"].includes(p))return paintF15(x,W,H,id,time);const u=Math.min(W,H)/100,a=+q[1],n=+q[2],t=time||0;x.save();
+  if(p==="v"){const pal=PAL[n%20],style=a%4;let c1=pal[1],c2=pal[2];if(style===1)c2=grad5(x,W,H,pal[2],pal[1]);if(style===2){x.shadowColor=pal[1];x.shadowBlur=u*3*Math.hypot(x.getTransform().a,x.getTransform().b)}
+    x.fillStyle=x.strokeStyle=c1;x.save();VF[a>>2]?.[1](x,W,H,u,c1,c2,t);x.restore();if(style===3){x.fillStyle=c1;for(let i=0;i<4;i++)for(const q2 of[u*3.5,H-u*3.5])at14(x,W*(.38+i*.08),q2,Math.sin(t*2+i)*.3,()=>MOTIFS[((a>>2)+1)%20][1](x,u*2.6))}}
+  else if(p==="w"){const pal=PAL[n%20];x.fillStyle=x.strokeStyle=pal[1];VT[a]?.[1](x,W,H,u,pal[1],pal[2],t)}
+  else if(p==="b"){const pal=PAL[n%20];VB[a]?.[1](x,W,H,u,pal[1],pal[2],decodeURIComponent(q[3]||""),decodeURIComponent(q[4]||""),t)}
+  else{const pal=PAL[n%20];VC[a]?.[1](x,W,H,u,pal[1],pal[2],decodeURIComponent(q[3]||""),decodeURIComponent(q[4]||""),t)}x.restore()};
+/* start and end cards are timed blocks and sit above everything */
+const drawFrame15=drawFrame;
+drawFrame=function(x,W,H,time){drawFrame15(x,W,H,time);for(const o of blocksAt(time))if(o.set.card)paintF(x,W,H,o.set.card,time-o.start)};
+/* ---- the panel ---- */
+const vs=panel2("vframes","🔳","Video Frames",`<div class="rstabs">${[["types","100 types"],["trend","Trending 100"],["best","Best"],["start","▶ Start frame"],["end","⏹ End frame"]].map(([k,n])=>`<button data-vs="${k}">${n}</button>`).join("")}</div>
+<div id="vs_words"><input type="text" id="vs_title" class="vsin" maxlength="60" placeholder="Title"><input type="text" id="vs_sub" class="vsin" maxlength="80" placeholder="Second line"></div>
+<div id="vs_times"><label class="rsrow">Show for<select id="vs_len" class="vebtn"><option value="2">2 seconds</option><option value="3" selected>3 seconds</option><option value="5">5 seconds</option></select></label></div>
+<label class="rsrow" id="vs_whererow">Add to<select id="vs_where" class="vebtn"><option value="all">Whole video</option><option value="time">From red line, 3 seconds</option></select></label>
+<label class="rsrow">Colour<select id="vs_col" class="vebtn"></select></label><select id="vs_type" class="vebtn rsfull"></select><small id="vs_hint"></small><div class="rsgrid two" id="vs_grid"></div>
+<div class="vegrid"><button id="vs_none">✖ Remove frame</button><button id="vs_nocard">✖ Remove start / end</button></div>`,"reelstudio");
+let vsTab="types";const vsText={best:["Right IAS Academy","TNPSC 2027 Batch"],start:["Right IAS Academy","TNPSC 2027 Batch"],end:["Thank you","Follow Right IAS Academy"]};
+for(const[i,[n]]of PAL.entries())$("vs_col").append(new Option(n,i));
+$("vs_title").value="Right IAS Academy";$("vs_sub").value="TNPSC 2027 Batch";
+const words_15=()=>`${esc5($("vs_title").value)}|${esc5($("vs_sub").value)}`;
+function vsPut(id,name){const card=vsTab==="start"||vsTab==="end";
+  if(card){if(!total())return toast("Add your video or photo first");const len=Math.min(+$("vs_len").value,total());mark();proj.overs=proj.overs.filter(o=>!(o.type==="adjust"&&o.role===vsTab));
+    const at=vsTab==="start"?0:Math.max(0,total()-len);let layer=1;while(layer<20&&proj.overs.some(o=>(o.layer||1)===layer&&at<o.start+o.dur&&at+len>o.start))layer++;
+    const o={id:uid(),type:"adjust",role:vsTab,name:(vsTab==="start"?"Start: ":"End: ")+name,start:at,dur:len,x:-9,y:-9,w:0,op:1,layer,set:{card:id}};proj.overs.push(o);sel={kind:"over",id:o.id};refresh();seek(at+Math.min(1,len/2));return toast(o.name+" added")}
+  if($("vs_where").value==="time"){stamp48={name};addBlock({rframe:id});stamp48=null}else{mark();proj.rframe=id;refresh();toast(name+" added to the whole video")}vsMarks()}
+function vsMarks(){vs.querySelectorAll(".rsitem[data-id]").forEach(b=>b.classList.toggle("on",b.dataset.id===proj.rframe))}
+function vsTile(id,name){const b=document.createElement("button"),c=document.createElement("canvas");b.className="rsitem";b.title=name;c.width=192;c.height=108;const g=c.getContext("2d"),bg=g.createLinearGradient(0,0,192,108);bg.addColorStop(0,"#5b7c99");bg.addColorStop(1,"#c9a27e");g.fillStyle=bg;g.fillRect(0,0,192,108);paintF(g,192,108,id,1.3);
+  const s=document.createElement("span");s.textContent=name;b.append(c,s);b.dataset.id=id;onPick(b,()=>vsPut(id,name));return b}
+function vsList(){const n=+$("vs_col").value,f=$("vs_type").value;let list=[];
+  if(vsTab==="types")VF.forEach(([name],i)=>{if(f===""||+f===i)VSTYLE.forEach((s,j)=>list.push([`v|${i*4+j}|${(n+i+j*5)%20}`,`${name} · ${s}`]))});
+  else if(vsTab==="trend")VT.forEach(([name],i)=>{if(f===""||+f===i)for(let j=0;j<10;j++){const c=(n+j)%20;list.push([`w|${i}|${c}`,`${name} · ${PAL[c][0]}`])}});
+  else if(vsTab==="best")VB.forEach(([name],i)=>{for(let j=0;j<4;j++){const c=(n+j*3+i)%20;list.push([`b|${i}|${c}|${words_15()}`,`${name} · ${PAL[c][0]}`])}});
+  else VC.forEach(([name],i)=>{if(f===""||+f===i)for(let j=0;j<(f===""?3:20);j++){const c=(n+j+(f===""?i*3:0))%20;list.push([`c|${i}|${c}|${words_15()}`,`${name} · ${PAL[c][0]}`])}});
+  $("vs_grid").replaceChildren(...list.map(([id,name])=>vsTile(id,name)));vsMarks()}
+function vsShow(k){if(vsText[vsTab]&&$("vs_grid").children.length)vsText[vsTab]=[$("vs_title").value,$("vs_sub").value];vsTab=k;if(vsText[k]){$("vs_title").value=vsText[k][0];$("vs_sub").value=vsText[k][1]}const card=k==="start"||k==="end",words5on=card||k==="best";vs.querySelectorAll("[data-vs]").forEach(b=>b.classList.toggle("on",b.dataset.vs===k));
+  $("vs_words").hidden=!words5on;$("vs_times").hidden=!card;$("vs_whererow").hidden=card;const s=$("vs_type"),src=k==="types"?VF:k==="trend"?VT:card?VC:null;s.hidden=!src;s.replaceChildren();
+  if(src){s.append(new Option(k==="types"?"All 100 types":k==="trend"?"All 100 trending":"All designs",""),...src.map(([n],i)=>new Option(n,i)))}
+  $("vs_hint").textContent=(pref.dbl?"Double click":"Tap")+(k==="start"?" to put it at the start.":k==="end"?" to put it at the end.":" to add. Works on any video shape.");vsList()}
+vs.querySelectorAll("[data-vs]").forEach(b=>b.onclick=()=>vsShow(b.dataset.vs));
+$("vs_col").onchange=$("vs_type").onchange=vsList;let vsWait=0;$("vs_title").oninput=$("vs_sub").oninput=()=>{clearTimeout(vsWait);vsWait=setTimeout(vsList,400)};
+$("vs_none").onclick=()=>{mark();delete proj.rframe;proj.overs=proj.overs.filter(o=>o.type!=="adjust"||!("rframe"in o.set&&Object.keys(o.set).length===1));if(sel&&!find(sel))sel=null;refresh();vsMarks()};
+$("vs_nocard").onclick=()=>{mark();proj.overs=proj.overs.filter(o=>o.type!=="adjust"||!o.set.card);if(sel&&!find(sel))sel=null;refresh();toast("Start and end frames removed")};
+lazy.vframes=()=>{if(!$("vs_grid").children.length)vsShow(vsTab)};
+const resetAll15=resetAll;resetAll=async function(v){await resetAll15(v);if(v==="frame"){proj.overs=proj.overs.filter(o=>o.type!=="adjust"||!o.set.card);if(sel&&!find(sel))sel=null;refresh()}};
+{const go=()=>{if(exporting||autoRunning)return;$("vemodes").querySelector('[data-m="manual"]').click();if($("ved").classList.contains("no-tools"))$("vemodes").querySelector('[data-w="tools"]').click();if($("ved").classList.contains("big"))$("vemodes").querySelector('[data-w="big"]').click();showPane("vframes");lazy.vframes();toast("Video Frames is open")};
+const b=document.createElement("button");b.id="vevfbtn";b.textContent="🔳 Frames";$("vereelsbtn").after(b);b.onclick=go;
+const h=document.createElement("button");h.className="vfhome";h.innerHTML="<b>🔳 Video Frames</b><small>Frames for any video, with start and end frames.</small>";h.onclick=go;$("vehome")?.querySelector(".vehbox").append(h)}
+{const st=document.createElement("style");st.textContent=`#ved #vemodes #vevfbtn{background:linear-gradient(90deg,#0f766e,#2563eb);color:#fff;font-weight:800;border:0;white-space:nowrap;min-width:90px}
+#ved.ph #vemodes #vereelsbtn,#ved.ph #vemodes #vevfbtn{flex:1 1 45%;order:4;padding:8px 2px}#ved.ph.land #vemodes #vevfbtn{flex:1 0 auto;order:0}
+#vehome .vfhome{background:linear-gradient(90deg,#0f766e,#2563eb);color:#fff;border:0}#vehome .vehbox{max-height:100%;overflow:auto}
+#ved .vsin{width:100%;box-sizing:border-box;padding:6px;margin:2px 0}#vs_words[hidden],#vs_times[hidden],#ved .rsrow[hidden],#ved .rsfull[hidden]{display:none}`;document.head.append(st)}
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
