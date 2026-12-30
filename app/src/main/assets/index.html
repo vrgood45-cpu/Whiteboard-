@@ -272,6 +272,12 @@ body.cls #ref{top:56px}
 #ved.ph #vemodes{padding:4px 6px;gap:4px;flex-wrap:wrap}#ved.ph #vemodes [data-m]{flex:1 1 30%;padding:7px 2px;font-size:12px}#ved.ph #vemodes [data-w]{flex:1 1 17%;padding:5px 2px}#ved.ph .vesplit{display:none}#ved.ph #vemodes em{font-size:11px}#ved.ph.land #vemodes em{display:none}
 #ved.ph #vestudio{padding:3px 6px}#ved.ph #vestudio .verow{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}#ved.ph #vestudio .verow>*{flex:none;white-space:nowrap}#ved.ph #vslist img{height:32px}#ved.ph #vslist small{display:none}#ved.ph #vslist button{width:52px}
 #ved.ph.big{padding-bottom:0}#ved.ph.big #veview{flex:1;height:auto}
+
+#ved #vemodes button.mode-on{background:#ffd400;border-color:#ffd400;color:#101a30;font-weight:700}
+.vecapsw{display:flex;gap:4px;align-items:center;flex:none;font-size:12px;white-space:nowrap;cursor:pointer;color:#dbe4ff}#vehome .vecapsw{margin:-2px 0 8px;justify-content:center}
+.vlrow{display:flex;gap:6px;margin:6px 0}#ved .vlrow .veitem{flex:1;display:flex;gap:8px;align-items:center;text-align:left;overflow:hidden}.vlrow img{width:36px;height:36px;object-fit:contain;flex:none}#vl_cat{width:100%;margin:6px 0}
+#vepanes [data-pane="water"] .vecheck{display:flex;margin:6px 0}.veplace{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+#ved.ph #vemodes .vecapsw{flex:1 1 100%;justify-content:center;order:5}#ved.ph.land #vemodes .vecapsw{flex:none;order:0}
 </style></head><body>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div class="dock" id="dock">
@@ -3188,7 +3194,7 @@ function parts(len){const c=find(sel);if(!c||sel.kind!=="clip")return toast("Sel
   proj.clips.splice(i,1,...Array.from({length:n},(_,k)=>c.type==="video"?{...c,id:uid(),in:c.in+k*len*c.speed,out:Math.min(c.out,c.in+(k+1)*len*c.speed)}:{...c,id:uid(),dur:Math.min(len,c.dur-k*len)}));sel={kind:"clip",id:proj.clips[i].id};refresh();toast(`Cut into ${n} parts`)}
 $("veparts").onchange=e=>{const v=+e.target.value;e.target.value="";if(v)parts(v)};
 /* ---- saving ---- */
-function used(){tabs[cur].proj=proj;const ids=new Set();for(const x of tabs)for(const o of [...(x.proj?.clips||[]),...(x.proj?.overs||[]),...(x.proj?.audio||[]),...(x.proj?.parked||[])]){if(o.aid)ids.add(o.aid);if(o.bgaid)ids.add(o.bgaid);if(o.snd)ids.add(o.snd.aid);if(o.orig)ids.add(o.orig.aid)}return[...ids].filter(id=>assets.has(id))}
+function used(){tabs[cur].proj=proj;const ids=new Set();for(const x of tabs)for(const o of [...(x.proj?.clips||[]),...(x.proj?.overs||[]),...(x.proj?.audio||[]),...(x.proj?.parked||[])]){if(o.aid)ids.add(o.aid);if(o.bgaid)ids.add(o.bgaid);if(o.snd)ids.add(o.snd.aid);if(o.orig)ids.add(o.orig.aid)}for(const x of tabs){if(x.proj?.wm?.aid)ids.add(x.proj.wm.aid);if(x.proj?.userframe)ids.add(x.proj.userframe)}return[...ids].filter(id=>assets.has(id))}
 let db=null;
 const idb=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open("rightias-video",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const store2=(mode,fn)=>idb().then(d=>new Promise((ok,no)=>{const tx=d.transaction("kv",mode),r=fn(tx.objectStore("kv"));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)}));
@@ -4160,6 +4166,159 @@ viewKey=function(k){if(exporting)return;const part={1:"tools",2:"props",3:"time"
   if(part){if(box.classList.contains("big"))bigView();setView(part)}else if(k==="h"){const any=view.tools||view.props||view.time;allParts(!any)}else if(k==="g"){pref.safe=!pref.safe;savePref();toast(pref.safe?"Safe zone guide on":"Safe zone guide off")}else if(k==="/"){keys46.hidden=!keys46.hidden}else viewKey0(k)};
 new MutationObserver(()=>{if(box.hidden){set46.hidden=keys46.hidden=true}else requestAnimationFrame(device)}).observe(box,{attributes:true,attributeFilter:["hidden"]});
 addEventListener("resize",device);lookPref();device();
+/* ---- captions only when asked ---- */
+DEF.captions=false;if(pref.captions===undefined)pref.captions=false;if(pref.dbl===undefined)pref.dbl=true;PREF0.captions=false;PREF0.dbl=true;
+$("vc_captions").checked=pref.captions;$("vc_captions").parentElement.lastChild.textContent=" Auto captions (needs internet)";
+function setCaptions(on){pref.captions=on;savePref();for(const k of box.querySelectorAll(".vecapsw input"))k.checked=on;$("vc_captions").checked=on;if(series){series.prefs.captions=on;if(!on){series.caps=null;series.first=null}}toast(on?"Auto captions: ON for the next AI edit":"Auto captions: OFF")}
+const capSwitch=()=>{const l=document.createElement("label"),k=document.createElement("input");l.className="vecapsw";k.type="checkbox";k.checked=pref.captions;k.onchange=()=>setCaptions(k.checked);l.append(k," Auto captions");return l};
+home.querySelector('[data-m="auto"]').after(capSwitch());$("vemodes").querySelector('[data-m="auto"]').after(capSwitch());
+oneClick=function(){needMedia(()=>{if(stale())startSeries();series.prefs={...DEF,captions:pref.captions};if(!pref.captions){series.caps=null;series.first=null}newDesign()})};
+/* a ready set must not switch captions on by itself */
+$("veaisets").addEventListener("click",()=>{if(pref.captions)return;for(const a of AI)if(/caption/i.test(a.name)&&/speech|auto/i.test(a.name))pickAI(a,false);paintAI()});
+/* ---- yellow shows the way of editing in use ---- */
+let modeNow="manual";
+function setMode(m){modeNow=m;for(const b of box.querySelectorAll("#vemodes [data-m]")){b.classList.remove("main");b.classList.toggle("mode-on",b.dataset.m===m);b.setAttribute("aria-pressed",b.dataset.m===m)}}
+box.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b&&/^(auto|custom|manual)$/.test(b.dataset.m))setMode(b.dataset.m)},true);
+$("vc_go").addEventListener("click",()=>setMode("custom"));setMode("manual");
+/* ---- watermark ---- */
+const WM0={on:false,type:"text",text:"Right IAS Academy",color:"#ffffff",size:5,opacity:60,x:96,y:94,rot:0,tile:false,motion:"none",font:"sans-serif",plate:false};
+const wmImg=new Map();
+function picOf(aid){let m=wmImg.get(aid);if(!m&&assets.has(aid)){m=new Image();m.onload=()=>show();m.src=assets.get(aid).url;wmImg.set(aid,m)}return m&&m.complete&&m.naturalWidth?m:null}
+function drawWM(x,W,H,time){const w=proj.wm;if(!w||!w.on)return;const u=Math.min(W,H)/100;x.save();x.globalAlpha=w.opacity/100;
+  const im=w.type==="image"?picOf(w.aid):null;if(w.type==="image"&&!im){x.restore();return}
+  let tw,th;if(im){tw=w.size*u*3;th=tw*im.naturalHeight/im.naturalWidth}else{x.font=`700 ${w.size*u}px ${w.font}`;tw=x.measureText(w.text).width;th=w.size*u*1.2}
+  const one=(cx,cy)=>{x.save();x.translate(cx,cy);x.rotate(w.rot*Math.PI/180);if(im)x.drawImage(im,-tw/2,-th/2,tw,th);else{if(w.plate){x.fillStyle="rgba(0,0,0,.55)";x.fillRect(-tw/2-u,-th/2,tw+u*2,th)}x.fillStyle=w.color;x.textAlign="center";x.textBaseline="middle";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=u;x.fillText(w.text,0,0)}x.restore()};
+  if(w.tile){for(let r=0,y=th;y<H+th;y+=th*4,r++)for(let cx=(r%2)*(tw*.7);cx<W+tw;cx+=tw*1.5)one(cx,y)}
+  else{const fx=Math.max(1,W-tw),fy=Math.max(1,H-th),tri=v=>{const m=((v%2)+2)%2;return m>1?2-m:m};let px=tw/2+fx*w.x/100,py=th/2+fy*w.y/100;
+    if(w.motion==="float")py+=Math.sin(time*2)*u*1.5;if(w.motion==="bounce"){px=tw/2+fx*tri(w.x/100+time*.11);py=th/2+fy*tri(w.y/100+time*.17)}if(w.motion==="scroll")px=((time*.12+w.x/100)%1)*(W+tw)-tw/2;one(px,py)}
+  x.restore()}
+/* ---- 100 more reel and video frames, 100 photo frames ---- */
+const PAIRS=[["Gold","#e0a526","#5c3d00"],["White","#ffffff","#9aa5b1"],["Red","#e53935","#7f0000"],["Blue","#29b6f6","#0d3b66"],["Green","#66bb6a","#1b5e20"]];
+const ring=(x,W,H,t)=>{x.beginPath();x.rect(0,0,W,H);x.rect(t,t,W-2*t,H-2*t);x.fill("evenodd")};
+const edge=(W,H,step,fn)=>{for(let a=step/2;a<W;a+=step){fn(a,0,0);fn(a,H,1)}for(let b=step*1.5;b<H-step;b+=step){fn(0,b,2);fn(W,b,3)}};
+const dot=(x,cx,cy,r)=>{x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
+const corners=(W,H,fn)=>{for(const[a,b,dx,dy]of[[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]])fn(a,b,dx,dy)};
+const grad=(x,W,H,a,b)=>{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,a);return g};
+const star=(x,cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*k,cy+Math.sin(a)*k)}x.closePath();x.fill()};
+const RF={
+ bold:["Bold border",(x,W,H,u)=>ring(x,W,H,u*3)],
+ twin:["Twin line",(x,W,H,u,a)=>{x.lineWidth=u;x.strokeRect(u,u,W-2*u,H-2*u);x.lineWidth=u*.4;x.strokeRect(u*3,u*3,W-6*u,H-6*u)}],
+ dash:["Dashed",(x,W,H,u)=>{x.lineWidth=u*1.2;x.setLineDash([u*5,u*3]);x.strokeRect(u*2,u*2,W-4*u,H-4*u)}],
+ dotted:["Dot line",(x,W,H,u)=>edge(W,H,u*5,(a,b,s)=>dot(x,s===2?u*2:s===3?W-u*2:a,s===0?u*2:s===1?H-u*2:b,u*1.1))],
+ tri:["Corner triangles",(x,W,H,u)=>corners(W,H,(a,b,dx,dy)=>{x.beginPath();x.moveTo(a,b);x.lineTo(a+dx*u*18,b);x.lineTo(a,b+dy*u*18);x.fill()})],
+ sides:["Side bars",(x,W,H,u)=>{x.fillRect(0,0,u*4,H);x.fillRect(W-u*4,0,u*4,H)}],
+ bars:["Top and bottom bars",(x,W,H,u,a,b)=>{x.fillRect(0,0,W,H*.07);x.fillRect(0,H*.93,W,H*.07);x.fillStyle=b;x.fillRect(0,H*.07,W,u);x.fillRect(0,H*.93-u,W,u)}],
+ blend:["Colour blend border",(x,W,H,u,a,b)=>{x.fillStyle=grad(x,W,H,a,b);ring(x,W,H,u*3.5)}],
+ glow:["Neon glow",(x,W,H,u,a)=>{x.shadowColor=a;x.shadowBlur=u*4;x.lineWidth=u*.8;x.strokeRect(u*3,u*3,W-6*u,H-6*u);x.strokeRect(u*3,u*3,W-6*u,H-6*u)}],
+ shade:["Soft edge shade",(x,W,H,u,a)=>{const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.55);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,a);x.fillStyle=g;x.fillRect(0,0,W,H)}],
+ chevron:["Chevrons",(x,W,H,u)=>corners(W,H,(a,b,dx,dy)=>{x.lineWidth=u*1.4;for(let k=1;k<4;k++){x.beginPath();x.moveTo(a+dx*u*5*k,b+dy*u);x.lineTo(a+dx*u,b+dy*u);x.lineTo(a+dx*u,b+dy*u*5*k);x.stroke()}})],
+ checks:["Checker border",(x,W,H,u,a,b)=>{const s=u*3;for(let i=0;i*s<W;i++){x.fillStyle=i%2?a:b;x.fillRect(i*s,0,s,s);x.fillRect(i*s,H-s,s,s)}for(let i=1;i*s<H-s;i++){x.fillStyle=i%2?a:b;x.fillRect(0,i*s,s,s);x.fillRect(W-s,i*s,s,s)}}],
+ candy:["Candy stripes",(x,W,H,u,a,b)=>{x.beginPath();x.rect(0,0,W,H);x.rect(u*3,u*3,W-6*u,H-6*u);x.clip("evenodd");x.fillRect(0,0,W,H);x.strokeStyle=b;x.lineWidth=u*2;for(let i=-H;i<W;i+=u*5){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke()}}],
+ scallop:["Scallop edge",(x,W,H,u)=>edge(W,H,u*6,(a,b)=>dot(x,a,b,u*3.2))],
+ stars:["Star corners",(x,W,H,u)=>corners(W,H,(a,b,dx,dy)=>{star(x,a+dx*u*8,b+dy*u*8,u*6);star(x,a+dx*u*18,b+dy*u*5,u*3);star(x,a+dx*u*5,b+dy*u*18,u*3)})],
+ hearts:["Heart corners",(x,W,H,u)=>corners(W,H,(a,b,dx,dy)=>{x.font=`${u*9}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText("♥",a+dx*u*7,b+dy*u*7)})],
+ confetti:["Confetti edge",(x,W,H,u,a,b,time)=>{for(let i=0;i<90;i++){const r=k=>((Math.sin(i*k)*43758.5)%1+1)%1,side=i%4,p=r(12.9),d=r(78.2)*u*7,px=side<2?p*W:side===2?d:W-d,py=side===0?d:side===1?H-d:p*H;x.fillStyle=i%2?a:b;x.save();x.translate(px,py);x.rotate(i+time);x.fillRect(-u,-u*.5,u*2,u);x.restore()}}],
+ window:["Rounded window",(x,W,H,u)=>{x.beginPath();x.rect(0,0,W,H);x.roundRect(u*4,u*4,W-8*u,H-8*u,u*10);x.fill("evenodd")}],
+ ticket:["Ticket notches",(x,W,H,u,a,b)=>{ring(x,W,H,u*3);x.fillStyle=b;for(let y=H*.2;y<H*.9;y+=H*.2){dot(x,0,y,u*4);dot(x,W,y,u*4)}}],
+ rings:["Circle corners",(x,W,H,u)=>corners(W,H,(a,b)=>{x.lineWidth=u;for(let k=1;k<4;k++){x.beginPath();x.arc(a,b,u*5*k,0,7);x.stroke()}})]};
+const PF={
+ wood:["Wooden frame",(x,W,H,u,a)=>{x.fillStyle=grad(x,W,H,"#8d5524","#5d3617");ring(x,W,H,u*6);x.strokeStyle=a;x.lineWidth=u*.7;x.strokeRect(u*6,u*6,W-12*u,H-12*u)}],
+ gilt:["Ornate frame",(x,W,H,u,a,b)=>{x.fillStyle=grad(x,W,H,a,b);ring(x,W,H,u*6);x.fillStyle=b;edge(W,H,u*6,(p,q,s)=>dot(x,s===2?u*3:s===3?W-u*3:p,s===0?u*3:s===1?H-u*3:q,u*1.4))}],
+ polar:["Polaroid card",(x,W,H,u,a)=>{x.fillStyle="#fafafa";x.beginPath();x.rect(0,0,W,H);x.rect(u*4,u*4,W-8*u,H-u*22);x.fill("evenodd");x.fillStyle=a;x.fillRect(W*.3,H-u*9,W*.4,u)}],
+ gallery:["Gallery frame",(x,W,H,u,a)=>{x.fillStyle="#111";ring(x,W,H,u*3);x.fillStyle="#f4f1ea";x.save();x.beginPath();x.rect(u*3,u*3,W-6*u,H-6*u);x.rect(u*8,u*8,W-16*u,H-16*u);x.fill("evenodd");x.restore();x.strokeStyle=a;x.lineWidth=u*.5;x.strokeRect(u*8,u*8,W-16*u,H-16*u)}],
+ mat:["Colour mat",(x,W,H,u,a,b)=>{x.fillStyle=a;ring(x,W,H,u*7);x.strokeStyle=b;x.lineWidth=u;x.strokeRect(u*5,u*5,W-10*u,H-10*u)}],
+ stamp:["Postage stamp",(x,W,H,u,a)=>{x.fillStyle="#fff";ring(x,W,H,u*5);x.fillStyle=a;edge(W,H,u*4.5,(p,q)=>dot(x,p,q,u*1.6))}],
+ tape:["Taped photo",(x,W,H,u,a)=>{x.fillStyle="#fff";ring(x,W,H,u*2.5);x.fillStyle=a;x.globalAlpha=.8;corners(W,H,(p,q,dx,dy)=>{x.save();x.translate(p+dx*u*6,q+dy*u*6);x.rotate(-dx*dy*Math.PI/4);x.fillRect(-u*10,-u*2.5,u*20,u*5);x.restore()})}],
+ album:["Album corners",(x,W,H,u,a)=>{x.fillStyle=a;corners(W,H,(p,q,dx,dy)=>{x.beginPath();x.moveTo(p,q);x.lineTo(p+dx*u*13,q);x.lineTo(p,q+dy*u*13);x.fill()});x.strokeStyle=a;x.lineWidth=u*.5;x.strokeRect(u*3,u*3,W-6*u,H-6*u)}],
+ vintage:["Vintage fade",(x,W,H,u,a,b)=>{const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.52);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(70,45,20,.85)");x.fillStyle=g;x.fillRect(0,0,W,H);x.lineWidth=u*.8;x.strokeRect(u*3,u*3,W-6*u,H-6*u)}],
+ shadow:["Shadow box",(x,W,H,u,a)=>{x.shadowColor="#000";x.shadowBlur=u*6;x.fillStyle=a;ring(x,W,H,u*4)}],
+ bevel:["Bevel frame",(x,W,H,u,a,b)=>{const t=u*6,side=(pts,c)=>{x.fillStyle=c;x.beginPath();pts.forEach(p=>x.lineTo(...p));x.fill()};side([[0,0],[W,0],[W-t,t],[t,t]],a);side([[0,0],[t,t],[t,H-t],[0,H]],a);side([[W,0],[W,H],[W-t,H-t],[W-t,t]],b);side([[0,H],[t,H-t],[W-t,H-t],[W,H]],b)}],
+ rope:["Rope frame",(x,W,H,u,a,b)=>edge(W,H,u*2.6,(p,q,s)=>{const cx=s===2?u*2.5:s===3?W-u*2.5:p,cy=s===0?u*2.5:s===1?H-u*2.5:q;x.fillStyle=a;dot(x,cx,cy,u*1.9);x.fillStyle=b;dot(x,cx+u*.5,cy+u*.5,u*.8)})],
+ stone:["Marble frame",(x,W,H,u,a,b)=>{x.fillStyle="#eceff1";ring(x,W,H,u*6);x.beginPath();x.rect(0,0,W,H);x.rect(u*6,u*6,W-12*u,H-12*u);x.clip("evenodd");x.strokeStyle=b;x.globalAlpha=.5;x.lineWidth=u*.3;for(let i=0;i<40;i++){const p=(i*137)%W,q=(i*211)%H;x.beginPath();x.moveTo(p,q-u*14);x.bezierCurveTo(p+u*9,q-u*5,p-u*7,q+u*4,p+u*5,q+u*14);x.stroke()}}],
+ metal:["Metal frame",(x,W,H,u,a,b)=>{const g=x.createLinearGradient(0,0,W,H);for(let i=0;i<=10;i++)g.addColorStop(i/10,i%2?a:b);x.fillStyle=g;ring(x,W,H,u*5);x.fillStyle="#333";corners(W,H,(p,q,dx,dy)=>dot(x,p+dx*u*2.5,q+dy*u*2.5,u*1.2))}],
+ matline:["Mat with gold line",(x,W,H,u,a)=>{x.fillStyle="#fdf6e3";ring(x,W,H,u*8);x.strokeStyle=a;x.lineWidth=u;x.strokeRect(u*2.5,u*2.5,W-5*u,H-5*u);x.lineWidth=u*.4;x.strokeRect(u*8,u*8,W-16*u,H-16*u)}],
+ oval:["Oval window",(x,W,H,u,a,b)=>{x.fillStyle=b;x.beginPath();x.rect(0,0,W,H);x.ellipse(W/2,H/2,W*.47,H*.47,0,0,7);x.fill("evenodd");x.strokeStyle=a;x.lineWidth=u*1.5;x.beginPath();x.ellipse(W/2,H/2,W*.47,H*.47,0,0,7);x.stroke()}],
+ arch:["Arch window",(x,W,H,u,a,b)=>{const m=u*5,r=W/2-m,path=()=>{x.moveTo(m,H-m);x.lineTo(m,m+Math.min(r,H*.3));x.ellipse(W/2,m+Math.min(r,H*.3),r,Math.min(r,H*.3),0,Math.PI,0);x.lineTo(W-m,H-m);x.closePath()};x.fillStyle=b;x.beginPath();x.rect(0,0,W,H);path();x.fill("evenodd");x.strokeStyle=a;x.lineWidth=u*1.3;x.beginPath();path();x.stroke()}],
+ torn:["Torn paper",(x,W,H,u,a)=>{const j=(i)=>u*(2.5+2*Math.abs(Math.sin(i*7.3)));x.fillStyle="#f7f3e8";x.beginPath();x.rect(0,0,W,H);let i=0;x.moveTo(j(0),j(1));for(let p=0;p<W;p+=u*3)x.lineTo(p,j(i++));for(let q=0;q<H;q+=u*3)x.lineTo(W-j(i++),q);for(let p=W;p>0;p-=u*3)x.lineTo(p,H-j(i++));for(let q=H;q>0;q-=u*3)x.lineTo(j(i++),q);x.fill("evenodd");x.fillStyle=a;x.fillRect(W*.35,0,W*.3,u*1.6)}],
+ book:["Scrapbook page",(x,W,H,u,a)=>{x.fillStyle=a;ring(x,W,H,u*6);x.fillStyle="#fff";for(let y=u*8;y<H-u*6;y+=u*8){dot(x,u*3,y,u*1.3);x.fillRect(u*3,y-u*.4,u*4.5,u*.8)}}],
+ film:["Photo negative",(x,W,H,u,a)=>{x.fillStyle="#111";x.fillRect(0,0,W,u*9);x.fillRect(0,H-u*9,W,u*9);x.fillStyle="#eee";for(let p=u*2;p<W;p+=u*7){x.fillRect(p,u*2,u*4,u*4);x.fillRect(p,H-u*6,u*4,u*4)}x.fillStyle=a;x.fillRect(0,u*9,W,u*.7);x.fillRect(0,H-u*9.7,W,u*.7)}]};
+const NEWFRAMES=[],PHOTOFRAMES=[];
+for(const[set,list,p]of[[RF,NEWFRAMES,"r"],[PF,PHOTOFRAMES,"p"]])for(const[k,[n]]of Object.entries(set))for(const[cn,a,b]of PAIRS)list.push({id:`${p}|${k}|${a}|${b}`,name:`${n} ${cn}`,cat:n});
+function paintF(x,W,H,id,time){const[p,k,a,b]=id.split("|"),f=(p==="r"?RF:PF)[k];if(!f)return;x.save();x.fillStyle=x.strokeStyle=a;f[1](x,W,H,Math.min(W,H)/100,a,b,time||0);x.restore()}
+const drawFrame3=drawFrame;
+drawFrame=function(x,W,H,time){drawFrame3(x,W,H,time);if(proj.pframe)paintF(x,W,H,proj.pframe,time);if(proj.rframe)paintF(x,W,H,proj.rframe,time);
+  const own=proj.userframe&&picOf(proj.userframe);if(own)x.drawImage(own,0,0,W,H);drawWM(x,W,H,time)};
+function setFrame(key,id){mark();if(id)proj[key]=id;else delete proj[key];refresh();toast(id?"Frame added":"Frame removed")}
+function frameList(host,list,key){library2(host,list,{cat:a=>a.cat,label:a=>a.name,on:a=>proj[key]===a.id,pick:a=>{setFrame(key,a.id);host.redraw()},draw:(b,a)=>{const c=document.createElement("canvas");c.width=54;c.height=80;const x=c.getContext("2d");x.fillStyle="#2a6f7f";x.fillRect(0,0,54,80);paintF(x,54,80,a.id,0);b.append(c,a.name)}})}
+{const pane2=document.querySelector('#vepanes>[data-pane="frames"]'),h=pane2.querySelector("h4"),mk=(title,key)=>{const d=document.createElement("details"),s=document.createElement("summary"),none=document.createElement("button"),v=document.createElement("div");d.className="vesec";s.textContent=title;none.textContent="✕ Remove this frame";none.className="vebtn";none.onclick=()=>setFrame(key,null);d.append(s,none,v);return[d,v]};
+  const[d1,v1]=mk("🖼 Photo frames (100)","pframe"),[d2,v2]=mk("✨ New reel and video frames (100)","rframe");d1.ontoggle=()=>{if(d1.open&&!v1.redraw)frameList(v1,PHOTOFRAMES,"pframe")};d2.ontoggle=()=>{if(d2.open&&!v2.redraw)frameList(v2,NEWFRAMES,"rframe")};h.after(d1,d2)}
+/* ---- 100 video templates and 100 more reel templates ---- */
+const THEMES=[["Navy","#10264a","#e0a526","class","fade"],["Crimson","#8e0000","#ffd54f","crisp","zoom"],["Royal","#311b92","#b388ff","vivid","wipe"],["Forest","#1b5e20","#b9f6ca","warm","push:up"],["Carbon","#111111","#00e5ff","cine","black"],["Sky","#0277bd","#ffffff","cool","slide:left"],["Saffron","#e65100","#fff3e0","gold","circle:centre"],["Berry","#880e4f","#ff80ab","rose","blur:24"],["Slate","#263238","#ffd400","matte","flash:white"],["Teal","#004d40","#64ffda","teal","blindsv:8"]];
+const SUBJECTS={video:[["Full class","Today's full class","RIGHT IAS ACADEMY"],["Test review","Test paper discussion","TEST SERIES"],["Topper talk","How I cleared the exam","SUCCESS STORY"],["Weekly news","This week in current affairs","WEEKLY ROUND UP"],["Syllabus","Syllabus explained","EXAM GUIDE"],["Live doubt","Doubt clearing session","ASK YOUR TEACHER"],["Maths class","Aptitude made easy","MATHS CLASS"],["Tamil class","பொதுத் தமிழ் வகுப்பு","பொதுத் தமிழ்"],["Orientation","Welcome to the new batch","NEW BATCH"],["Interview","Interview guidance","INTERVIEW TIPS"]],
+  reel:[["One liner","One line answer","QUICK REVISION"],["Did you know","Did you know?","GK FACT"],["Countdown","Exam is near!","COUNTDOWN"],["Book tip","Read this book","BOOK LIST"],["Mistake","Don't make this mistake","EXAM TIP"],["Timetable","My study timetable","PLAN"],["Shortcut","Remember it this way","MEMORY TRICK"],["Cut off","Expected cut off","ANALYSIS"],["Join","Join the free class","FREE CLASS"],["Thanks","Thank you, students","OUR FAMILY"]]};
+const vtpl={video:[],reel:[]};
+for(const kind of["video","reel"])SUBJECTS[kind].forEach(([n,hook,head],i)=>THEMES.forEach(([th,bg,col,look,trans],j)=>vtpl[kind].push({name:`${n} · ${th}`,cat:n,kind,hook,head,bg,col,look,trans,rf:Object.keys(RF)[(i+j*2)%20]})));
+function useTemplate(d){mark();proj.aspect=d.kind==="video"?"16:9":"9:16";const vis=proj.clips.filter(c=>c.type!=="title");vis.forEach((c,i)=>{if(c.area==="full")c.fit="blur";c.look=d.look;if(i)c.trans=d.trans});
+  proj.frame={...FRAME,header:d.head,footer:"Right IAS Academy",headbg:d.bg,color:d.col,bar:true};proj.rframe=`r|${d.rf}|${d.col}|${d.bg}`;proj.texts=proj.texts.filter(o=>!o.hook);
+  proj.texts.push({id:uid(),...STYLES.hook[1],text:d.hook,start:0,dur:3,x:.5,y:.2,bg:d.bg,hook:true});sel=null;refresh();toast("Template ready: "+d.name)}
+{const pane2=document.querySelector('#vepanes>[data-pane="templates"]'),h=pane2.querySelector("h4");for(const[kind,title]of[["video","🎬 Video templates 16:9 (100)"],["reel","📱 New reel templates (100)"]]){const d=document.createElement("details"),s=document.createElement("summary"),v=document.createElement("div");d.className="vesec";d.dataset.tk=kind;s.textContent=title;d.append(s,v);
+  d.ontoggle=()=>{if(d.open&&!v.redraw)library2(v,vtpl[kind],{cat:a=>a.cat,label:a=>a.name,pick:useTemplate,draw:(b,a)=>{const sp=document.createElement("span");sp.style.background=`linear-gradient(${a.bg} 0 22%,#2a9d8f 22% 78%,${a.bg} 78%)`;sp.style.borderColor=a.col;sp.textContent=a.hook.split(" ")[0];b.append(sp,a.name)}})};h.after(d)}}
+/* ---- My Library: uploads that stay saved on this device ---- */
+let udb=null;
+const uOpen=()=>udb||(udb=new Promise((ok,no)=>{const r=indexedDB.open("veuser",1);r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const uDo=(mode,fn)=>uOpen().then(d=>new Promise((ok,no)=>{const tx=d.transaction("items",mode),r=fn(tx.objectStore("items"));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)}));
+const CATS=[["music","🎵 Music","audio/*"],["sound","🔔 Sound clips","audio/*"],["sticker","😀 Stickers","image/*"],["avatar","🧑‍🏫 Avatar stickers","image/*"],["image","🖼 Pictures","image/*"],["gif","🎞 GIF","image/gif"],["video","🎬 Video clips","video/*"],["reel","📱 Reels templates",""],["rframe","🔲 Reels frames (PNG)","image/png,image/webp"],["photoframe","🖼 Photo frames (PNG)","image/png,image/webp"]];
+let ucat="music";const uurls=[];
+async function uSave(cat,name,blob,data){try{await uDo("readwrite",s=>s.add({cat,name,blob:blob||null,data:data||null}));return true}catch(e){toast("Could not save. The device storage may be full.");return false}}
+const lib=panel2("mylib","📁","My Library",`<small>Upload once. It stays saved on this device.</small><select id="vl_cat" class="vebtn">${CATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><div class="vegrid"><button id="vl_up" class="main wide">📤 Upload and save</button><button id="vl_sel" class="wide">⭐ Save the selected item</button></div><input type="file" id="vl_file" multiple hidden><div id="vl_list"></div>`,"media");
+async function uPaint(){const list=(await uDo("readonly",s=>s.getAll())).filter(i=>i.cat===ucat),host=$("vl_list");for(const u of uurls.splice(0))URL.revokeObjectURL(u);
+  $("vl_up").textContent=ucat==="reel"?"💾 Save this look as a template":"📤 Upload and save";host.replaceChildren();if(!list.length){const s=document.createElement("small");s.textContent="Nothing saved here yet.";host.append(s)}
+  for(const it of list){const row=document.createElement("div"),b=document.createElement("button"),x=document.createElement("button");row.className="vlrow";b.className="veitem";x.textContent="🗑";x.title="Remove from library";x.className="vehear";
+    if(it.blob&&it.blob.type.startsWith("image")){const im=document.createElement("img"),u=URL.createObjectURL(it.blob);uurls.push(u);im.src=u;im.alt="";b.append(im)}b.append(it.name);b.onclick=()=>uUse(it);
+    x.onclick=async()=>{if(!confirm("Remove “"+it.name+"” from your library?"))return;await uDo("readwrite",s=>s.delete(it.id));uPaint()};row.append(b,x);host.append(row)}}
+async function uUse(it){if(it.cat==="reel"){const d=it.data;mark();proj.aspect=d.aspect;proj.frame=d.frame&&{...d.frame};for(const k of["rframe","pframe","wm","bgfill"])if(d[k])proj[k]=typeof d[k]==="object"?{...d[k]}:d[k];else delete proj[k];
+    proj.clips.filter(c=>c.type!=="title").forEach((c,i)=>{c.look=d.look;if(i)c.trans=d.trans});proj.texts=proj.texts.filter(o=>!o.hook);for(const q of d.texts||[])proj.texts.push({...q,id:uid()});sel=null;refresh();return toast("Your template is added")}
+  const kind=/music|sound/.test(it.cat)?"audio":it.cat==="video"?"video":"image",aid=await asset(it.blob,it.name,kind);if(!aid)return;mark();const a=assets.get(aid);
+  if(kind==="audio"){const o={id:uid(),aid,name:it.name,start:it.cat==="music"?0:t,in:0,dur:a.dur,vol:it.cat==="music"?.35:.9,loop:it.cat==="music",voice:false,fade:1};proj.audio.push(o);sel={kind:"audio",id:o.id}}
+  else if(it.cat==="video"){const c=newClip({aid,type:"video",name:it.name,out:a.dur,dur:5});proj.clips.push(c);sel={kind:"clip",id:c.id}}
+  else if(it.cat==="rframe"||it.cat==="photoframe")proj.userframe=aid;
+  else{const small=it.cat==="sticker"||it.cat==="avatar",o={id:uid(),aid,type:"image",...newOver(),name:it.name,start:t,dur:small?4:5};if(small){o.w=.24;o.x=.8;o.y=.75}proj.overs.push(o);sel={kind:"over",id:o.id}}
+  refresh();toast("Added: "+it.name)}
+$("vl_cat").onchange=e=>{ucat=e.target.value;uPaint()};
+$("vl_up").onclick=async()=>{if(ucat==="reel"){const c=proj.clips.find(c=>c.type!=="title"),n=prompt("Name for this template","My template");if(!n)return;if(await uSave("reel",n,null,JSON.parse(JSON.stringify({aspect:proj.aspect,frame:proj.frame,rframe:proj.rframe,pframe:proj.pframe,bgfill:proj.bgfill,wm:proj.wm&&proj.wm.type==="text"?proj.wm:null,look:c?.look||"none",trans:proj.clips[1]?.trans||"none",texts:proj.texts.filter(o=>o.hook)}))))toast("Template saved");return uPaint()}
+  const c=CATS.find(c=>c[0]===ucat);$("vl_file").accept=c[2];$("vl_file").click()};
+$("vl_file").onchange=async()=>{const files=[...$("vl_file").files];$("vl_file").value="";const want=/music|sound/.test(ucat)?"audio":ucat==="video"?"video":"image";let n=0;for(const f of files){if(kindOfFile(f)!==want){toast("Skipped "+f.name+": wrong kind of file");continue}if(await uSave(ucat,f.name,f))n++}if(n)toast(n+" saved to your library");uPaint()};
+$("vl_sel").onclick=async()=>{const o=find(sel);if(!o||!o.aid||!assets.has(o.aid))return toast("Tap a video, picture or sound on the timeline first");const a=assets.get(o.aid),cat=a.type==="audio"?"music":a.type==="video"?"video":/gif/.test(a.blob.type)?"gif":"image";if(await uSave(cat,o.name||a.name||"Saved item",a.blob)){$("vl_cat").value=ucat=cat;uPaint();toast("Saved to your library")}};
+lazy.mylib=()=>{uPaint()};
+/* ---- watermark panel ---- */
+const wmp=panel2("water","💧","Watermark",`<label class="vecheck"><input type="checkbox" id="vw_on"> Show watermark</label><div class="veform"><label><span>Type</span><select id="vw_type"><option value="text">Words</option><option value="image">Logo or picture</option></select></label><label><span>Words</span><input type="text" id="vw_text"></label><label><span>Picture</span><input type="file" id="vw_file" accept="image/*"></label><label><span>Colour</span><input type="color" id="vw_color"></label>
+<label><span>Font</span><select id="vw_font"><option value="sans-serif">Plain</option><option value="serif">Classic</option><option value="monospace">Typewriter</option><option value="cursive">Handwriting</option></select></label><label><span>Size</span><input type="range" id="vw_size" min="2" max="14" step=".5"></label><label><span>Strength</span><input type="range" id="vw_opacity" min="10" max="100" step="5"></label><label><span>Left ↔ right</span><input type="range" id="vw_x" min="0" max="100"></label><label><span>Top ↕ bottom</span><input type="range" id="vw_y" min="0" max="100"></label><label><span>Turn</span><input type="range" id="vw_rot" min="-90" max="90" step="5"></label><label><span>Movement</span><select id="vw_motion"><option value="none">Still</option><option value="float">Float</option><option value="bounce">Bounce around</option><option value="scroll">Slide across</option></select></label></div>
+<label class="vecheck"><input type="checkbox" id="vw_plate"> Dark strip behind words</label><label class="vecheck"><input type="checkbox" id="vw_tile"> Repeat all over (stops copying)</label><h4>Place</h4><div class="veplace">${[[2,3],[50,3],[98,3],[2,50],[50,50],[98,50],[2,95],[50,95],[98,95]].map(([a,b],i)=>`<button data-pos="${a},${b}">${"↖⬆↗⬅●➡↙⬇↘"[i]}</button>`).join("")}</div>
+<div class="vegrid"><button id="vw_keep">💾 Save as my watermark</button><button id="vw_use">📌 Use my saved one</button><button id="vw_off" class="wide">✕ Remove watermark</button></div>`,"layout");
+const WMK=["type","text","color","font","size","opacity","x","y","rot","motion","plate","tile","on"];
+function wmPaint(){const w=proj.wm||WM0;for(const k of WMK){const e=$("vw_"+k);if(e.type==="checkbox")e.checked=!!w[k];else e.value=w[k]}}
+let wmMark=null;
+function wmSet(patch,final){if(!wmMark){mark();wmMark=1}proj.wm={...WM0,...proj.wm,...patch};if(final){wmMark=null;refresh()}else show()}
+for(const k of WMK){const e=$("vw_"+k),val=()=>e.type==="checkbox"?e.checked:e.type==="range"?+e.value:e.value;if(e.type==="range"||e.type==="color"||e.type==="text")e.oninput=()=>wmSet(k==="on"?{[k]:val()}:{[k]:val(),on:true});e.onchange=()=>{wmSet(k==="on"?{on:val()}:{[k]:val(),on:true},true);wmPaint()}}
+$("vw_file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const aid=await asset(f,f.name,"image");if(!aid)return;wmSet({aid,type:"image",on:true,size:8},true);wmPaint()};
+wmp.querySelectorAll("[data-pos]").forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.pos.split(",").map(Number);wmSet({x,y,on:true,motion:"none",tile:false},true);wmPaint()});
+$("vw_off").onclick=()=>{mark();delete proj.wm;refresh();wmPaint();toast("Watermark removed")};
+$("vw_keep").onclick=async()=>{if(!proj.wm?.on)return toast("Switch the watermark on first");const w={...proj.wm},blob=w.type==="image"&&assets.get(w.aid)?.blob;delete w.aid;const old=(await uDo("readonly",s=>s.getAll())).filter(i=>i.cat==="wm");for(const i of old)await uDo("readwrite",s=>s.delete(i.id));if(await uSave("wm","My watermark",blob||null,w))toast("Saved. Press “Use my saved one” on any video.")};
+$("vw_use").onclick=async()=>{const it=(await uDo("readonly",s=>s.getAll())).find(i=>i.cat==="wm");if(!it)return toast("Save a watermark first");const w={...WM0,...it.data};if(it.blob)w.aid=await asset(it.blob,"watermark","image");wmSet(w,true);wmPaint()};
+lazy.water=wmPaint;
+const resetAll0=resetAll;
+resetAll=function(v){resetAll0(v);if(v==="all"){series=null;studio.hidden=true}if(v==="frame"||v==="all"){for(const k of["wm","pframe","rframe","userframe"])delete proj[k];refresh();if(pane==="water")wmPaint()}};
+/* ---- double click to add ---- */
+const ITEMS=".veitem,.vecards button,#vestick button,#veavs button,#vestyles button";
+let tapped=null,tapAt=0;
+$("vepanes").addEventListener("click",e=>{const b=e.target.closest(ITEMS);if(!b||!pref.dbl||exporting)return;const now=performance.now();if(b===tapped&&now-tapAt<600){tapped=null;return}tapped=b;tapAt=now;e.stopImmediatePropagation();e.preventDefault();toast("Double click to add")},true);
+/* timeline: double click a part to edit it, double click empty space to add */
+let tlLast="",tlAt=0;
+$("vetl").addEventListener("pointerup",e=>{if(exporting)return;const part=e.target.closest(".veclip,.veitem,[data-id]"),key=sel&&part?sel.kind+sel.id:part?"part":"empty",now=performance.now();if(key===tlLast&&now-tlAt<500){tlLast="";if(key==="empty")insIn.click();else{openPart("props");toast("Edit settings opened")}}else{tlLast=key;tlAt=now}},true);
+{const l=document.createElement("label");l.className="vecheck";l.innerHTML=`<input type="checkbox" id="vs_dbl"> Double click to add`;const k=document.createElement("label");k.className="vecheck";k.innerHTML=`<input type="checkbox" id="vs_captions"> Auto captions in AI edit`;set46.querySelector(".vechecks").append(l,k)}
+$("vs_dbl").onchange=e=>{pref.dbl=e.target.checked;savePref()};$("vs_captions").onchange=e=>setCaptions(e.target.checked);
+const paintSet0=paintSet;
+paintSet=function(){paintSet0();$("vs_dbl").checked=pref.dbl;$("vs_captions").checked=pref.captions};
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
