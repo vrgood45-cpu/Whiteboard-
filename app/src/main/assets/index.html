@@ -4309,7 +4309,7 @@ lazy.water=wmPaint;
 const resetAll0=resetAll;
 resetAll=function(v){resetAll0(v);if(v==="all"){series=null;studio.hidden=true}if(v==="frame"||v==="all"){for(const k of["wm","pframe","rframe","userframe"])delete proj[k];refresh();if(pane==="water")wmPaint()}};
 /* ---- double click to add ---- */
-const ITEMS=".veitem,.vecards button,#vestick button,#veavs button,#vestyles button";
+const ITEMS=".veitem,.vecards button,#vestick button,#veavs button,#vestyles button,[data-x^=\"crop\"],[data-x^=\"rot\"],[data-x^=\"mirror\"],[data-x^=\"flipv\"],[data-x^=\"pos\"],[data-x^=\"size\"],[data-x^=\"fit\"],[data-x^=\"enhance\"],[data-x^=\"blur\"],[data-x^=\"cutout\"],[data-x^=\"green\"],[data-x^=\"add\"],[data-x^=\"speed\"],[data-x^=\"curve\"],[data-x^=\"vol\"],[data-x^=\"vfade\"],[data-x^=\"denoise\"],[data-x^=\"fade\"],[data-x^=\"reverse\"],[data-x^=\"stabilize\"]";
 let tapped=null,tapAt=0;
 $("vepanes").addEventListener("click",e=>{const b=e.target.closest(ITEMS);if(!b||!pref.dbl||exporting)return;const now=performance.now();if(b===tapped&&now-tapAt<600){tapped=null;return}tapped=b;tapAt=now;e.stopImmediatePropagation();e.preventDefault();toast("Double click to add")},true);
 /* timeline: double click a part to edit it, double click empty space to add */
@@ -4319,6 +4319,63 @@ $("vetl").addEventListener("pointerup",e=>{if(exporting)return;const part=e.targ
 $("vs_dbl").onchange=e=>{pref.dbl=e.target.checked;savePref()};$("vs_captions").onchange=e=>setCaptions(e.target.checked);
 const paintSet0=paintSet;
 paintSet=function(){paintSet0();$("vs_dbl").checked=pref.dbl;$("vs_captions").checked=pref.captions};
+/* ---- v48: every tool double click = its own timed part on the timeline ---- */
+SPECIAL.adjust="Tool";
+const TIMED=["look","fx","trans","op","rot","flip","flipv","angle","zoom","px","py","br","co","sat","blurType","fit","green","ai","behind","border2","mask","warm","hue","blur","cl","cr","ct","cb"];
+const PIECE=["speed","curve","vol","vfade","denoise","fade","reverse","stabilize"],STEP=3;
+let stamp48=null,liveFx=null;
+const blocksAt=time=>proj.overs.filter(o=>o.type==="adjust"&&time>=o.start&&time<o.start+o.dur&&!track("L"+(o.layer||1)).hide).sort((a,b)=>(a.layer||1)-(b.layer||1));
+function spot(){const d=total(),at=t>d-.3?Math.max(0,d-STEP):t;return[at,Math.max(.5,Math.min(STEP,d-at))]}
+const roomFor=(at,dur)=>{for(let l=1;l<20;l++)if(!proj.overs.some(o=>(o.layer||1)===l&&at<o.start+o.dur-.01&&at+dur>o.start+.01))return l;return 20};
+function addBlock(set){if(!total())return toast("Add a video or picture first");const[at,dur]=spot(),name=stamp48?.name||"Tool";mark();
+  const o={id:uid(),type:"adjust",name,start:at,dur,x:-9,y:-9,w:0,op:1,layer:roomFor(at,dur),set};proj.overs.push(o);sel={kind:"over",id:o.id};snap=null;refresh();
+  toast(`${name}: added at ${fmt(at)}. Drag it on the timeline to move it`)}
+const setAll48=setAll;
+setAll=function(prop,v){const all=$("vepanes").querySelector(`[data-pane="${pane}"] [data-all]`)?.checked;if(stamp48&&!all&&v!=="none"&&["look","fx","trans"].includes(prop))return addBlock({[prop]:v});setAll48(prop,v)};
+const setPick48=setPick;
+setPick=function(props,msg){const keys=Object.keys(props);
+  if(stamp48&&sel?.kind==="clip"&&!stamp48.piece&&keys.every(k=>TIMED.includes(k))&&keys.some(k=>props[k]&&props[k]!=="none")){const set={...props};for(const k of["flip","flipv","green"])if(k in set)set[k]=true;addBlock(set);if(set.ai)needCut(()=>show());return}
+  setPick48(props,msg)};
+const cropTo48=cropTo;
+cropTo=function(r){if(!stamp48||!r||sel?.kind!=="clip")return cropTo48(r);const c=find(sel),e=el(c),[sw,sh]=e?dims(e):[0,0];if(!sw)return toast("Wait for the video to load");
+  const set={cl:0,cr:0,ct:0,cb:0};if(sw/sh>r)set.cl=set.cr=(1-r*sh/sw)/2;else set.ct=set.cb=(1-sw/sh/r)/2;addBlock(set)};
+/* sound and speed tools change a 3 second piece of the video, cut at the playing line */
+function cutAt(time){const at=clipAt(time);if(!at)return;const{c,s,i}=at,local=time-s,len=clipLen(c);if(local<.15||len-local<.15)return;const a={...c,fout:0},b={...c,id:uid(),trans:"none",fin:0};
+  if(c.type==="video"){a.out=c.in+local*c.speed;b.in=a.out}else{a.dur=local;b.dur=len-local}proj.clips.splice(i,1,a,b)}
+function piece(){const at=clipAt(t);if(!at||track("main").lock)return;mark();const from=Math.max(t,at.s),to=Math.min(at.s+clipLen(at.c),from+STEP);cutAt(from);cutAt(to);const p=clipAt(from+.05);sel={kind:"clip",id:p.c.id};refresh()}
+$("vepanes").addEventListener("click",e=>{const b=e.target.closest(ITEMS);if(!b||exporting)return;const key=(b.dataset.x||"").split(":")[0];
+  stamp48={name:(b.textContent.trim()||b.title||key).slice(0,28),before:{frame:proj.frame&&JSON.stringify(proj.frame),pframe:proj.pframe,rframe:proj.rframe},piece:PIECE.includes(key)};
+  if(b.closest("#vestyles")){if(sel?.kind==="text")sel=null;return}
+  const o=find(sel);if(o&&sel.kind==="over"&&o.type!=="adjust")return;
+  if(stamp48.piece){if(sel?.kind!=="audio")piece()}else{const at=clipAt(t);if(at)sel={kind:"clip",id:at.c.id};else if(o?.type==="adjust")sel=null}
+  setTimeout(()=>stamp48=null,0)},true);
+$("vepanes").addEventListener("click",()=>{const s=stamp48;if(!s)return;const set={},fr=proj.frame&&JSON.stringify(proj.frame);
+  for(const k of["pframe","rframe"])if(proj[k]&&proj[k]!==s.before[k]){set[k]=proj[k];if(s.before[k]===undefined)delete proj[k];else proj[k]=s.before[k]}
+  if(fr&&fr!==s.before.frame&&pane==="frame"){set.frame=proj.frame;proj.frame=s.before.frame?JSON.parse(s.before.frame):null}
+  if($("toast").textContent==="Double click to add")toast("Added");
+  if(Object.keys(set).length&&total())addBlock(set);else if(Object.keys(set).length){Object.assign(proj,set);refresh()}stamp48=null});
+/* draw the timed parts */
+const paint48=paintFrame;
+paintFrame=function(x,W,H,time){const list=blocksAt(time);if(!list.length)return paint48(x,W,H,time);
+  const at=clipAt(time),c=at&&at.c,back=[],keep=(o,k,v)=>{back.push([o,k,k in o,o[k]]);o[k]=v};let trans=null;liveFx=[];
+  for(const b of list)for(const[k,v]of Object.entries(b.set)){if(k==="fx")liveFx.push([v,time-b.start,b.dur]);else if(k==="trans")trans=[v,time-b.start];else if(k==="frame"||k==="pframe"||k==="rframe")keep(proj,k,v);else if(c&&c.type!=="title")keep(c,k,v)}
+  try{paint48(x,W,H,time)}finally{for(const[o,k,had,v]of back.reverse()){if(had)o[k]=v;else delete o[k]}liveFx=null}
+  if(trans&&trans[1]<.6)enter(x,W,H,trans[1]/.6,trans[0])};
+const tmp48=document.createElement("canvas");
+function enter(x,W,H,k,id){tmp48.width=x.canvas.width;tmp48.height=x.canvas.height;tmp48.getContext("2d").drawImage(x.canvas,0,0);const draw=()=>x.drawImage(tmp48,0,0,W,H);
+  x.save();x.filter="none";x.fillStyle=proj.back;x.fillRect(0,0,W,H);
+  if(id.includes(":")||id==="blocks")transX(x,W,H,k,id,draw);
+  else{if(id==="fade")x.globalAlpha=k;else if(id==="black"){x.fillStyle="#000";x.fillRect(0,0,W,H);x.globalAlpha=k}else if(id==="wipe"){x.beginPath();x.rect(0,0,W*k,H);x.clip()}else if(id==="down"){x.beginPath();x.rect(0,0,W,H*k);x.clip()}else if(id==="doors"){x.beginPath();x.rect(W/2*(1-k),0,W*k,H);x.clip()}else if(id==="circle"){x.beginPath();x.arc(W/2,H/2,Math.max(1,Math.hypot(W,H)/2*k),0,7);x.clip()}else if(id==="diamond"){const r=(W+H)/2*k*1.05;x.beginPath();x.moveTo(W/2,H/2-r);x.lineTo(W/2+r,H/2);x.lineTo(W/2,H/2+r);x.lineTo(W/2-r,H/2);x.clip()}else if(id==="up")x.translate(0,H*(1-k));else if(id==="zoom"||id==="spin"){x.globalAlpha=k;x.translate(W/2,H/2);const z=id==="zoom"?1.8-.8*k:Math.max(.05,k);x.scale(z,z);if(id==="spin")x.rotate((1-k)*Math.PI);x.translate(-W/2,-H/2)}else x.translate(W*(1-k),0);draw()}
+  x.restore()}
+const effect48=effect,effectTop48=effectTop;
+effect=function(x,fx,W,H,local,len){effect48(x,fx,W,H,local,len);for(const[f,l,d]of liveFx||[])effect48(x,f,W,H,l,d)};
+effectTop=function(x,fx,W,H,local){effectTop48(x,fx,W,H,local);for(const[f,l]of liveFx||[])effectTop48(x,f,W,H,l)};
+const drawOver48=drawOver;drawOver=function(x,o,W,H,time){if(o.type!=="adjust")drawOver48(x,o,W,H,time)};
+const fields48=fields;
+fields=function(){const o=find(sel);if(o&&sel.kind==="over"&&o.type==="adjust")return[F.num("start","Starts at (s)",0,.1),F.num("dur","Plays for (s)",.3,.5),F.sel("layer","Layer",Array.from({length:20},(_,i)=>[i+1,"Layer "+(i+1)]))];return fields48()};
+const resetAll48=resetAll;
+resetAll=async function(v){await resetAll48(v);const keys={picture:TIMED,effects:["fx","trans"],frame:["frame","pframe","rframe"]}[v];if(!keys)return;
+  proj.overs=proj.overs.filter(o=>o.type!=="adjust"||!Object.keys(o.set).every(k=>keys.includes(k)));if(sel&&!find(sel))sel=null;refresh()};
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
