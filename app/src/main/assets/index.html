@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><script>if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){const rr=function(x,y,w,h,r){const v=[].concat(r||0),m=Math.min(Math.abs(w),Math.abs(h))/2,[a,b=a,c=a,d=b]=v.map(n=>Math.min(n,m));this.moveTo(x+a,y);this.arcTo(x+w,y,x+w,y+h,b);this.arcTo(x+w,y+h,x,y+h,c);this.arcTo(x,y+h,x,y,d);this.arcTo(x,y,x+w,y,a);this.closePath()};CanvasRenderingContext2D.prototype.roundRect=rr;if(window.Path2D)Path2D.prototype.roundRect=rr;if(window.OffscreenCanvasRenderingContext2D)OffscreenCanvasRenderingContext2D.prototype.roundRect=rr}</script>
 <title>Whiteboard</title>
 <style>
 *{box-sizing:border-box}
@@ -5930,4 +5930,21 @@ addEventListener("keydown",e=>{if(!e.altKey||e.ctrlKey||e.metaKey||covered()||!$
 paintPanel();
 })();
 </script>
-</body></html>
+<style id="fit59">
+/* phones and tablets: bars wrap or scroll in one line, the video stays visible */
+#ved.ph header,#ved.tab header{flex-wrap:wrap;overflow:visible;row-gap:4px}
+#ved.ph header [data-v="export2"],#ved.ph header [data-v="close"]{position:static}
+#ved.ph header>*{padding-left:8px;padding-right:8px}
+#ved.ph header select{max-width:120px}
+#ved.ph #vemodes,#ved.tab #vemodes{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
+#ved.ph #vemodes>*,#ved.tab #vemodes>*,#ved.ph #vemodes #vereelsbtn,#ved.ph #vemodes #vevfbtn,#ved.ph #vemodes .vecapsw{flex:1 0 auto!important;order:0!important;padding:7px 9px!important;min-width:max-content!important}
+#ved.ph #veview{min-height:110px}
+#ved.ph:not(.land) #vepanes,#ved.ph:not(.land) aside{height:46vh}
+#ved.ph.land{padding-bottom:46px}
+#ved.ph.land #verail{height:46px}
+#ved.ph.land #verail button{padding-top:2px;padding-bottom:2px}
+#ved.ph.land #vepanes,#ved.ph.land aside{left:auto;right:0;top:0;bottom:46px;width:46%;height:auto;max-height:none;border-top:0;border-left:2px solid #e0a526}
+#ved.ph.land:not(.no-tools) main>#vestage,#ved.ph.land:not(.no-tools) #vemodes,#ved.ph.land:not(.no-tools) header,#ved.ph.land:not(.no-tools) footer{margin-right:46%}
+#ved.ph.land header{flex-wrap:nowrap;overflow-x:auto}
+@media(max-width:360px){#zoombar{gap:1px;max-width:100vw}#zoombar button{min-width:0!important;padding-left:5px!important;padding-right:5px!important}#ved.ph header{gap:3px}#ved.ph header>*{padding-left:6px;padding-right:6px;font-size:12px}}
+</style></body></html>
