@@ -5665,6 +5665,84 @@ async function vary22(){const has=k=>picks[k]!==undefined&&picks[k]!=="",real=pr
 const keep22=keep;keep=async function(name){if(oneClick21){try{const tag=await vary22();name=tag}catch(e){console.warn("variety",e)}}sel=null;return keep22(name)};
 {const p=mk21("p",{id:"pk_note",textContent:"Anything you fix here stays the same in every edit. For a completely new design each time, press Clear all choices."});const d0=drawPicks;drawPicks=function(){d0();body21.querySelector("h3").after(p)}}
 
+/* ---- v62: AI Auto Edit settings, three designs at once, saved styles ---- */
+const AK23="ai62",DEF23={vtype:"any",energy:"mid",colour:"all",types:["frame","bands","back","full"],lang:"both",name:"Right IAS Academy",endline:"",phone:"",sticker:true,sfx:true,intro:false,outro:false,safe:true,bar:true,vol:100,max:0,style:"",saved:[]};
+let cfg23;try{cfg23={...DEF23,...JSON.parse(localStorage.getItem(AK23)||"{}")}}catch(_){cfg23={...DEF23}}
+const save23=()=>{try{localStorage.setItem(AK23,JSON.stringify(cfg23))}catch(_){}};
+const VT23={any:["Any video (mix)"],
+ class:["Class lesson",["Today's class 📚","Note this point 📌","Study smart 💡"],["இன்றைய வகுப்பு 📚","கவனமாகப் படியுங்கள் ✏️"],["Study","Calm"]],
+ tip:["Exam tip",["Exam tip 🎯","Important for TNPSC ⭐","Remember this 📌"],["தேர்வுக் குறிப்பு 🎯","நினைவில் கொள்ளுங்கள் 📌"],["Study","Happy"]],
+ news:["Current affairs",["Today's current affairs 📰","News for TNPSC 🗞"],["இன்றைய நடப்பு நிகழ்வுகள் 📰"],["News"]],
+ motive:["Motivation",["Never give up 🔥","Aim for success 🏆","You can do it 💪"],["விடாமுயற்சி வெற்றி தரும் 🔥","உன்னால் முடியும் 💪"],["Epic","Happy"]],
+ ad:["Admission advertisement",["2027 batch admissions open 📢","Join today ✨","Limited seats 🔔"],["2027 பேட்ச் சேர்க்கை ஆரம்பம் 📢","இன்றே சேருங்கள் ✨"],["Happy","Epic"]],
+ success:["Student success",["Congratulations toppers 🏆","Our proud students 🎉"],["வெற்றியாளர்களுக்கு வாழ்த்துகள் 🏆"],["Epic","Happy"]]};
+const EN23={calm:{pace:["5","6"],trans:["fade","black","blur:24","circle"],zoom:["zoomin","zoomout","z_breathe"]},mid:{pace:["3","4","5"]},high:{pace:["2","2.5","3"],trans:["zoom","push:up","slide:left","wipe","wipe:up","circle:centre"],zoom:["punch","beat","pulse","z_inout"]}};
+let record23={},play23=null,used23={};
+const fresh0=fresh22;
+fresh22=function(key,list){const t=VT23[cfg23.vtype],e=EN23[cfg23.energy]||{},keepIn=a=>{const q=list.filter(v=>a.map(String).includes(String(v)));return q.length?q:list};
+  let l=list;
+  if(key==="pal")l=cfg23.colour==="academy"?keepIn([0,1,6,11]):cfg23.colour==="all"?list:keepIn([cfg23.colour]);
+  else if(key==="type")l=keepIn(cfg23.types);
+  else if(key==="head"){const en=t?.[1]||HEAD22,ta=t?.[2]||["TNPSC 2027 பயிற்சி 📚","முக்கியக் குறிப்பு ⭐","விடாமுயற்சி வெற்றி தரும் 🔥"];l=cfg23.lang==="en"?en:cfg23.lang==="ta"?ta:[...en,...ta]}
+  else if(key==="line")l=cfg23.endline?[cfg23.endline]:list;
+  else if(key==="music"&&t?.[3])l=keepIn(t[3]);
+  else if(e[key])l=keepIn(e[key]);
+  const i=used23[key]=(used23[key]||0)+1,rec=play23?.[key]?.[i-1];
+  let v=rec!==undefined?l.find(q=>String(q)===rec)??list.find(q=>String(q)===rec):undefined;if(v===undefined)v=fresh0(key,l);
+  (record23[key]=record23[key]||[]).push(String(v));return v};
+function rename23(){const nm=cfg23.name.trim()||DEF23.name,fix=s=>typeof s==="string"?s.split("Right IAS Academy").join(nm):s;
+  for(const q of proj.texts){q.text=fix(q.text);if(cfg23.endline&&String(q.text).startsWith("Follow"))q.text=cfg23.endline}
+  for(const q of proj.overs){if(q.text)q.text=fix(q.text);if(q.slot&&q.name)q.name=q.text}
+  if(proj.frame){proj.frame.header=fix(proj.frame.header);proj.frame.footer=fix(proj.frame.footer)}
+  if(proj.rframe?.startsWith("f|")){const p=proj.rframe.split("|"),o=JSON.parse(decodeURIComponent(p[2]));for(const k in o)o[k]=fix(o[k]);if(cfg23.phone)o.extra=cfg23.phone;proj.rframe=enc17(+p[1],o)}}
+function card23(name,sub,dur){const f=proj.clips.find(c=>c.type!=="title"),c=newClip({type:"title",name,text:name,sub,dur,bg:proj.frame?.headbg||"#10264a",fg:"#ffffff",accent:proj.frame?.color||"#e0a526",logo:true,fin:.3,fout:.3});if(f){c.area=f.area}return c}
+function finish23(){rename23();
+  if(proj.frame){proj.frame.bar=!!cfg23.bar}
+  if(cfg23.safe)for(const q of proj.texts)if(!q.caption&&q.y!==undefined)q.y=clamp(q.y,.12,.72);
+  const music=proj.audio.filter(a=>!a.voice&&(a.loop||a.id===proj.beat?.id));for(const a of music)a.vol=(a.vol??1)*cfg23.vol/100;
+  if(cfg23.intro){const d=2,len=total();for(const q of[...proj.texts,...proj.overs,...proj.audio])if(!q.slot&&!music.includes(q))q.start+=d;proj.beat=null;proj.clips.unshift(card23(cfg23.name,VT23[cfg23.vtype]===VT23.any?"TNPSC 2027":VT23[cfg23.vtype][0],d));for(const q of proj.overs)if(q.type==="adjust"&&q.start===d){q.start=0;q.dur+=d}}
+  if(cfg23.outro)proj.clips.push(card23(cfg23.name,[cfg23.endline||"Like · Share · Follow",cfg23.phone].filter(Boolean).join("  ·  "),3));
+  fitSlots()}
+const vary0=vary22;
+vary22=async function(){const texts=new Set(proj.texts.map(q=>q.id)),audio=new Set(proj.audio.map(q=>q.id)),tag=await vary0();
+  /* switched-off extras: take out what was just added */
+  if(!cfg23.sticker)proj.texts=proj.texts.filter(q=>texts.has(q.id));if(!cfg23.sfx)proj.audio=proj.audio.filter(q=>audio.has(q.id));finish23();return tag};
+const smart23=smartEdit;
+smartEdit=async function(o){if(oneClick21&&+cfg23.max)o={...o,max:+cfg23.max};return smart23(o)};
+const new23=newDesign;
+newDesign=async function(key){record23={};used23={};const s=cfg23.saved.find(q=>q.name===cfg23.style);play23=s?s.recipe:null;
+  await new23(key||(play23?.design?.[0]&&AIS[play23.design[0]]?play23.design[0]:undefined))};
+const keep23=keep;
+keep=async function(name){await keep23(name);const v=series.list.at(-1);if(v&&oneClick21)v.recipe=JSON.parse(JSON.stringify({...record23,design:[series.used.at(-1)]}))};
+async function three23(){sheet23.hidden=true;if(!hasMedia()){toast("Add your video first, then press this again");return needMedia(()=>three23())}
+  if(stale())startSeries();series.prefs={...DEF,captions:pref.captions};if(!pref.captions){series.caps=null;series.first=null}
+  for(let i=0;i<3;i++){say(`Making design ${i+1} of 3…`);await newDesign()}say("");toast("Three designs are ready. Tap the small pictures at the top to compare")}
+function like23(){const v=series?.list[series.at];if(!v?.recipe)return toast("Make an AI Auto Edit first");const nm=`Style ${cfg23.saved.length+1}: ${v.name.split(" · ").slice(0,2).join(", ")}`;cfg23.saved=[...cfg23.saved,{name:nm,recipe:v.recipe}].slice(-20);save23();toast("Saved. To use it again, pick it in AI settings → Use a saved style")}
+const sheet23=mk21("div",{className:"sh21",id:"veai23",hidden:true}),body23=mk21("div",{className:"bx21"});sheet23.append(body23);box.append(sheet23);
+function draw23(){body23.replaceChildren(mk21("h3",{textContent:"⚙ AI Auto Edit settings"}));
+  const head=t=>body23.append(mk21("h4",{textContent:t})),row=(label,el)=>body23.append(mk21("label",{},mk21("span",{textContent:label}),el));
+  const sel=(label,k,opts)=>{const s=sel21(opts,String(cfg23[k]));s.id="a23_"+k;s.onchange=()=>{cfg23[k]=["max","vol"].includes(k)?+s.value:s.value;save23()};row(label,s)};
+  const txt=(label,k,ph)=>{const i=mk21("input",{type:"text",id:"a23_"+k,value:cfg23[k],placeholder:ph,maxLength:60});i.oninput=()=>{cfg23[k]=i.value;save23()};row(label,i)};
+  const chk=(label,k)=>{const i=mk21("input",{type:"checkbox",id:"a23_"+k,checked:!!cfg23[k]});i.onchange=()=>{cfg23[k]=i.checked;save23()};row(label,i)};
+  head("Your video");
+  sel("What is this video?","vtype",Object.entries(VT23).map(([k,v])=>[k,v[0]]));sel("Energy","energy",[["calm","Calm"],["mid","Balanced"],["high","Energetic"]]);
+  sel("Longest length","max",[["0","Keep full length"],["15","15 seconds"],["30","30 seconds"],["60","60 seconds"],["90","90 seconds"]]);
+  head("Look");
+  sel("Colours","colour",[["all","Change every time"],["academy","Only academy colours"],...PALN22.map((n,i)=>[String(i),"Always "+n])]);
+  for(const[k,n]of Object.entries(TYPES22)){const i=mk21("input",{type:"checkbox",id:"a23_t_"+k,checked:cfg23.types.includes(k)});i.onchange=()=>{const next=i.checked?[...cfg23.types,k]:cfg23.types.filter(q=>q!==k);if(!next.length){i.checked=true;return toast("Keep at least one design type")}cfg23.types=next;save23()};row("Design: "+n,i)}
+  sel("Use a saved style","style",[["","No, make a new one"],...cfg23.saved.map(q=>[q.name,q.name])]);
+  if(cfg23.saved.length)body23.append(mk21("button",{textContent:"🗑 Delete all saved styles",onclick:()=>{cfg23.saved=[];cfg23.style="";save23();draw23()}}));
+  head("Words");
+  sel("Headline language","lang",[["both","Tamil and English"],["ta","Tamil only"],["en","English only"]]);txt("Academy name","name","Academy name");txt("End line","endline","Automatic");txt("Phone or website","phone","Shown on frames and end card");
+  head("Add to every edit");
+  chk("Opening title card","intro");chk("End card","outro");chk("Sticker","sticker");chk("Sound effect at cuts","sfx");chk("Progress line","bar");chk("Keep words clear of Reels buttons","safe");
+  sel("Music volume","vol",[["0","Off"],["50","Low"],["100","Normal"],["160","Loud"]]);
+  body23.append(mk21("div",{className:"g21"},mk21("button",{className:"main",id:"a23_go",textContent:"⚡ Make one design",onclick:()=>{sheet23.hidden=true;oneClick()}}),mk21("button",{className:"main",id:"a23_three",textContent:"✨ Make 3 to choose from",onclick:three23}),mk21("button",{textContent:"↺ Reset settings",id:"a23_reset",onclick:()=>{cfg23={...DEF23,saved:cfg23.saved};save23();draw23()}}),mk21("button",{textContent:"✖ Close",id:"a23_close",onclick:()=>sheet23.hidden=true})))}
+const open23=()=>{if(exporting||autoRunning||drawing)return;pause();draw23();sheet23.hidden=false};
+{const b=mk21("button",{id:"a23_mode",textContent:"⚙ AI settings",title:"AI Auto Edit settings",onclick:open23});box.querySelector('#vemodes [data-m="auto"]').after(b);
+  home.querySelector(".vehbox").append(mk21("button",{className:"b21 main",id:"a23_home",textContent:"⚙ AI settings · ✨ 3 designs",onclick:e=>{e.stopPropagation();open23()}}));
+  studio.querySelector(".verow").append(mk21("button",{id:"a23_like",textContent:"❤ Save this style",onclick:like23}),mk21("button",{id:"a23_studio",textContent:"⚙ AI settings",onclick:open23}))}
+
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */

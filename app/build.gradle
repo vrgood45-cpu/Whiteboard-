@@ -7,7 +7,7 @@ android {
         applicationId 'com.rightboard.app'
         minSdk 29
         targetSdk 34
-        versionCode 61
-        versionName '61.0'
+        versionCode 62
+        versionName '62.0'
     }
 }
