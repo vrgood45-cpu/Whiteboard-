@@ -5482,6 +5482,147 @@ for(const e of[$("pm_head"),$("vesave"),$("veopen").parentElement,$("ved").query
 .fmhead{display:flex;align-items:center;gap:10px}.fmhead b{font-size:18px}.fmhead span{flex:1;opacity:.75;font-size:13px;min-width:0}.fmcard h4{margin:12px 0 6px;color:#f6b81f}.fmgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .fmgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 3px;border-radius:10px;border:1px solid #2c4374;background:#1a2a4d;color:#fff;cursor:pointer;min-width:0}.fmgrid button:hover,.fmgrid button:focus-visible{border-color:#e0a526;background:#263b6b}.fmgrid i{font-style:normal;font-size:24px}.fmgrid b{font-size:12px}.fmgrid small{font-size:10px;opacity:.7;text-align:center}
 #fm_set{margin-top:12px}#fm_set label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}#fm_set label[hidden],#fm_set button[hidden]{display:none}#fm_set p{font-size:12px;opacity:.8}.fmrow{display:flex;flex-wrap:wrap;gap:6px}#ved #fm .fmgrid button{display:flex!important;flex-direction:column!important;justify-content:flex-start;white-space:normal;line-height:1.25;height:auto}#fm .fmgrid button>*{display:block;text-align:center;max-width:100%}@media(max-width:600px){.fmgrid{grid-template-columns:repeat(3,1fr)}#ved #fm_quick{display:none}}`;document.head.append(st)}
+/* ---- v60: choose-your-own AI picks, two mixed frames, edit everything, photo avatar ---- */
+{const css=document.createElement("style");css.textContent=`.sh21{position:absolute;inset:0;z-index:95;background:#000b;display:flex;align-items:center;justify-content:center;padding:8px}.sh21[hidden]{display:none}
+.bx21{background:#111d3a;color:#fff;border:1px solid #33487c;border-radius:14px;width:min(560px,100%);max-height:100%;overflow:auto;padding:12px}.bx21 h3{margin:4px 0 8px}.bx21 h4,.row21 b{margin:10px 0 4px}
+.bx21 label{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:5px 0;font-size:14px}.bx21 select,.bx21 input[type=text],.bx21 textarea{flex:1;min-width:0;max-width:65%;background:#0a1226;color:#fff;border:1px solid #33487c;border-radius:8px;padding:7px;font:inherit}
+.bx21 button,.b21{background:#22345f;color:#fff;border:1px solid #3d579a;border-radius:9px;padding:8px 10px;cursor:pointer;font:inherit}.bx21 button.main,.b21.main{background:#e0a526;color:#111;border-color:#e0a526;font-weight:700}
+.g21{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0}.bx21 canvas[hidden]{display:none!important}.bx21 canvas{position:static!important;display:block;margin:6px auto;width:auto;height:auto;inset:auto!important;transform:none!important;max-width:100%;border-radius:8px;touch-action:none}
+.row21{display:flex;flex-wrap:wrap;gap:5px;align-items:center;border-bottom:1px solid #2a3c6b;padding:6px 0}.row21 span{flex:1 1 100%;font-size:13px}.row21 input[type=text]{flex:1;min-width:80px;background:#0a1226;color:#fff;border:1px solid #33487c;border-radius:6px;padding:5px}`;document.head.append(css)}
+const mk21=(tag,p={},...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids);return e};
+const sel21=(opts,val)=>{const s=mk21("select");for(const[v,n]of opts)s.append(new Option(n,v));s.value=val??"";return s};
+/* ---------- 1. two frames mixed ---------- */
+const MIX21=[["time","Change between them"],["topbot","Frame 1 top, frame 2 bottom"],["sides","Frame 1 left, frame 2 right"],["diag","Slant half and half"],["blend","See-through blend"],["corner","Frame 2 small in the corner"],["circle","Frame 2 in a middle circle"]];
+const frame21=n=>enc17(n,{}),num21=id=>id&&id.startsWith("f|")?+id.split("|")[1]+1:"";
+const bufA21=document.createElement("canvas"),bufB21=document.createElement("canvas");
+function other21(g,W,H,time,id){const keep=proj.overs,was=proj.rframe;proj.overs=keep.filter(o=>!o.set?.rframe);proj.rframe=id;try{paint21(g,W,H,time)}finally{proj.overs=keep;proj.rframe=was}}
+const paint21=paintFrame;
+paintFrame=function(x,W,H,time){const m=proj.mix2;if(!m?.id||!active17(time).id)return paint21(x,W,H,time);
+  if(m.mode==="time"){const every=+m.every||3;return Math.floor(time/every)%2?other21(x,W,H,time,m.id):paint21(x,W,H,time)}
+  const t2=x.getTransform(),K=Math.hypot(t2.a,t2.b)||1,draw=(buf,fn)=>{const w=Math.max(2,Math.round(W*K)),h=Math.max(2,Math.round(H*K));if(buf.width!==w||buf.height!==h){buf.width=w;buf.height=h}const g=buf.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.drawImage(x.canvas,0,0,x.canvas.width,x.canvas.height,0,0,w,h);g.setTransform(K,0,0,K,0,0);fn(g)};
+  draw(bufA21,g=>paint21(g,W,H,time));draw(bufB21,g=>other21(g,W,H,time,m.id));
+  x.save();x.filter="none";x.globalAlpha=1;x.drawImage(bufA21,0,0,W,H);x.beginPath();
+  if(m.mode==="corner"){const w=W*.4,h=H*.4;x.drawImage(bufB21,W-w-W*.04,H-h-H*.04,w,h);x.strokeStyle="#fff";x.lineWidth=Math.min(W,H)*.01;x.strokeRect(W-w-W*.04,H-h-H*.04,w,h)}
+  else{if(m.mode==="topbot")x.rect(0,H/2,W,H/2);else if(m.mode==="sides")x.rect(W/2,0,W/2,H);else if(m.mode==="diag"){x.moveTo(W,0);x.lineTo(W,H);x.lineTo(0,H);x.closePath()}else if(m.mode==="circle")x.arc(W/2,H/2,Math.min(W,H)*.34,0,7);else{x.rect(0,0,W,H);x.globalAlpha=(+m.amt||50)/100}
+    x.clip();x.drawImage(bufB21,0,0,W,H)}
+  x.restore()};
+const reset21=resetAll;resetAll=async function(v){await reset21(v);if(v==="frame"||v==="all"){delete proj.mix2;refresh()}};
+/* ---------- 2. AI picks ---------- */
+const KEY21="picks21";let picks=(()=>{try{return JSON.parse(localStorage.getItem(KEY21)||"{}")}catch(_){return{}}})(),voiceFile21=null;
+const save21=()=>{try{localStorage.setItem(KEY21,JSON.stringify(picks))}catch(_){}};
+const SFX21=SOUNDS.map((d,i)=>[String(i),`${d.cat}: ${d.name}`,d]).filter(a=>!["Happy","Calm","Study","News","Epic"].includes(a[2].cat));
+const STK21=["👍","❤️","🔥","⭐","✅","❗","👉","👇","🎯","📚","✏️","🏆","💡","📢","🔔","👏","😀","🎉","🆕","🔴","📌"];
+const AI21="Leave it to AI",lead=list=>[["",AI21],...list];
+const SECT21=[["Layout and frames",[["layout","Layout",lead(LAYOUTS.map((l,i)=>[String(i),l[0]]))],["frame","Template / frame (600)",lead(Array.from({length:TOTAL17},(_,n)=>[String(n),`${n+1}. ${base17(n).sub}`]))],["frame2","Mix with a second frame",[["","No second frame"],...Array.from({length:TOTAL17},(_,n)=>[String(n),`${n+1}. ${base17(n).sub}`])]],["mixmode","How to mix the two",MIX21],["simple","Simple frame",lead(FRAMES.map(a=>[a[0],a[1]]))]]],
+ ["Picture",[["look","Filter",lead(LOOKN)],["fx","Effect",lead(FXN.filter(a=>!ZOOMS.some(z=>z[0]===a[0])).map(a=>[a[0],a[1]]))],["zoom","Zoom",lead([["none","No zoom"],...ZOOMS.map(z=>[z[0],z[1]])])],["blur","Blur",lead(BLURS)],["mask","Mask",lead(MASKS.map(a=>[a[0],a[1]]))],["bg","Background",lead(BGS.map(a=>[a[0],a[1]]))],["trans","Transition",lead(TRN.map(a=>[a[0],a[1]]))]]],
+ ["Words and stickers",[["textfx","Text FX",lead(TEXTFX.map(a=>[a[0],a[1]]))],["textstyle","Text style",lead(Object.entries(STYLES).map(([k,v])=>[k,v[0]]))],["sticker","Sticker",[["","No sticker"],...STK21.map(c=>[c,c])]]]],
+ ["Sound and voice",[["sfx","Sound effect",[["","No extra sound"],...SFX21.map(a=>[a[0],a[1]])]],["sfxwhen","When to play it",[["start","At the start"],["cuts","At every clip change"],["end","Near the end"]]],["voicefx","Voice selection (my video's voice)",lead(VOICE.map(a=>[a[0],a[1]]))],["narr","Narration voice",VOICES.map((v,i)=>[String(i),v.name])]]]];
+const sheet21=mk21("div",{className:"sh21",id:"vepk",hidden:true}),body21=mk21("div",{className:"bx21"});sheet21.append(body21);box.append(sheet21);
+function drawPicks(){body21.replaceChildren(mk21("h3",{textContent:"🎚 My choices for AI editing"}),mk21("p",{textContent:"Used by both AI Auto Edit and Custom AI Edit. They stay until you change them."}));
+  for(const[title,rows]of SECT21){body21.append(mk21("h4",{textContent:title}));
+    for(const[k,label,opts]of rows){const s=sel21(opts,picks[k]??(k==="narr"?"0":k==="mixmode"?"time":k==="sfxwhen"?"start":""));s.id="pk_"+k;s.onchange=()=>{picks[k]=s.value;save21();if(k==="frame"||k==="frame2")preview21()};body21.append(mk21("label",{},mk21("span",{textContent:label}),s))}
+    if(title==="Layout and frames"){const c=mk21("canvas",{id:"pk_prev",width:220,height:195});body21.append(c)}}
+  const text=mk21("textarea",{id:"pk_text",rows:2,placeholder:"Narration words (Android app only)",value:picks.text||""});text.oninput=()=>{picks.text=text.value;save21()};
+  const file=mk21("input",{type:"file",accept:"audio/*",id:"pk_voice"});file.onchange=()=>voiceFile21=file.files[0]||null;
+  const tick=mk21("input",{type:"checkbox",id:"pk_tools",checked:!!picks.tools});tick.onchange=()=>{picks.tools=tick.checked;save21()};
+  body21.append(mk21("label",{},mk21("span",{textContent:"Narration words"}),text),mk21("label",{},mk21("span",{textContent:"Or my recorded voice file"}),file),mk21("label",{},mk21("span",{textContent:`Also run my ticked tools (${chosen.size}) in AI Auto Edit`}),tick));
+  const btn=(label,fn,cls,id)=>mk21("button",{textContent:label,onclick:fn,className:cls||"",id:id||""});
+  body21.append(mk21("div",{className:"g21"},btn("✔ Use these",()=>{sheet21.hidden=true;toast("Saved. Now press AI Auto Edit or Custom AI Edit")},"main","pk_ok"),btn("⚡ Apply to my video now",async()=>{if(!hasMedia())return toast("Add your video first");sheet21.hidden=true;mark();await apply21();refresh();toast("Applied. Undo brings the old video back")},"","pk_now"),btn("🧰 Tick more tools",()=>{sheet21.hidden=true;openCustom()}),btn("↺ Clear all choices",()=>{picks={};voiceFile21=null;save21();drawPicks()},"","pk_clear"),btn("✖ Close",()=>sheet21.hidden=true)));preview21()}
+function preview21(){const c=$("pk_prev");if(!c)return;const g=c.getContext("2d");g.clearRect(0,0,220,195);[picks.frame,picks.frame2].forEach((n,i)=>{if(n===undefined||n==="")return;g.save();g.translate(i*112,0);g.fillStyle="#9fb2bf";g.fillRect(0,0,108,192);paintF(g,108,192,frame21(+n),0);g.restore()});c.hidden=!(picks.frame||picks.frame2)}
+const openPicks=()=>{if(exporting||autoRunning)return;pause();drawPicks();sheet21.hidden=false};
+async function narrate21(){const text=(picks.text||"").trim();let blob=voiceFile21,name="My voice";
+  if(!blob&&text){if(!window.Android?.tts){toast("Typed narration needs the Android app. Choose a voice file instead");return}const v=VOICES[+picks.narr||0],id="s"+Date.now();const b64=await new Promise(ok=>{ttsWait.set(id,(d,err)=>ok(err?null:d));window.Android.tts(id,text,v.lang,v.pitch,v.rate);setTimeout(()=>window.__tts(id,null,"timeout"),60000)});if(!b64)return toast("The phone has no voice for this language");blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:"audio/wav"});name="Voice: "+text.slice(0,20)}
+  if(!blob)return;const aid=await asset(blob,name,"audio");if(aid)proj.audio.push({id:uid(),aid,name,start:0,in:0,dur:assets.get(aid).dur,vol:1,loop:false,voice:true,fade:0})}
+async function apply21(){const p=picks,has=k=>p[k]!==undefined&&p[k]!=="",real=()=>proj.clips.filter(c=>c.type!=="title");
+  if(has("layout")){const i=+p.layout;proj.overs=proj.overs.filter(o=>!o.slot);proj.layout=i;for(const c of real()){c.area=`L${i}mid`;c.fit="fill"}for(const[slot,text,bg,n]of[["top","Right IAS Academy","#10264a",1],["bottom","TNPSC 2027 · Follow","#b71c1c",2]])if(LAYOUTS[i][slot==="top"?1:3])proj.overs.push({id:uid(),...newOver(),slot,type:"band",name:text,text,bg,loop:true,layer:n,anim:"none"});fitSlots()}
+  if(has("frame")||has("frame2"))proj.aspect="9:16";
+  if(has("frame")){proj.rframe=frame21(+p.frame);for(const o of proj.overs)if(o.set?.rframe)o.set.rframe=proj.rframe}
+  if(has("frame2")){proj.rframe=proj.rframe||frame21(+(p.frame||0));proj.mix2={id:frame21(+p.frame2),mode:p.mixmode||"time",every:3,amt:50}}
+  if(has("simple"))proj.frame={...FRAME,...proj.frame,style:p.simple};
+  if(has("bg")){proj.bgfill=p.bg;if(p.bg!=="none")for(const c of real())if(!/^L\d/.test(c.area)){c.fit="fit";c.zoom=Math.min(c.zoom||1,1)*.85}}
+  real().forEach((c,i)=>{if(has("look"))c.look=p.look;if(has("blur"))c.blurType=p.blur;if(has("mask"))c.mask=p.mask;if(has("trans")&&i)c.trans=p.trans;
+    if(has("zoom")||has("fx")){const parts=String(c.fx||"none").split("+").filter(q=>q!=="none"),isZ=q=>ZOOMS.some(z=>z[0]===q);const z=has("zoom")?(p.zoom==="none"?[]:[p.zoom]):parts.filter(isZ);const f=has("fx")?(p.fx==="none"?[]:[p.fx]):parts.filter(q=>!isZ(q));c.fx=[...z,...f].join("+")||"none"}});
+  if(has("textstyle"))for(const q of proj.texts)Object.assign(q,STYLES[p.textstyle][1]);
+  if(has("textfx")){const[e,l]=p.textfx.split("|");for(const q of proj.texts){q.enter=e;q.loopfx=l;q.anim="none"}}
+  if(has("sticker")){sticker(p.sticker);const o=find(sel);if(o){o.start=0;o.dur=Math.max(2,total());o.x=.82;o.y=.2}sel=null}
+  if(has("sfx")){const d=SFX21.find(a=>a[0]===p.sfx)?.[2];if(d){const aid=await soundAsset(d),s=starts(),len=total(),at=p.sfxwhen==="cuts"&&proj.clips.length>1?s.slice(1,30):p.sfxwhen==="end"?[Math.max(0,len-assets.get(aid).dur-.2)]:[0];for(const start of at)proj.audio.push({id:uid(),aid,name:d.name,start,in:0,dur:assets.get(aid).dur,vol:.7,loop:false,voice:false,fade:0})}}
+  if(has("voicefx"))for(const c of real())if(c.type==="video"){say("Changing the voice…");await voiceOn(c,true,p.voicefx)}
+  await narrate21();say("")}
+let oneClick21=false;
+const keep21=keep;keep=async function(name){if(oneClick21&&picks.tools&&chosen.size){$("veaiwhere").value="all";await runAI()}
+  try{await apply21()}catch(e){console.warn("picks",e);toast("Some of your choices could not be applied")}sel=null;refresh();if(lastAI)lastAI.after=JSON.stringify(proj);return keep21(name)};
+const newDesign21=newDesign;newDesign=async function(key){oneClick21=true;try{await newDesign21(key)}finally{oneClick21=false}};
+const PICKBTN="🎚 Choose layout, voice, text FX, sound, stickers, frames, effects…";
+{const h=home.querySelector(".vehbox");h.append(mk21("button",{className:"b21",id:"pk_home",textContent:PICKBTN,onclick:e=>{e.stopPropagation();openPicks()}}));
+  cust.querySelector(".veform").before(mk21("button",{className:"b21 main",id:"pk_cust",textContent:PICKBTN,onclick:openPicks}));
+  studio.querySelector(".verow").append(mk21("button",{id:"pk_studio",textContent:"🎚 Choose tools",onclick:openPicks}))}
+/* ---------- 3. edit everything ---------- */
+const edit21=panel2("edit21","✏","Edit all",`<div id="ed21"></div>`,"media");
+const openFrames21=()=>{$("vevfbtn").click();setTimeout(()=>edTab.click(),80)};
+function show21(kind,o){pause();sel={kind,id:o.id};const s=o.start??starts()[proj.clips.indexOf(o)];if(s>=0)t=s+.05;view.props=true;if(mode==="ph")view.tools=false;applyView();refresh()}
+function draw21(){const h=$("ed21");h.replaceChildren();const head=s=>h.append(mk21("h4",{textContent:s}));
+  const row=(label,...items)=>h.append(mk21("div",{className:"row21"},mk21("span",{textContent:label}),...items));
+  const b=(label,fn)=>mk21("button",{className:"b21",textContent:label,onclick:fn}),change=fn=>{mark();fn();refresh();draw21()};
+  head("Frames");
+  if(proj.rframe||proj.overs.some(o=>o.set?.rframe)){row("Video frame "+num21(proj.rframe),b("✏ Edit",openFrames21),b("🗑 Remove",()=>change(()=>{delete proj.rframe;delete proj.mix2;proj.overs=proj.overs.filter(o=>!o.set?.rframe)})));
+    const m=proj.mix2,second=sel21([["","No second frame"],...Array.from({length:TOTAL17},(_,n)=>[String(n),`${n+1}. ${base17(n).sub}`])],m?String(num21(m.id)-1):"");second.className="vebtn";second.id="ed_f2";second.onchange=()=>change(()=>{if(second.value==="")delete proj.mix2;else proj.mix2={mode:"time",every:3,amt:50,...proj.mix2,id:frame21(+second.value)}});row("Mix two frames",second);
+    if(m){const how=sel21(MIX21,m.mode);how.className="vebtn";how.id="ed_mode";how.onchange=()=>change(()=>proj.mix2.mode=how.value);const extra=[how];
+      if(m.mode==="time"||m.mode==="blend"){const k=m.mode==="time"?"every":"amt",r=mk21("input",{type:"range",min:k==="every"?1:10,max:k==="every"?10:90,value:m[k]});r.onchange=()=>change(()=>proj.mix2[k]=+r.value);extra.push(mk21("small",{textContent:k==="every"?`every ${m.every}s`:"strength"}),r)}
+      row("How to mix",...extra,b("⇄ Swap (to edit frame 2)",()=>change(()=>{const a=proj.rframe;proj.rframe=proj.mix2.id;proj.mix2.id=a})))}}
+  else row("No video frame yet",b("➕ Choose a frame",()=>$("vevfbtn").click()));
+  if(proj.frame){const f=proj.frame,col=k=>{const i=mk21("input",{type:"color",value:f[k]||"#ffffff",title:k});i.onchange=()=>change(()=>proj.frame={...proj.frame,[k]:i.value});return i},txt2=(k,ph)=>{const i=mk21("input",{type:"text",value:f[k]||"",placeholder:ph});i.onchange=()=>change(()=>proj.frame={...proj.frame,[k]:i.value});return i};
+    const st=sel21(FRAMES.map(a=>[a[0],a[1]]),f.style);st.className="vebtn";st.onchange=()=>change(()=>proj.frame={...proj.frame,style:st.value});const w=mk21("input",{type:"range",min:.5,max:8,step:.5,value:f.width||2});w.onchange=()=>change(()=>proj.frame={...proj.frame,width:+w.value});
+    row("Simple frame: style, colour, thickness",st,col("color"),w);row("Top and bottom words, their colours",txt2("header","Top words"),txt2("footer","Bottom words"),col("headbg"),col("headfg"),b("🗑 Remove",()=>change(()=>delete proj.frame)))}
+  if(proj.pframe)row("Photo frame",b("🔁 Change",()=>showPane("frames")),b("🗑 Remove",()=>change(()=>delete proj.pframe)));
+  for(const[kind,key,title]of[["clip","clips","Video and photos"],["text","texts","Words"],["over","overs","Stickers, avatars, boxes and layers"],["audio","audio","Sounds and voice"]]){const list=proj[key];if(!list.length)continue;head(`${title} (${list.length})`);
+    list.slice(0,120).forEach((o,i)=>{const used=kind==="clip"?["look","fx","blurType","mask","trans"].filter(k=>o[k]&&o[k]!=="none"):[];const items=[b("✏ Edit",()=>show21(kind,o))];
+      if(used.length)items.push(b("↺ Clear effects",()=>change(()=>{for(const k of used)o[k]="none"})));
+      items.push(b("🗑",()=>change(()=>{proj[key]=proj[key].filter(q=>q!==o);if(sel&&!find(sel))sel=null})));
+      row(`${i+1}. ${o.text||o.name||o.type||"Item"}${used.length?" · "+used.join(", "):""}`,...items)})}
+  if(proj.bgfill&&proj.bgfill!=="none")row("Background behind the video",b("✏ Change",()=>showPane("bg")),b("🗑 Remove",()=>change(()=>proj.bgfill="none")))}
+lazy.edit21=draw21;
+/* the simple frames also inside Video Frames */
+{const tabs=vs.querySelector(".rstabs"),tb=mk21("button",{textContent:"🖼 Frames tool",id:"vs_simple"});tb.dataset.vs="edit";tb.dataset.simple="1";tabs.append(tb);
+  const grid=mk21("div",{className:"g21",id:"simple21",hidden:true});for(const[k,n]of FRAMES)grid.append(mk21("button",{className:"b21",textContent:n,onclick:()=>{mark();proj.frame={...FRAME,...proj.frame,style:k};refresh();toast(n+" added. Change its colour and words in Edit all")}}));
+  grid.prepend(mk21("button",{className:"b21 main",textContent:"✏ Edit all frames",onclick:()=>{showPane("edit21")}}));vs.querySelector("#vs_grid").before(grid);
+  tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const on=b===tb;setTimeout(()=>{grid.hidden=!on;if(on){ed.hidden=true;gal.hidden=true;for(const id of["vs_grid","ac_box"]){const n=vs.querySelector("#"+id);if(n)n.hidden=true}}else{const n=vs.querySelector("#vs_grid");if(b.dataset.vs!=="edit"&&b.dataset.vs!=="acad")n.hidden=false}},0)})}
+/* ---------- 4. photo avatar ---------- */
+SPECIAL.talk="Photo avatar";
+const pics21=new Map();
+function pic21(aid){let p=pics21.get(aid);if(!p){const a=assets.get(aid);if(!a)return null;p=new Image();p.onload=()=>seekQuiet();p.src=a.url;pics21.set(aid,p)}return p.complete&&p.naturalWidth?p:null}
+function face21(x,img,L,T,S,m,open){const s=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-s)/2,sy=(img.naturalHeight-s)*.3,draw=dy=>x.drawImage(img,sx,sy,s,s,L,T+dy,S,S);
+  draw(0);if(open<.06)return;const cx=L+m.x*S,cy=T+m.y*S,w=m.w*S,gap=open*w*.42;
+  x.save();x.beginPath();x.ellipse(cx,cy+gap,w*.8,w*.75,0,0,Math.PI);x.clip();draw(gap);x.restore();
+  x.fillStyle="#3a0d10";x.beginPath();x.ellipse(cx,cy+gap*.5,w*.46,gap*.62,0,0,7);x.fill()}
+function open21(o,time){const a=proj.audio.find(q=>q.id===o.voice);if(!a||!o.env)return 0;const k=time-a.start;if(k<0||k>a.dur)return 0;return o.env[Math.floor((k+(a.in||0))*20)]||0}
+const over21=drawOver;
+drawOver=function(x,o,W,H,time){if(o.type!=="talk")return over21(x,o,W,H,time);if(time<o.start||time>o.start+o.dur)return;const img=pic21(o.aid);if(!img)return;const S=o.w*W,open=open21(o,time),L=o.x*W-S/2,T=o.y*H-S/2+(open*S*.008);
+  x.save();x.globalAlpha=o.op??1;x.beginPath();if(o.form==="circle")x.arc(L+S/2,T+S/2,S/2,0,7);else x.roundRect(L,T,S,S,o.form==="square"?0:S*.1);x.save();x.clip();face21(x,img,L,T,S,o.mouth,open);x.restore();x.strokeStyle=o.ring||"#e0a526";x.lineWidth=S*.025;x.stroke();x.restore()};
+const fields21=fields;
+fields=function(){const o=find(sel);if(o&&sel.kind==="over"&&o.type==="talk")return[F.num("start","Starts at (s)",0,.1),F.num("dur","Shows for (s)",.3,.5),F.range("w","Size",.1,1,.01),F.range("x","Left ↔ right",0,1,.01),F.range("y","Up ↕ down",0,1,.01),F.range("op","Strength",.1,1,.05),F.sel("form","Shape",[["circle","Circle"],["round","Rounded"],["square","Square"]]),F.col("ring","Border colour"),F.sel("layer","Layer",Array.from({length:20},(_,i)=>[i+1,"Layer "+(i+1)]))];return fields21()};
+async function envelope21(blob){const buf=await audioCtx().decodeAudioData(await blob.arrayBuffer()),d=buf.getChannelData(0),hop=Math.round(buf.sampleRate/20),v=[];for(let i=0;i<d.length;i+=hop){let s=0,n=0;for(let j=i;j<i+hop&&j<d.length;j+=6){s+=d[j]*d[j];n++}v.push(Math.sqrt(s/(n||1)))}
+  const peak=[...v].sort((a,b)=>a-b)[Math.floor(v.length*.95)]||1;return v.map(q=>q<peak*.12?0:Math.round(Math.min(1,q/peak)*100)/100)}
+const pa=mk21("div",{className:"sh21",id:"vepa",hidden:true}),pb=mk21("div",{className:"bx21"});pa.append(pb);box.append(pa);
+let pa_={};
+function openAvatar21(){pause();pa_={mouth:{x:.5,y:.62,w:.2}};const cv=mk21("canvas",{id:"pa_cv",width:280,height:280}),g=cv.getContext("2d"),state=mk21("p",{id:"pa_state",textContent:"No voice yet."});
+  const paintPa=(open=0)=>{g.clearRect(0,0,280,280);if(!pa_.img){g.fillStyle="#22345f";g.fillRect(0,0,280,280);g.fillStyle="#fff";g.textAlign="center";g.fillText("1. Upload a face photo",140,140);return}face21(g,pa_.img,0,0,280,pa_.mouth,open);if(!open){g.strokeStyle="#ffd400";g.lineWidth=2;const m=pa_.mouth;g.strokeRect((m.x-m.w/2)*280,m.y*280-4,m.w*280,8)}};
+  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();pa_.mouth.x=(e.clientX-r.left)/r.width;pa_.mouth.y=(e.clientY-r.top)/r.height;paintPa()};
+  const photo=mk21("input",{type:"file",accept:"image/*",id:"pa_photo"});photo.onchange=()=>{const f=photo.files[0];if(!f)return;pa_.file=f;const i=new Image();i.onload=()=>{pa_.img=i;paintPa()};i.src=URL.createObjectURL(f)};
+  const size=mk21("input",{type:"range",min:8,max:45,value:20,id:"pa_w"});size.oninput=()=>{pa_.mouth.w=size.value/100;paintPa()};
+  const got=(blob,name)=>{pa_.voice=blob;pa_.name=name;state.textContent="✔ Voice ready: "+name};
+  const voice=mk21("input",{type:"file",accept:"audio/*",id:"pa_voice"});voice.onchange=()=>voice.files[0]&&got(voice.files[0],voice.files[0].name);
+  const rec=mk21("button",{textContent:"🎙 Record my voice"});rec.onclick=async()=>{if(pa_.rec){pa_.rec.stop();return}try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),m=new MediaRecorder(s),parts=[];pa_.rec=m;m.ondataavailable=e=>parts.push(e.data);m.onstop=()=>{s.getTracks().forEach(q=>q.stop());pa_.rec=null;rec.textContent="🎙 Record again";got(new Blob(parts,{type:m.mimeType}),"My recording")};m.start();rec.textContent="⏹ Stop recording"}catch(_){toast("The microphone could not be opened")}};
+  const words=mk21("textarea",{rows:2,id:"pa_text",placeholder:"Words to speak"}),vs2=sel21(VOICES.map((v,i)=>[String(i),v.name]),"4");
+  const speak=mk21("button",{textContent:"🗣 Make AI voice from words",id:"pa_tts"});speak.onclick=async()=>{const text=words.value.trim(),v=VOICES[+vs2.value];if(!text)return toast("Type the words first");if(!window.Android?.tts){speakOnly(text,v);return toast("This computer can only play the voice, not save it. Use the Android app, or record or upload a voice.")}
+    const id="s"+Date.now(),b64=await new Promise(ok=>{ttsWait.set(id,(d,err)=>ok(err?null:d));window.Android.tts(id,text,v.lang,v.pitch,v.rate);setTimeout(()=>window.__tts(id,null,"timeout"),60000)});if(!b64)return toast("The phone has no voice for this language");got(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:"audio/wav"}),"AI voice")};
+  const test=mk21("button",{textContent:"▶ Test the mouth"});test.onclick=()=>{let n=0;const id=setInterval(()=>{paintPa(n%8<6?Math.abs(Math.sin(n*.9)):0);if(++n>30){clearInterval(id);paintPa()}},70)};
+  const add=mk21("button",{textContent:"＋ Add to video",className:"main",id:"pa_add"});add.onclick=async()=>{if(!pa_.img)return toast("Upload a photo first");if(!pa_.voice)return toast("Add a voice first: upload, record or make one");if(pa_.rec)return toast("Stop the recording first");
+    try{const env=await envelope21(pa_.voice),vid=await asset(pa_.voice,pa_.name,"audio"),img=await asset(pa_.file,pa_.file.name,"image");if(!vid||!img)return;mark();const dur=assets.get(vid).dur||env.length/20,start=total()?t:0;
+      const a={id:uid(),aid:vid,name:"Avatar voice",start,in:0,dur,vol:1,loop:false,voice:true,fade:0};proj.audio.push(a);const o={id:uid(),type:"talk",name:"Photo avatar",aid:img,voice:a.id,env,mouth:{...pa_.mouth},form:"circle",ring:"#e0a526",start,dur,x:.5,y:.6,w:Math.min(.5,.4*RATIO[proj.aspect][1]/RATIO[proj.aspect][0]),op:1,layer:freeLayer(start)};
+      if(!proj.clips.length)proj.clips.push(newClip({type:"title",name:"Avatar background",text:"",sub:"",dur,bg:"#10264a",fg:"#ffffff",accent:"#e0a526",logo:false,fin:0,fout:0}));proj.overs.push(o);sel={kind:"over",id:o.id};pa.hidden=true;refresh();toast("Photo avatar added. Press play to hear it speak")}catch(e){console.warn(e);toast("That voice file could not be read")}};
+  pb.replaceChildren(mk21("h3",{textContent:"📷 Talking photo avatar"}),mk21("p",{textContent:"2. Tap on the mouth in the photo. Use only your own photo, or one you have permission to use."}),mk21("label",{},"Face photo",photo),cv,mk21("label",{},"Mouth width",size),mk21("h4",{textContent:"3. Voice"}),mk21("label",{},"Upload voice",voice),mk21("div",{className:"g21"},rec),mk21("label",{},"AI voice words",words),mk21("label",{},"Voice",vs2),mk21("div",{className:"g21"},speak),state,mk21("div",{className:"g21"},test,add,mk21("button",{textContent:"✖ Close",onclick:()=>{pa_.rec?.stop();pa.hidden=true}})));paintPa();pa.hidden=false}
+document.querySelector('[data-pane="avatar"]').querySelector("h4").after(mk21("button",{className:"b21 main",id:"pa_open",textContent:"📷 Talking photo avatar (my photo)",onclick:openAvatar21}));
+
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
