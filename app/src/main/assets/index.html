@@ -5821,6 +5821,13 @@ function fixSound(){if(exporting)return;pause();mark();audioCtx();
 #ved.ph.land #vestudio .verow{grid-template-columns:repeat(6,minmax(0,1fr))}`;document.head.append(css);
 const row=studio.querySelector(".verow"),more=mk21("button",{id:"more25",textContent:"⋯ More",onclick:e=>{e.stopPropagation();more.textContent=row.classList.toggle("all")?"▲ Less":"⋯ More"}});row.append(more)}
 
+/* ---- v65: Fix sound, Auto captions and Manual Editing live in Settings, not on top ---- */
+{const css=document.createElement("style");css.textContent=`#ved #vemodes .vecapsw,#ved #vemodes [data-m="manual"],#ved #snd25,#ved #snd25s{display:none!important}#tools26{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+#tools26 button,#tools26 label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:8px 10px;border-radius:10px;border:1px solid #3d579a;background:#22345f;color:#fff;font:inherit;cursor:pointer}`;document.head.append(css);
+const grid=mk21("div",{id:"tools26"}),manual26=mk21("button",{id:"set_manual",textContent:"✂ Manual editing",onclick:()=>{if(exporting||autoRunning)return;set46.hidden=true;if(!studio.hidden)studio.querySelector('[data-s="close"]').click();if(box.classList.contains("big"))bigView();box.querySelector('#vemodes [data-m="manual"]').click()}}),
+  sound26=mk21("button",{id:"set_sound",textContent:"🔊 Fix sound",onclick:()=>{set46.hidden=true;fixSound()}}),captions26=$("vs_captions").parentElement;
+captions26.lastChild.textContent=" 💬 Auto captions";grid.append(manual26,sound26,captions26);set46.querySelector(".vehbox h3").after(grid)}
+
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
