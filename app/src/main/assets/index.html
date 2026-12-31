@@ -5828,6 +5828,38 @@ const grid=mk21("div",{id:"tools26"}),manual26=mk21("button",{id:"set_manual",te
   sound26=mk21("button",{id:"set_sound",textContent:"🔊 Fix sound",onclick:()=>{set46.hidden=true;fixSound()}}),captions26=$("vs_captions").parentElement;
 captions26.lastChild.textContent=" 💬 Auto captions";grid.append(manual26,sound26,captions26);set46.querySelector(".vehbox h3").after(grid)}
 
+/* ---- v66: AI Auto Edit, Custom AI Edit, Manual Editing in a coloured top row + export progress line on top ---- */
+{const css=document.createElement("style");css.textContent=`#ved #vemodes [data-m]{display:none!important}#ved #veprog{display:none!important}
+#top27{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px 8px;flex:none;background:#0b1530;border-bottom:1px solid #22345f}#ved.big #top27{display:none}
+#top27 button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:5px 6px;margin:0;border:2px solid transparent;border-radius:12px;color:#fff;font:800 14px/1.15 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 10px #0007;text-shadow:0 1px 2px #0008}
+#top27 i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:#101a30;display:grid;place-items:center;font-size:12px;text-shadow:none}
+#top27 [data-t="auto"]{background:linear-gradient(100deg,#ff7a18,#e8203f)}#top27 [data-t="custom"]{background:linear-gradient(100deg,#7b2ff7,#c81fb4)}#top27 [data-t="manual"]{background:linear-gradient(100deg,#059669,#0891b2)}
+#top27 button.on{border-color:#ffd400;box-shadow:0 0 0 2px #ffd400,0 3px 12px #000a}#top27 button:hover{filter:brightness(1.12)}#ved.busy #top27{opacity:.5;pointer-events:none}
+@media(max-width:600px){#top27{gap:5px;padding:5px}#top27 button{flex-direction:column;gap:2px;font-size:12px}#top27 i{width:17px;height:17px;font-size:10px}}
+#ved.ph.busy #vepanes{display:none}#exp27{position:sticky;top:0;left:0;z-index:99999;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;background:#101a30;color:#fff;font-weight:700}#exp27[hidden]{display:none}
+#exp27 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#exp27 b{font-size:17px;color:#ffd400}#exp27 button{padding:4px 12px;border-radius:8px;border:0;background:#c62828;color:#fff;font-weight:700;cursor:pointer}
+#exp27 .trk{order:9;flex-basis:100%;height:9px;border-radius:9px;background:#26375f;overflow:hidden}#exp27 .fil{height:100%;width:0;border-radius:9px;background:repeating-linear-gradient(115deg,#fff3 0 10px,#0000 10px 20px),linear-gradient(90deg,#ff7a18,#ffd400,#22c55e);background-size:40px 100%,100% 100%;animation:run27 .8s linear infinite;transition:width .25s}
+#exp27.ok .fil{background:#22c55e;animation:none}#exp27.ok b{color:#22c55e}@keyframes run27{to{background-position:40px 0,0 0}}`;document.head.append(css);
+$("set_manual").remove();
+const row=mk21("div",{id:"top27"}),orig=m=>box.querySelector(`#vemodes [data-m="${m}"]`);
+[["auto","⚡ AI Auto Edit"],["custom","🎛 Custom AI Edit"],["manual","✂ Manual Editing"]].forEach(([m,label],n)=>{const b=mk21("button",{type:"button",innerHTML:`<i>${n+1}</i><span>${label}</span>`,onclick:()=>{if(exporting||autoRunning)return;set46.hidden=true;
+    if(m==="manual"){if(!studio.hidden)studio.querySelector('[data-s="close"]').click();if(box.classList.contains("big"))bigView()}orig(m).click()}});b.dataset.t=m;row.append(b);
+  const o=orig(m),mark=()=>{const on=o.classList.contains("mode-on");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)};new MutationObserver(mark).observe(o,{attributes:true,attributeFilter:["class"]});mark()});
+const bar=mk21("div",{id:"exp27",hidden:true,innerHTML:`<span></span><b></b><button type="button">✖ Cancel</button><div class="trk"><div class="fil"></div></div>`});
+box.prepend(bar,row);
+const msg=bar.querySelector("span"),pc=bar.querySelector("b"),stop=bar.querySelector("button"),fil=bar.querySelector(".fil");
+stop.onclick=()=>exporting?cancelExport():(bar.hidden=true);
+const show27=(text,p,ok)=>{bar.hidden=false;bar.classList.toggle("ok",!!ok);msg.textContent=text;pc.textContent=Math.round(p*100)+"%";fil.style.width=p*100+"%";stop.textContent=ok?"✖ Close":"✖ Cancel"};
+let was=false,last=0,hideAt=0;
+setInterval(()=>{const x=exporting;
+  if(x){was=true;hideAt=0;const all=total()||1;
+    if(x.done){last=1;show27("💾 Saving to your device…",1)}
+    else if(!x.r){last=0;show27("⏳ Getting ready to export…",0)}
+    else{last=Math.min(.99,t/all);const s=Math.max(0,Math.ceil(all-t));show27(`⬇ Exporting ${x.soundOnly?"sound":"video"} · about ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left · keep this screen open`,last)}}
+  else if(was){was=false;const done=$("vestate").textContent;
+    if(/^Saved/.test(done)){show27("✅ "+done,1,true);hideAt=Date.now()+8000}else bar.hidden=true}
+  else if(hideAt&&Date.now()>hideAt){hideAt=0;bar.hidden=true}},250)}
+
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
