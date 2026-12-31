@@ -5946,6 +5946,40 @@ now.onclick=()=>{if(exporting||!total())return;pause();const i=mk21("input",{val
   i.onchange=()=>end(true);i.onkeyup=e=>{e.stopPropagation();if(e.key==="Enter")end(true);if(e.key==="Escape")end(false)};i.onblur=()=>end(true)};
 setInterval(paint,100)}
 
+/* ---- v69: slim time bar on the same row as the play buttons, shorter timeline, loop a part, auto big while playing ---- */
+{const row=$("veplay").parentElement,seekBar=$("seek29");row.id="trans30";
+const css=document.createElement("style");css.textContent=`#seek29 .hit,#seek29 .hit.drag{height:28px}#seek29 .trk{top:12px;height:4px}#seek29 .cut{top:9px;height:10px}#seek29 .knob{top:6px;width:16px;height:16px;margin-left:-8px;border-width:3px}
+#seek29 .tip{bottom:28px}#seek29 button,#seek29 input{height:26px}#seek29 .now{min-width:56px;padding:0 5px}
+@media(max-height:500px){#seek29 .hit,#seek29 .hit.drag{height:26px}#seek29 .trk{top:11px}#seek29 .cut{top:8px}#seek29 .knob{top:5px}}
+#ved #trans30{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding-top:2px;padding-bottom:2px;margin-top:0;margin-bottom:0;overflow-x:auto;scrollbar-width:none}
+#ved #trans30>button{flex:none;height:28px;min-height:28px;margin:0;padding:0 8px}#ved #trans30 #vetime{display:none}
+#ved #trans30 [data-v="shot"],#ved #trans30 #vepshow,#ved #trans30 #venew{font-size:0!important;width:34px;padding:0}
+#trans30 [data-v="shot"]::after{content:"📸";font-size:14px}#trans30 #vepshow::after{content:"⋯";font-size:18px;font-weight:800}#trans30 #venew::after{content:"🔄";font-size:14px}
+#trans30 #loop30{font:700 11px system-ui,sans-serif;min-width:44px}#trans30 #loop30.on,#trans30 #auto30.on{background:#ffd400;border-color:#ffd400;color:#101a30}
+#ved #trans30 #seek29{flex:1 1 220px;min-width:200px;padding:0 2px}#seek29 .rng{position:absolute;top:12px;height:4px;background:#22c55e;pointer-events:none}
+#ved .vehd,#ved .vetrack{height:22px;margin-top:1px}#ved .vehd.big,#ved .vetrack.big{height:40px}#ved .vehd.top{height:20px;margin:0}#ved footer .verow{margin-top:0;margin-bottom:0}#ved:not(.ph){--tlh:clamp(190px,24.7vh,215px)}#ved.ph{--tlh:clamp(150px,19vh,170px)}
+#ved #veplayer{margin-top:0;padding-top:2px}`;document.head.append(css);
+const place=()=>{const stage=$("veview").parentElement.clientWidth||innerWidth-540,narrow=stage<(innerHeight<500?700:1000);if(narrow){if(seekBar.nextElementSibling!==row)row.before(seekBar)}else if(seekBar.parentElement!==row)$("vetime").after(seekBar)};
+place();addEventListener("resize",()=>requestAnimationFrame(place));addEventListener("vefit",()=>requestAnimationFrame(place));new ResizeObserver(()=>requestAnimationFrame(place)).observe($("veview"));
+/* loop a part: tap once for the start, again for the end, third tap to stop */
+let A=null,B=null;const rng=mk21("div",{className:"rng",hidden:true});seekBar.querySelector(".trk").after(rng);
+const loopBtn=mk21("button",{type:"button",id:"loop30",textContent:"🔁 A–B",title:"Repeat one part: tap at the start, tap again at the end. Third tap stops.",onclick:()=>{if(exporting||!total())return;
+  if(A===null){A=t;toast("Start marked. Move to the end and tap again.")}else if(B===null){if(Math.abs(t-A)<.3)return toast("Move further along, then tap again");B=Math.max(A,t);A=Math.min(A,t);seek(A);if(!playing)play();toast("Repeating this part")}else{A=B=null;toast("Repeat off")}draw30()}});
+const draw30=()=>{loopBtn.classList.toggle("on",A!==null);loopBtn.textContent=A===null?"🔁 A–B":B===null?"🔁 B?":"✖ A–B";const all=total();rng.hidden=B===null||!all;if(!rng.hidden){rng.style.left=A/all*100+"%";rng.style.width=(Math.min(B,all)-A)/all*100+"%"}};
+/* auto big: panels and timeline step aside while the video plays */
+let auto=LS("auto30")===1,saved=null,wasPlaying=false,held=false,len=0;
+const autoBtn=mk21("button",{type:"button",id:"auto30",textContent:"⛶",title:"Big video while playing: on or off",onclick:()=>{auto=!auto;LS("auto30",auto?1:0);autoBtn.classList.toggle("on",auto);toast(auto?"Panels will hide while the video plays":"Panels stay while the video plays")}});
+autoBtn.classList.toggle("on",auto);autoBtn.setAttribute("aria-label","Big video while playing");
+row.querySelector('[data-v="end"]').after(loopBtn,autoBtn);
+seekBar.querySelector(".hit").addEventListener("pointerdown",()=>{held=true},true);addEventListener("pointerup",()=>setTimeout(()=>{held=false},60),true);addEventListener("pointercancel",()=>{held=false},true);
+setInterval(()=>{if(box.hidden)return;const all=total();if(all!==len){len=all;if(A!==null&&A>=all)A=B=null;draw30()}
+  if(B!==null&&!exporting&&!held&&(playing&&(t>=Math.min(B,all-.08)||t<A-.2)))seek(A);
+  if(B!==null&&!playing&&wasPlaying&&!held&&all&&t>=all-.05&&B>=all-.1){seek(A);play()}
+  if(held)return;const now=playing&&!exporting;
+  if(now&&!wasPlaying&&auto&&!saved){saved={tools:view.tools,props:view.props,time:view.time};view={...view,tools:false,props:false,time:false};applyView()}
+  if(!now&&saved){view={...view,...saved};saved=null;applyView()}
+  wasPlaying=now},60)}
+
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
