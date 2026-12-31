@@ -5849,16 +5849,69 @@ const bar=mk21("div",{id:"exp27",hidden:true,innerHTML:`<span></span><b></b><but
 box.prepend(bar,row);
 const msg=bar.querySelector("span"),pc=bar.querySelector("b"),stop=bar.querySelector("button"),fil=bar.querySelector(".fil");
 stop.onclick=()=>exporting?cancelExport():(bar.hidden=true);
-const show27=(text,p,ok)=>{bar.hidden=false;bar.classList.toggle("ok",!!ok);msg.textContent=text;pc.textContent=Math.round(p*100)+"%";fil.style.width=p*100+"%";stop.textContent=ok?"✖ Close":"✖ Cancel"};
+const show27=(text,p,ok)=>{bar.hidden=false;bar.classList.toggle("ok",!!ok);msg.textContent=text;pc.textContent=Math.round(p*100)+"%";fil.style.width=p*100+"%";stop.textContent="✖";stop.title=ok?"Close":"Cancel export"};
 let was=false,last=0,hideAt=0;
 setInterval(()=>{const x=exporting;
   if(x){was=true;hideAt=0;const all=total()||1;
-    if(x.done){last=1;show27("💾 Saving to your device…",1)}
-    else if(!x.r){last=0;show27("⏳ Getting ready to export…",0)}
-    else{last=Math.min(.99,t/all);const s=Math.max(0,Math.ceil(all-t));show27(`⬇ Exporting ${x.soundOnly?"sound":"video"} · about ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left · keep this screen open`,last)}}
+    if(x.done){last=1;show27("💾 Saving…",1)}
+    else if(!x.r){last=0;show27("⏳ Starting…",0)}
+    else{last=Math.min(.99,t/all);const s=Math.max(0,Math.ceil(all-t));show27(`⬇ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left`,last)}}
   else if(was){was=false;const done=$("vestate").textContent;
-    if(/^Saved/.test(done)){show27("✅ "+done,1,true);hideAt=Date.now()+8000}else bar.hidden=true}
+    if(/^Saved/.test(done)){show27("✅ Saved "+(done.match(/\(([^)]*)\)/)?.[1]||""),1,true);hideAt=Date.now()+5000}else bar.hidden=true}
   else if(hideAt&&Date.now()>hideAt){hideAt=0;bar.hidden=true}},250)}
+
+/* ---- v67: seven main buttons on one line, one slim tool bar, more room for the video, Focus view, Cover maker ---- */
+{const css=document.createElement("style");css.textContent=`#top27{display:flex;gap:6px;padding:4px 6px;align-items:stretch}#ved.big #top27{display:flex}
+#top27 button{flex:1 1 0;min-width:0;min-height:38px;border-radius:9px;gap:5px;font-size:13px;padding:3px 4px}
+#top27 [data-t="reels"]{background:linear-gradient(100deg,#db2777,#f59e0b)}#top27 [data-t="frames"]{background:linear-gradient(100deg,#2563eb,#4f46e5)}
+#top27 [data-t="live"]{background:linear-gradient(100deg,#dc2626,#991b1b)}#top27 [data-t="export"]{background:linear-gradient(100deg,#facc15,#f59e0b);color:#101a30;text-shadow:none}
+#top27 [data-t="close"]{flex:0 0 34px;background:#22345f;box-shadow:none}
+#ved #vemodes #vereelsbtn,#ved #vemodes #vevfbtn,#ved header [data-v="golive"],#ved header [data-v="export2"],#ved header [data-v="close"]{display:none!important}
+#bar28{display:flex;align-items:center;flex:none;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #22345f;background:#101a30}#bar28::-webkit-scrollbar{display:none}
+#ved #bar28 header{flex:1 0 auto;flex-wrap:nowrap;border:0;padding:3px 6px;gap:5px;min-height:0;overflow:visible}#ved #bar28 #vemodes{flex:0 0 auto;border:0;padding:3px 6px;gap:5px;overflow:visible}
+#ved #bar28 button,#ved #bar28 select{min-height:30px;height:30px;padding-top:2px;padding-bottom:2px;white-space:nowrap;flex:none;margin:0}#ved #bar28 #vereset{width:104px}#ved #bar28 .vesplit{height:22px}
+@media(max-width:1500px){#ved #bar28 .vebrand{display:none}}
+@media(max-width:700px){#top27{gap:3px;padding:3px}#top27 button{flex-direction:column;gap:0;font-size:9.5px;min-height:46px;padding:2px 1px;line-height:1.1;overflow:hidden}#top27 [data-t="close"]{flex-basis:24px}#top27 b{font-size:14px}}
+#ved.desk #vepanes,#ved.desk #vepanes .vesheet{max-width:226px}#ved.desk #vepanes{width:226px;flex-basis:226px}#ved.desk main>aside{width:248px;flex-basis:248px}
+#ved.ph.land #vepanes,#ved.ph.land aside{top:84px!important}@media(max-width:700px){#ved.ph.land #vepanes,#ved.ph.land aside{top:92px!important}}#ved{--tlh:clamp(150px,23vh,250px)}#ved.ph{--tlh:clamp(118px,20vh,190px)}
+#exp27{position:fixed;top:48px;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;flex-wrap:wrap;gap:2px 8px;padding:5px 8px 6px 12px;border-radius:12px;border:1px solid #3d579a;box-shadow:0 6px 18px #000b;font-size:12px}
+#exp27 span{flex:none}#exp27 b{font-size:13px;margin-left:auto}#exp27 button{padding:1px 7px;font-size:12px}#exp27 .trk{height:4px}@media(max-width:700px){#exp27{top:54px}}
+#cov28{position:fixed;inset:0;z-index:100001;background:#000c;display:flex;align-items:center;justify-content:center;padding:10px}#cov28[hidden]{display:none}
+#cov28>div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:760px;max-height:100%;overflow:auto;background:#101a30;border:1px solid #3d579a;border-radius:14px;padding:12px;color:#fff}
+#cov28 canvas{position:static!important;max-width:min(320px,80vw);max-height:62vh;width:auto;height:auto;border-radius:10px;background:#000}
+#cov28 form{display:flex;flex-direction:column;gap:8px;width:min(300px,80vw)}#cov28 input,#cov28 select,#cov28 button{min-height:36px;border-radius:8px;border:1px solid #3d579a;background:#22345f;color:#fff;font:inherit;padding:4px 10px}#cov28 button.main{background:#e0a526;color:#101a30;font-weight:700}`;document.head.append(css);
+const row=box.querySelector("#top27"),head=box.querySelector("header"),modes=box.querySelector("#vemodes"),bar=mk21("div",{id:"bar28"});
+head.before(bar);bar.append(head,modes);
+row.querySelectorAll("i").forEach(x=>x.remove());
+const proxy=(t,icon,label,sel)=>{const b=mk21("button",{type:"button",title:label,innerHTML:`<span>${icon} ${label}</span>`,onclick:()=>{if(autoRunning)return;set46.hidden=true;box.querySelector(sel).click()}});b.dataset.t=t;row.append(b)};
+proxy("reels","🎞","Reels","#vereelsbtn");proxy("frames","🔳","Frames","#vevfbtn");proxy("live","📡","Live",'header [data-v="golive"]');proxy("export","⬆","Export",'header [data-v="export2"]');proxy("close","✖","",'header [data-v="close"]');
+row.lastChild.title="Close editor";
+/* Focus view: hide tools, edit panel and timeline in one tap, tap again to bring them back */
+let kept=null;const focusBtn=mk21("button",{type:"button",id:"focus28",textContent:"🎯 Focus",title:"Only the video. Tap again to bring everything back",onclick:()=>{
+  if(kept){view={...view,...kept};kept=null}else{kept={tools:view.tools,props:view.props,time:view.time};view={...view,tools:false,props:false,time:false}}focusBtn.classList.toggle("on",!!kept);applyView()}});
+/* Cover maker: the frame on screen plus a title, saved as a Reel cover or thumbnail */
+const dlg=mk21("div",{id:"cov28",hidden:true,innerHTML:`<div><canvas></canvas><form onsubmit="return false"><h3 style="margin:0">🖼 Cover / thumbnail</h3>
+<input name="title" placeholder="Title (Tamil or English)" maxlength="80"><input name="sub" maxlength="60" placeholder="Small line">
+<select name="shape"><option value="1080x1920">Reel cover 9:16</option><option value="1280x720">YouTube thumbnail 16:9</option><option value="1080x1080">Square post 1:1</option></select>
+<select name="look"><option value="#ffd400|#101a30">Yellow</option><option value="#c81e1e|#ffffff">Red</option><option value="#0b2a6b|#ffffff">Academy blue</option><option value="#047857|#ffffff">Green</option></select>
+<select name="pos"><option value="b">Title at bottom</option><option value="t">Title at top</option></select>
+<button type="button" class="main" data-c="save">⬇ Save picture</button><button type="button" data-c="close">✖ Close</button></form></div>`});
+box.append(dlg);const cv=dlg.querySelector("canvas"),f=dlg.querySelector("form");let shot=null;
+const draw=()=>{const[W,H]=f.shape.value.split("x").map(Number),c=cv.getContext("2d");cv.width=W;cv.height=H;c.fillStyle="#000";c.fillRect(0,0,W,H);
+  const k=Math.max(W/shot.width,H/shot.height);c.save();c.filter="blur(30px) brightness(.6)";c.drawImage(shot,(W-shot.width*k)/2,(H-shot.height*k)/2,shot.width*k,shot.height*k);c.restore();
+  const m=Math.min(W/shot.width,H/shot.height);c.drawImage(shot,(W-shot.width*m)/2,(H-shot.height*m)/2,shot.width*m,shot.height*m);
+  const[bg,fg]=f.look.value.split("|"),size=Math.round(Math.min(W,H)*.085),pad=size*.5;c.textAlign="center";c.textBaseline="middle";c.font=`900 ${size}px system-ui,sans-serif`;
+  const lines=[];let line="";for(const word of f.title.value.trim().split(/\s+/).filter(Boolean)){const next=line?line+" "+word:word;if(line&&c.measureText(next).width>W*.86){lines.push(line);line=word}else line=next}if(line)lines.push(line);
+  const sub=f.sub.value.trim(),h=lines.length*size*1.25+(sub?size*.9:0)+pad*2;if(!lines.length&&!sub)return;const y=f.pos.value==="t"?H*.05:H*.95-h;
+  c.fillStyle=bg;c.beginPath();c.roundRect(W*.04,y,W*.92,h,size*.4);c.fill();c.fillStyle=fg;lines.forEach((l,n)=>c.fillText(l,W/2,y+pad+size*1.25*(n+.5),W*.86));
+  if(sub){c.font=`700 ${Math.round(size*.55)}px system-ui,sans-serif`;c.fillText(sub,W/2,y+h-pad-size*.3,W*.86)}};
+f.oninput=draw;f.onchange=draw;dlg.onkeydown=e=>e.stopPropagation();
+dlg.onclick=e=>{const c=e.target.dataset.c;if(c==="close"||e.target===dlg)dlg.hidden=true;if(c==="save")cv.toBlob(b=>saveBlob(`cover-${stamp()}.png`,b),"image/png")};
+const coverBtn=mk21("button",{type:"button",id:"cover28",textContent:"🖼 Cover",title:"Make a Reel cover or thumbnail from the frame on screen",onclick:()=>{if(!total())return toast("Add a video or picture first");if(exporting||autoRunning)return;pause();
+  const[W,H]=size(1080);shot=document.createElement("canvas");shot.width=W;shot.height=H;paintFrame(shot.getContext("2d"),W,H,t);
+  if(!f.sub.value)f.sub.value="Right IAS Academy";f.shape.value=W>H?"1280x720":W===H?"1080x1080":"1080x1920";dlg.hidden=false;draw()}});
+modes.prepend(focusBtn,coverBtn);
+if(!LS("ve67")){LS("ve67",1);if(!$("veplayer").hidden)$("vepshow").click()}}
 
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
