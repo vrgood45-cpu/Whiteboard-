@@ -5913,6 +5913,39 @@ const coverBtn=mk21("button",{type:"button",id:"cover28",textContent:"🖼 Cover
 modes.prepend(focusBtn,coverBtn);
 if(!LS("ve67")){LS("ve67",1);if(!$("veplayer").hidden)$("vepshow").click()}}
 
+/* ---- v68: a big, easy time bar under the video ---- */
+{const css=document.createElement("style");css.textContent=`#seek29{display:flex;align-items:center;gap:6px;flex:none;padding:0 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+#seek29 button,#seek29 input{flex:none;height:30px;margin:0;padding:0 8px;border-radius:8px;border:1px solid #3d579a;background:#22345f;color:#fff;font:700 12px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#seek29 .now{min-width:66px;color:#ffd400}#seek29 input{width:74px}#seek29 .len{flex:none;font-size:12px;color:#aab6d3;font-variant-numeric:tabular-nums}
+#seek29 .hit{position:relative;flex:1;min-width:60px;height:38px;cursor:pointer}#seek29 .trk{position:absolute;left:0;right:0;top:14px;height:10px;border-radius:10px;background:#2b3c66;overflow:hidden}
+#seek29 .fil{height:100%;width:0;background:linear-gradient(90deg,#ff7a18,#ffd400)}#seek29 .cut{position:absolute;top:11px;width:2px;height:16px;background:#fff9;pointer-events:none}
+#seek29 .knob{position:absolute;top:7px;left:0;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;border:4px solid #e0a526;box-sizing:border-box;box-shadow:0 2px 8px #000a;pointer-events:none}
+#seek29 .hit.drag .knob{transform:scale(1.25)}#seek29 .tip{position:absolute;bottom:36px;transform:translateX(-50%);padding:4px 9px;border-radius:8px;background:#ffd400;color:#101a30;font:800 13px system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:20}#seek29 .tip[hidden]{display:none}
+@media(max-width:600px){#seek29{gap:4px;padding:0 4px}#seek29 .len,#seek29 [data-j]{display:none}}@media(max-height:500px){#seek29 .hit{height:30px}#seek29 .trk{top:10px}#seek29 .cut{top:7px}#seek29 .knob{top:3px}}`;document.head.append(css);
+const bar=mk21("div",{id:"seek29",innerHTML:`<button type="button" class="now" title="Tap to type a time">0:00.0</button><button type="button" data-j="-1" title="Back 1 second">−1s</button>
+<div class="hit" role="slider" aria-label="Video time" title="Drag to move. Pull up while dragging for fine control."><div class="trk"><div class="fil"></div></div><div class="cuts"></div><div class="knob"></div><div class="tip" hidden></div></div>
+<button type="button" data-j="1" title="Forward 1 second">+1s</button><span class="len">0:00.0</span>`});
+$("veview").after(bar);
+const q=s=>bar.querySelector(s),hit=q(".hit"),fil=q(".fil"),knob=q(".knob"),tip=q(".tip"),now=q(".now"),len=q(".len"),cuts=q(".cuts");
+const fmt=v=>{const d=Math.round(v*10);return`${Math.floor(d/600)}:${String(Math.floor(d/10)%60).padStart(2,"0")}.${d%10}`};
+let drag=null,marks="";
+const paint=()=>{if(box.hidden)return;const all=total(),p=all?clamp(t/all,0,1)*100:0;fil.style.width=knob.style.left=p+"%";const a=fmt(t),b=fmt(all);if(now.textContent!==a)now.textContent=a;if(len.textContent!==b)len.textContent=b;
+  const s=all?starts().slice(1).map(x=>(x/all*100).toFixed(2)):[],key=s.join();if(key!==marks){marks=key;cuts.innerHTML=s.length<200?s.map(x=>`<i class="cut" style="left:${x}%"></i>`).join(""):""}
+  if(drag){tip.style.left=clamp(p,6,94)+"%";tip.textContent=a+(drag.fine?" · fine":"")}};
+const go=v=>{seek(v);paint()};
+const at=e=>{const r=hit.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1)*total()};
+hit.onpointerdown=e=>{if(exporting||!total())return;e.preventDefault();hit.setPointerCapture(e.pointerId);const was=playing;if(was)pause();drag={was,x:e.clientX,v:at(e),fine:false};hit.classList.add("drag");tip.hidden=false;go(drag.v)};
+hit.onpointermove=e=>{if(!drag)return;const r=hit.getBoundingClientRect(),fine=Math.abs(e.clientY-(r.top+r.height/2))>45;
+  drag.v=fine?clamp(drag.v+(e.clientX-drag.x)/r.width*total()*.15,0,total()):at(e);drag.x=e.clientX;drag.fine=fine;
+  if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag){drag.raf=0;go(drag.v)}})};
+hit.onpointerup=hit.onpointercancel=()=>{if(!drag)return;const d=drag;drag=null;cancelAnimationFrame(d.raf);hit.classList.remove("drag");tip.hidden=true;go(d.v);if(d.was&&d.v<total()-.05)play()};
+hit.onwheel=e=>{e.preventDefault();go(t+Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?1:.1))};
+bar.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>go(t+ +b.dataset.j));
+now.onclick=()=>{if(exporting||!total())return;pause();const i=mk21("input",{value:fmt(t),title:"Minutes:seconds, then Enter"});i.setAttribute("aria-label","Go to time");now.hidden=true;now.after(i);i.select();
+  let done=false;const end=ok=>{if(done)return;done=true;const v=i.value.trim().split(":").reduce((a,x)=>a*60+Number(x),0);i.remove();now.hidden=false;if(ok&&Number.isFinite(v))go(v)};
+  i.onchange=()=>end(true);i.onkeyup=e=>{e.stopPropagation();if(e.key==="Enter")end(true);if(e.key==="Escape")end(false)};i.onblur=()=>end(true)};
+setInterval(paint,100)}
+
 return{open,stop,addFiles,addPicture,openProject,refresh,play,pause,set live(v){live=v},set loop(v){loop=v},paint(x,W,H){paintFrame(x,W,H,t)},shape(){return size(720)},restore,get tabs(){return tabs.length},get proj(){return proj},get t(){return t},get playing(){return playing},get exporting(){return!!exporting},seek,total,get sel(){return sel}}})();
 $("vedb").onclick=VE.open;
 /* ================= photo editor ================= */
